@@ -1,0 +1,429 @@
+/* Lucille Design Token System (TRD Section 7.2.1 & 7.1.4)
+   4px base spacing rhythm, light-dark() adaptive tokens, and zero box-soup hierarchy. */
+
+:root {
+  color-scheme: light dark;
+
+  /* 1. Spacing Scale (4px base unit) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  /* 2. Typography */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --text-chord: clamp(1.25rem, 1.45vw, 1.6rem);
+  --text-title: clamp(1rem, 1.15vw, 1.2rem);
+  --text-section: 0.875rem;
+  --text-body: 0.875rem;
+  --text-meta: 0.75rem;
+  --text-micro: 0.6875rem;
+
+  /* 3. Radii & Layout Chrome */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 9999px;
+
+  --toolbar-height: 54px;
+  --transport-height: 56px;
+  --sidebar-width: 248px;
+
+  /* 4. Light/Dark Base Palette */
+  --surface-canvas-light: #f8f7f4;
+  --surface-canvas-dark: #111214;
+
+  --surface-panel-light: #f1efe9;
+  --surface-panel-dark: #17191d;
+
+  --surface-card-light: #ffffff;
+  --surface-card-dark: #1c1f24;
+
+  --surface-elevated-light: #ffffff;
+  --surface-elevated-dark: #23272e;
+
+  --surface-hover-light: rgba(20, 22, 26, 0.05);
+  --surface-hover-dark: rgba(255, 255, 255, 0.06);
+
+  --surface-active-light: rgba(180, 83, 9, 0.1);
+  --surface-active-dark: rgba(245, 158, 11, 0.14);
+
+  --border-subtle-light: rgba(24, 24, 27, 0.1);
+  --border-subtle-dark: rgba(255, 255, 255, 0.09);
+
+  --border-strong-light: rgba(24, 24, 27, 0.22);
+  --border-strong-dark: rgba(255, 255, 255, 0.2);
+
+  --text-primary-light: #18181b;
+  --text-primary-dark: #f4f4f5;
+
+  --text-secondary-light: #52525b;
+  --text-secondary-dark: #a1a1aa;
+
+  --text-muted-light: #71717a;
+  --text-muted-dark: #71717a;
+
+  /* 5. Resolved Semantic Surface & Text Tokens (fallback first, then light-dark()) */
+  --surface-canvas: var(--surface-canvas-light);
+  --surface-panel: var(--surface-panel-light);
+  --surface-card: var(--surface-card-light);
+  --surface-elevated: var(--surface-elevated-light);
+  --surface-hover: var(--surface-hover-light);
+  --surface-active: var(--surface-active-light);
+
+  --border-subtle: var(--border-subtle-light);
+  --border-strong: var(--border-strong-light);
+
+  --text-primary: var(--text-primary-light);
+  --text-secondary: var(--text-secondary-light);
+  --text-muted: var(--text-muted-light);
+
+  /* Accent (Warm Amber / Brass — guitar-inspired, subtle and legible) */
+  --color-accent-light: #b45309;
+  --color-accent-dark: #f59e0b;
+  --color-accent-text-light: #ffffff;
+  --color-accent-text-dark: #111214;
+
+  --color-accent: var(--color-accent-light);
+  --color-accent-text: var(--color-accent-text-light);
+  --color-focus: var(--color-accent);
+
+  /* 6. Semantic Musical Tokens (strictly reserved for musical meaning) */
+  --color-root-light: #b45309;
+  --color-root-dark: #fbbf24;
+  --color-guide-tone-light: #0f766e;
+  --color-guide-tone-dark: #2dd4bf;
+  --color-blue-note-light: #1d4ed8;
+  --color-blue-note-dark: #60a5fa;
+  --color-avoid-note-light: #be123c;
+  --color-avoid-note-dark: #fb7185;
+  --color-bh-tonic-light: #0369a1;
+  --color-bh-tonic-dark: #38bdf8;
+  --color-bh-dim-light: #7e22ce;
+  --color-bh-dim-dark: #c084fc;
+  --color-playhead-light: #d97706;
+  --color-playhead-dark: #fbbf24;
+
+  --color-root: var(--color-root-light);
+  --color-guide-tone: var(--color-guide-tone-light);
+  --color-blue-note: var(--color-blue-note-light);
+  --color-avoid-note: var(--color-avoid-note-light);
+  --color-bh-tonic: var(--color-bh-tonic-light);
+  --color-bh-dim: var(--color-bh-dim-light);
+  --color-playhead: var(--color-playhead-light);
+
+  /* 7. Fretboard SVG Tokens */
+  --fretboard-string-light: #71717a;
+  --fretboard-string-dark: #71717a;
+  --fretboard-fret-light: #d4d4d8;
+  --fretboard-fret-dark: #3f3f46;
+  --fretboard-nut-light: #18181b;
+  --fretboard-nut-dark: #e4e4e7;
+  --fretboard-dot-light: #18181b;
+  --fretboard-dot-dark: #f4f4f5;
+  --fretboard-dot-text-light: #ffffff;
+  --fretboard-dot-text-dark: #111214;
+
+  --fretboard-string: var(--fretboard-string-light);
+  --fretboard-fret: var(--fretboard-fret-light);
+  --fretboard-nut: var(--fretboard-nut-light);
+  --fretboard-dot: var(--fretboard-dot-light);
+  --fretboard-dot-text: var(--fretboard-dot-text-light);
+
+  /* Scrollbars & native controls */
+  --scrollbar-track: transparent;
+  --scrollbar-thumb-light: rgba(24, 24, 27, 0.22);
+  --scrollbar-thumb-dark: rgba(255, 255, 255, 0.22);
+  --scrollbar-thumb: var(--scrollbar-thumb-light);
+
+  accent-color: var(--color-accent);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+/* Fallback for browsers without light-dark() */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface-canvas: var(--surface-canvas-dark);
+    --surface-panel: var(--surface-panel-dark);
+    --surface-card: var(--surface-card-dark);
+    --surface-elevated: var(--surface-elevated-dark);
+    --surface-hover: var(--surface-hover-dark);
+    --surface-active: var(--surface-active-dark);
+    --border-subtle: var(--border-subtle-dark);
+    --border-strong: var(--border-strong-dark);
+    --text-primary: var(--text-primary-dark);
+    --text-secondary: var(--text-secondary-dark);
+    --text-muted: var(--text-muted-dark);
+    --color-accent: var(--color-accent-dark);
+    --color-accent-text: var(--color-accent-text-dark);
+    --color-root: var(--color-root-dark);
+    --color-guide-tone: var(--color-guide-tone-dark);
+    --color-blue-note: var(--color-blue-note-dark);
+    --color-avoid-note: var(--color-avoid-note-dark);
+    --color-bh-tonic: var(--color-bh-tonic-dark);
+    --color-bh-dim: var(--color-bh-dim-dark);
+    --color-playhead: var(--color-playhead-dark);
+    --fretboard-string: var(--fretboard-string-dark);
+    --fretboard-fret: var(--fretboard-fret-dark);
+    --fretboard-nut: var(--fretboard-nut-dark);
+    --fretboard-dot: var(--fretboard-dot-dark);
+    --fretboard-dot-text: var(--fretboard-dot-text-dark);
+    --scrollbar-thumb: var(--scrollbar-thumb-dark);
+  }
+}
+
+/* Modern light-dark() resolution (follows computed color-scheme seamlessly) */
+@supports (color: light-dark(white, black)) {
+  :root {
+    --surface-canvas: light-dark(var(--surface-canvas-light), var(--surface-canvas-dark));
+    --surface-panel: light-dark(var(--surface-panel-light), var(--surface-panel-dark));
+    --surface-card: light-dark(var(--surface-card-light), var(--surface-card-dark));
+    --surface-elevated: light-dark(var(--surface-elevated-light), var(--surface-elevated-dark));
+    --surface-hover: light-dark(var(--surface-hover-light), var(--surface-hover-dark));
+    --surface-active: light-dark(var(--surface-active-light), var(--surface-active-dark));
+
+    --border-subtle: light-dark(var(--border-subtle-light), var(--border-subtle-dark));
+    --border-strong: light-dark(var(--border-strong-light), var(--border-strong-dark));
+
+    --text-primary: light-dark(var(--text-primary-light), var(--text-primary-dark));
+    --text-secondary: light-dark(var(--text-secondary-light), var(--text-secondary-dark));
+    --text-muted: light-dark(var(--text-muted-light), var(--text-muted-dark));
+
+    --color-accent: light-dark(var(--color-accent-light), var(--color-accent-dark));
+    --color-accent-text: light-dark(var(--color-accent-text-light), var(--color-accent-text-dark));
+
+    --color-root: light-dark(var(--color-root-light), var(--color-root-dark));
+    --color-guide-tone: light-dark(var(--color-guide-tone-light), var(--color-guide-tone-dark));
+    --color-blue-note: light-dark(var(--color-blue-note-light), var(--color-blue-note-dark));
+    --color-avoid-note: light-dark(var(--color-avoid-note-light), var(--color-avoid-note-dark));
+    --color-bh-tonic: light-dark(var(--color-bh-tonic-light), var(--color-bh-tonic-dark));
+    --color-bh-dim: light-dark(var(--color-bh-dim-light), var(--color-bh-dim-dark));
+    --color-playhead: light-dark(var(--color-playhead-light), var(--color-playhead-dark));
+
+    --fretboard-string: light-dark(var(--fretboard-string-light), var(--fretboard-string-dark));
+    --fretboard-fret: light-dark(var(--fretboard-fret-light), var(--fretboard-fret-dark));
+    --fretboard-nut: light-dark(var(--fretboard-nut-light), var(--fretboard-nut-dark));
+    --fretboard-dot: light-dark(var(--fretboard-dot-light), var(--fretboard-dot-dark));
+    --fretboard-dot-text: light-dark(var(--fretboard-dot-text-light), var(--fretboard-dot-text-dark));
+
+    --scrollbar-thumb: light-dark(var(--scrollbar-thumb-light), var(--scrollbar-thumb-dark));
+  }
+}
+
+/* Reflect <meta name="color-scheme"> override back into CSS color-scheme */
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}
+
+/* Curated Offline Themes (Lucille default + Warm Paper, Daylight, Studio Dark, Sunburst) */
+:root[data-theme="lucille"] {
+  color-scheme: dark;
+  --surface-canvas-dark: #08080a;
+  --surface-panel-dark: #100f13;
+  --surface-card-dark: #16151a;
+  --surface-elevated-dark: #1b1920;
+  --glass-panel-bg: rgba(16, 15, 19, 0.72);
+  --glass-card-bg: rgba(24, 22, 29, 0.64);
+  --glass-elevated-bg: rgba(22, 20, 27, 0.94);
+  --glass-chrome-top: rgba(247, 232, 188, 0.24);
+  --chrome-top: rgba(247, 232, 188, 0.26);
+  --chrome-bot: rgba(232, 185, 72, 0.06);
+  --ambient-canvas-bg:
+    radial-gradient(ellipse 68% 55% at 18% 14%, rgba(184, 134, 40, 0.16), transparent 70%),
+    radial-gradient(ellipse 55% 60% at 84% 82%, rgba(105, 28, 32, 0.22), transparent 72%),
+    #08080a;
+  --surface-hover-dark: rgba(232, 185, 72, 0.09);
+  --surface-active-dark: rgba(232, 185, 72, 0.16);
+  --border-subtle-dark: rgba(232, 195, 110, 0.20);
+  --border-strong-dark: rgba(243, 210, 122, 0.42);
+  --text-primary-dark: #f7f1e3;
+  --text-secondary-dark: #d6cbb6;
+  --text-muted-dark: #a3967f;
+  --color-accent-dark: #e8b948;
+  --color-accent-text-dark: #0a090c;
+  --color-root-dark: #e8b948;
+  --color-guide-tone-dark: #5eead4;
+  --color-playhead-dark: #e8b948;
+  --fretboard-string-dark: rgba(247, 241, 227, 0.44);
+  --fretboard-fret-dark: rgba(232, 195, 110, 0.28);
+  --fretboard-nut-dark: #f7f1e3;
+  --fretboard-dot-dark: #e8b948;
+  --fretboard-dot-text-dark: #0a090c;
+}
+
+:root[data-theme="warm-paper"] {
+  color-scheme: light;
+  --surface-canvas-light: #f4eedf;
+  --surface-panel-light: #ebe3cf;
+  --surface-card-light: #fbf8ef;
+  --surface-elevated-light: #fffdf7;
+  --glass-panel-bg: rgba(235, 227, 207, 0.76);
+  --glass-card-bg: rgba(251, 248, 239, 0.76);
+  --glass-elevated-bg: rgba(255, 253, 247, 0.95);
+  --glass-chrome-top: rgba(255, 255, 255, 0.85);
+  --chrome-top: rgba(255, 255, 255, 0.85);
+  --chrome-bot: rgba(68, 52, 32, 0.08);
+  --ambient-canvas-bg:
+    radial-gradient(ellipse 65% 55% at 22% 18%, rgba(217, 168, 96, 0.22), transparent 70%),
+    radial-gradient(ellipse 60% 55% at 80% 80%, rgba(180, 83, 9, 0.08), transparent 70%),
+    #f4eedf;
+  --surface-hover-light: rgba(43, 33, 22, 0.06);
+  --surface-active-light: rgba(180, 83, 9, 0.12);
+  --border-subtle-light: rgba(68, 52, 32, 0.15);
+  --border-strong-light: rgba(68, 52, 32, 0.28);
+  --text-primary-light: #241b12;
+  --text-secondary-light: #574634;
+  --text-muted-light: #6e5c48;
+  --color-accent-light: #b45309;
+  --color-accent-text-light: #fffdf7;
+  --fretboard-nut-light: #241b12;
+  --fretboard-dot-light: #241b12;
+  --fretboard-fret-light: #d5cab0;
+}
+
+:root[data-theme="acoustic-daylight"] {
+  color-scheme: light;
+  --surface-canvas-light: #f8f8f7;
+  --surface-panel-light: #f0f0ee;
+  --surface-card-light: #ffffff;
+  --surface-elevated-light: #ffffff;
+  --glass-panel-bg: rgba(240, 240, 238, 0.76);
+  --glass-card-bg: rgba(255, 255, 255, 0.76);
+  --glass-elevated-bg: rgba(255, 255, 255, 0.96);
+  --glass-chrome-top: rgba(255, 255, 255, 0.92);
+  --chrome-top: rgba(255, 255, 255, 0.92);
+  --chrome-bot: rgba(24, 24, 27, 0.06);
+  --ambient-canvas-bg:
+    radial-gradient(ellipse 65% 55% at 20% 15%, rgba(15, 118, 110, 0.09), transparent 70%),
+    radial-gradient(ellipse 60% 55% at 85% 85%, rgba(148, 163, 184, 0.16), transparent 70%),
+    #f8f8f7;
+  --surface-hover-light: rgba(24, 24, 27, 0.05);
+  --surface-active-light: rgba(15, 118, 110, 0.11);
+  --border-subtle-light: rgba(24, 24, 27, 0.12);
+  --border-strong-light: rgba(24, 24, 27, 0.24);
+  --text-primary-light: #18181b;
+  --text-secondary-light: #4b4b53;
+  --text-muted-light: #63636c;
+  --color-accent-light: #0f766e;
+  --color-accent-text-light: #ffffff;
+  --fretboard-nut-light: #18181b;
+  --fretboard-dot-light: #0f766e;
+  --fretboard-fret-light: #d4d4d8;
+}
+
+:root[data-theme="studio-dark"] {
+  color-scheme: dark;
+  --surface-canvas-dark: #14161a;
+  --surface-panel-dark: #191c21;
+  --surface-card-dark: #1f2329;
+  --surface-elevated-dark: #232730;
+  --glass-panel-bg: rgba(25, 28, 33, 0.74);
+  --glass-card-bg: rgba(31, 35, 41, 0.66);
+  --glass-elevated-bg: rgba(30, 34, 42, 0.95);
+  --glass-chrome-top: rgba(255, 255, 255, 0.22);
+  --chrome-top: rgba(255, 255, 255, 0.24);
+  --chrome-bot: rgba(255, 255, 255, 0.05);
+  --ambient-canvas-bg:
+    radial-gradient(ellipse 65% 55% at 20% 15%, rgba(96, 165, 250, 0.11), transparent 70%),
+    radial-gradient(ellipse 55% 60% at 80% 80%, rgba(245, 158, 11, 0.09), transparent 70%),
+    #14161a;
+  --surface-hover-dark: rgba(255, 255, 255, 0.07);
+  --surface-active-dark: rgba(245, 158, 11, 0.14);
+  --border-subtle-dark: rgba(255, 255, 255, 0.12);
+  --border-strong-dark: rgba(255, 255, 255, 0.24);
+  --text-primary-dark: #f4f4f5;
+  --text-secondary-dark: #b4b4bd;
+  --text-muted-dark: #8b8f9a;
+  --color-accent-dark: #f59e0b;
+  --color-accent-text-dark: #111214;
+  --fretboard-nut-dark: #e4e4e7;
+  --fretboard-dot-dark: #f4f4f5;
+}
+
+:root[data-theme="sunburst-vintage"] {
+  color-scheme: dark;
+  --surface-canvas-dark: #18110e;
+  --surface-panel-dark: #211713;
+  --surface-card-dark: #2a1e18;
+  --surface-elevated-dark: #2c1f19;
+  --glass-panel-bg: rgba(33, 23, 19, 0.74);
+  --glass-card-bg: rgba(42, 30, 24, 0.66);
+  --glass-elevated-bg: rgba(38, 27, 21, 0.95);
+  --glass-chrome-top: rgba(254, 243, 199, 0.22);
+  --chrome-top: rgba(254, 243, 199, 0.24);
+  --chrome-bot: rgba(254, 215, 170, 0.05);
+  --ambient-canvas-bg:
+    radial-gradient(ellipse 68% 55% at 22% 16%, rgba(217, 119, 6, 0.18), transparent 70%),
+    radial-gradient(ellipse 55% 60% at 80% 82%, rgba(154, 52, 18, 0.18), transparent 72%),
+    #18110e;
+  --surface-hover-dark: rgba(254, 215, 170, 0.08);
+  --surface-active-dark: rgba(245, 158, 11, 0.16);
+  --border-subtle-dark: rgba(254, 215, 170, 0.16);
+  --border-strong-dark: rgba(254, 215, 170, 0.30);
+  --text-primary-dark: #fef3c7;
+  --text-secondary-dark: #dec3a8;
+  --text-muted-dark: #b69a7f;
+  --color-accent-dark: #f59e0b;
+  --color-accent-text-dark: #1c120d;
+  --color-guide-tone-dark: #34d399;
+  --fretboard-nut-dark: #fef3c7;
+  --fretboard-dot-dark: #f59e0b;
+  --fretboard-dot-text-dark: #1c120d;
+  --fretboard-fret-dark: rgba(254, 215, 170, 0.24);
+}
+
+/* Forced Colors Mode (Windows High Contrast) */
+@media (forced-colors: active) {
+  :root {
+    --surface-canvas: Canvas;
+    --surface-panel: Canvas;
+    --surface-card: Canvas;
+    --surface-elevated: Canvas;
+    --text-primary: CanvasText;
+    --text-secondary: CanvasText;
+    --text-muted: GrayText;
+    --border-subtle: CanvasText;
+    --border-strong: CanvasText;
+    --color-accent: Highlight;
+    --color-accent-text: HighlightText;
+    --color-focus: Highlight;
+    --color-playhead: Highlight;
+    --fretboard-string: CanvasText;
+    --fretboard-fret: GrayText;
+    --fretboard-nut: CanvasText;
+    --fretboard-dot: CanvasText;
+    --fretboard-dot-text: Canvas;
+  }
+}
+
+/* Print Safety Override (FR-8) */
+@media print {
+  :root,
+  :root[data-theme] {
+    color-scheme: light !important;
+    --surface-canvas: #ffffff !important;
+    --surface-panel: #ffffff !important;
+    --surface-card: #ffffff !important;
+    --surface-elevated: #ffffff !important;
+    --border-subtle: rgba(0, 0, 0, 0.2) !important;
+    --border-strong: rgba(0, 0, 0, 0.35) !important;
+    --text-primary: #000000 !important;
+    --text-secondary: #333333 !important;
+    --text-muted: #555555 !important;
+    --fretboard-string: #555555 !important;
+    --fretboard-fret: #bbbbbb !important;
+    --fretboard-nut: #000000 !important;
+    --fretboard-dot: #000000 !important;
+    --fretboard-dot-text: #ffffff !important;
+  }
+}

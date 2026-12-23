@@ -1,0 +1,167 @@
+@layer reset, base, theme, components, utilities;
+
+@layer reset {
+  :root {
+    interpolate-size: allow-keywords;
+  }
+
+  html {
+    box-sizing: border-box;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: inherit;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+  }
+
+  h1, h2, h3, h4, p, ul, ol {
+    margin: 0;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  svg {
+    display: block;
+  }
+}
+
+@layer base {
+  html,
+  body {
+    block-size: 100%;
+    background-color: var(--surface-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #app {
+    block-size: 100%;
+  }
+
+  :where(a:any-link, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
+@layer utilities {
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  .skip-link {
+    position: fixed;
+    inset-block-start: var(--space-2);
+    inset-inline-start: var(--space-2);
+    z-index: 100;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-accent);
+    color: var(--color-accent-text);
+    font-size: var(--text-body);
+    font-weight: 600;
+    text-decoration: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}
+
+/* Liquid Glass Mode (toggled via :root[data-glass="true"]) */
+:root[data-glass="true"] .app-shell {
+  background: var(--ambient-canvas-bg, var(--surface-canvas));
+}
+
+:root[data-glass="true"] :is(.toolbar, .full-bleed-omnibox, .shell-sidebar, .theory-inspector, .transport-bar, .mobile-topbar, .mobile-bottom-dock) {
+  background-color: var(--glass-panel-bg, var(--surface-panel));
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+}
+
+:root[data-glass="true"] .chord-card {
+  background-color: var(--glass-card-bg, var(--surface-card));
+  backdrop-filter: blur(16px) saturate(155%);
+  -webkit-backdrop-filter: blur(16px) saturate(155%);
+  box-shadow: inset 0 1px 0 var(--glass-chrome-top, transparent), 0 8px 24px rgba(0, 0, 0, 0.14);
+}
+
+:root[data-glass="true"] :is(.hud-menu-popover, .theme-menu-popover, .tuner-dialog) {
+  background-color: var(--glass-elevated-bg, var(--surface-elevated));
+  backdrop-filter: blur(24px) saturate(165%);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+  box-shadow: inset 0 1px 0 var(--glass-chrome-top, transparent), 0 22px 48px rgba(0, 0, 0, 0.36);
+}
+
+/* Machined Chrome Specular Bevel Surface */
+.chrome-surface,
+:is(.icon-btn, .tool-btn, .kbd-hint, .transport-btn, .loop-btn, .voicing-switcher, .close-omnibox-btn, .secondary-action-btn) {
+  background: linear-gradient(
+    180deg,
+    var(--chrome-top, rgba(255, 255, 255, 0.18)) 0%,
+    var(--surface-hover) 46%,
+    var(--chrome-bot, rgba(0, 0, 0, 0.06)) 100%
+  );
+  border-color: var(--border-strong);
+  box-shadow: inset 0 1px 0 var(--chrome-top, rgba(255, 255, 255, 0.18)), 0 1px 2px rgba(0, 0, 0, 0.16);
+}
+
+:is(.icon-btn, .tool-btn, .transport-btn, .loop-btn, .close-omnibox-btn, .secondary-action-btn):hover {
+  filter: brightness(1.08);
+  border-color: var(--text-secondary);
+}

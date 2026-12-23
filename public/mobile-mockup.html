@@ -1,0 +1,2776 @@
+<!doctype html>
+<html lang="en" data-theme="lucille" data-glass="true">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>Lucille Mobile — Interactive Safari Mockup</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', Roboto, sans-serif;
+        --font-mono: 'SF Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+        --space-1: 4px;
+        --space-2: 8px;
+        --space-3: 12px;
+        --space-4: 16px;
+        --space-5: 20px;
+
+        --radius-sm: 8px;
+        --radius-md: 12px;
+        --radius-lg: 18px;
+        --radius-pill: 9999px;
+
+        /* Default Lucille Theme */
+        --surface-canvas: #08080a;
+        --surface-panel: #100f13;
+        --surface-card: #16151a;
+        --surface-elevated: #1b1920;
+        --glass-panel-bg: rgba(16, 15, 19, 0.78);
+        --glass-card-bg: rgba(24, 22, 29, 0.68);
+        --glass-elevated-bg: rgba(22, 20, 27, 0.94);
+        --glass-chrome-top: rgba(247, 232, 188, 0.2);
+        --ambient-canvas-bg:
+          radial-gradient(ellipse 75% 50% at 15% 10%, rgba(184, 134, 40, 0.18), transparent 70%),
+          radial-gradient(ellipse 60% 55% at 88% 85%, rgba(105, 28, 32, 0.24), transparent 72%),
+          #08080a;
+        --surface-hover: rgba(232, 185, 72, 0.1);
+        --surface-active: rgba(232, 185, 72, 0.18);
+        --border-subtle: rgba(232, 195, 110, 0.18);
+        --border-strong: rgba(243, 210, 122, 0.42);
+        --text-primary: #f7f1e3;
+        --text-secondary: #d6cbb6;
+        --text-muted: #a3967f;
+        --color-accent: #e8b948;
+        --color-accent-text: #0a090c;
+        --color-root: #e8b948;
+        --color-guide-tone: #5eead4;
+        --color-blue-note: #60a5fa;
+        --color-bh-dim: #c084fc;
+        --color-playhead: #e8b948;
+        --fretboard-string: rgba(247, 241, 227, 0.44);
+        --fretboard-fret: rgba(232, 195, 110, 0.28);
+        --fretboard-nut: #f7f1e3;
+        --fretboard-dot: #e8b948;
+        --fretboard-dot-text: #0a090c;
+
+        accent-color: var(--color-accent);
+      }
+
+      :root[data-theme="warm-paper"] {
+        color-scheme: light;
+        --surface-canvas: #f4eedf;
+        --surface-panel: #ebe3cf;
+        --surface-card: #fbf8ef;
+        --surface-elevated: #fffdf7;
+        --glass-panel-bg: rgba(235, 227, 207, 0.84);
+        --glass-card-bg: rgba(251, 248, 239, 0.82);
+        --glass-elevated-bg: rgba(255, 253, 247, 0.96);
+        --glass-chrome-top: rgba(255, 255, 255, 0.85);
+        --ambient-canvas-bg:
+          radial-gradient(ellipse 65% 55% at 22% 18%, rgba(217, 168, 96, 0.22), transparent 70%),
+          radial-gradient(ellipse 60% 55% at 80% 80%, rgba(180, 83, 9, 0.08), transparent 70%),
+          #f4eedf;
+        --surface-hover: rgba(43, 33, 22, 0.06);
+        --surface-active: rgba(180, 83, 9, 0.14);
+        --border-subtle: rgba(68, 52, 32, 0.15);
+        --border-strong: rgba(68, 52, 32, 0.3);
+        --text-primary: #241b12;
+        --text-secondary: #574634;
+        --text-muted: #6e5c48;
+        --color-accent: #b45309;
+        --color-accent-text: #fffdf7;
+        --color-root: #b45309;
+        --color-guide-tone: #0f766e;
+        --color-blue-note: #1d4ed8;
+        --color-bh-dim: #7e22ce;
+        --color-playhead: #d97706;
+        --fretboard-string: #71717a;
+        --fretboard-fret: #d5cab0;
+        --fretboard-nut: #241b12;
+        --fretboard-dot: #241b12;
+        --fretboard-dot-text: #fffdf7;
+      }
+
+      :root[data-theme="acoustic-daylight"] {
+        color-scheme: light;
+        --surface-canvas: #f8f8f7;
+        --surface-panel: #f0f0ee;
+        --surface-card: #ffffff;
+        --surface-elevated: #ffffff;
+        --glass-panel-bg: rgba(240, 240, 238, 0.84);
+        --glass-card-bg: rgba(255, 255, 255, 0.85);
+        --glass-elevated-bg: rgba(255, 255, 255, 0.96);
+        --glass-chrome-top: rgba(255, 255, 255, 0.92);
+        --ambient-canvas-bg:
+          radial-gradient(ellipse 65% 55% at 20% 15%, rgba(15, 118, 110, 0.09), transparent 70%),
+          radial-gradient(ellipse 60% 55% at 85% 85%, rgba(148, 163, 184, 0.16), transparent 70%),
+          #f8f8f7;
+        --surface-hover: rgba(24, 24, 27, 0.05);
+        --surface-active: rgba(15, 118, 110, 0.12);
+        --border-subtle: rgba(24, 24, 27, 0.12);
+        --border-strong: rgba(24, 24, 27, 0.25);
+        --text-primary: #18181b;
+        --text-secondary: #4b4b53;
+        --text-muted: #63636c;
+        --color-accent: #0f766e;
+        --color-accent-text: #ffffff;
+        --color-root: #b45309;
+        --color-guide-tone: #0f766e;
+        --color-blue-note: #1d4ed8;
+        --color-bh-dim: #7e22ce;
+        --color-playhead: #0f766e;
+        --fretboard-string: #71717a;
+        --fretboard-fret: #d4d4d8;
+        --fretboard-nut: #18181b;
+        --fretboard-dot: #0f766e;
+        --fretboard-dot-text: #ffffff;
+      }
+
+      :root[data-theme="studio-dark"] {
+        color-scheme: dark;
+        --surface-canvas: #14161a;
+        --surface-panel: #191c21;
+        --surface-card: #1f2329;
+        --surface-elevated: #232730;
+        --glass-panel-bg: rgba(25, 28, 33, 0.8);
+        --glass-card-bg: rgba(31, 35, 41, 0.72);
+        --glass-elevated-bg: rgba(30, 34, 42, 0.95);
+        --glass-chrome-top: rgba(255, 255, 255, 0.18);
+        --ambient-canvas-bg:
+          radial-gradient(ellipse 65% 55% at 20% 15%, rgba(96, 165, 250, 0.12), transparent 70%),
+          radial-gradient(ellipse 55% 60% at 80% 80%, rgba(245, 158, 11, 0.1), transparent 70%),
+          #14161a;
+        --surface-hover: rgba(255, 255, 255, 0.08);
+        --surface-active: rgba(245, 158, 11, 0.16);
+        --border-subtle: rgba(255, 255, 255, 0.12);
+        --border-strong: rgba(255, 255, 255, 0.25);
+        --text-primary: #f4f4f5;
+        --text-secondary: #b4b4bd;
+        --text-muted: #8b8f9a;
+        --color-accent: #f59e0b;
+        --color-accent-text: #111214;
+        --color-root: #fbbf24;
+        --color-guide-tone: #2dd4bf;
+        --color-blue-note: #60a5fa;
+        --color-bh-dim: #c084fc;
+        --color-playhead: #fbbf24;
+        --fretboard-string: #71717a;
+        --fretboard-fret: #3f3f46;
+        --fretboard-nut: #e4e4e7;
+        --fretboard-dot: #f4f4f5;
+        --fretboard-dot-text: #111214;
+      }
+
+      :root[data-theme="sunburst-vintage"] {
+        color-scheme: dark;
+        --surface-canvas: #18110e;
+        --surface-panel: #211713;
+        --surface-card: #2a1e18;
+        --surface-elevated: #2c1f19;
+        --glass-panel-bg: rgba(33, 23, 19, 0.8);
+        --glass-card-bg: rgba(42, 30, 24, 0.72);
+        --glass-elevated-bg: rgba(38, 27, 21, 0.95);
+        --glass-chrome-top: rgba(254, 243, 199, 0.18);
+        --ambient-canvas-bg:
+          radial-gradient(ellipse 68% 55% at 22% 16%, rgba(217, 119, 6, 0.2), transparent 70%),
+          radial-gradient(ellipse 55% 60% at 80% 82%, rgba(154, 52, 18, 0.2), transparent 72%),
+          #18110e;
+        --surface-hover: rgba(254, 215, 170, 0.09);
+        --surface-active: rgba(245, 158, 11, 0.18);
+        --border-subtle: rgba(254, 215, 170, 0.16);
+        --border-strong: rgba(254, 215, 170, 0.32);
+        --text-primary: #fef3c7;
+        --text-secondary: #dec3a8;
+        --text-muted: #b69a7f;
+        --color-accent: #f59e0b;
+        --color-accent-text: #1c120d;
+        --color-root: #fbbf24;
+        --color-guide-tone: #34d399;
+        --color-blue-note: #60a5fa;
+        --color-bh-dim: #c084fc;
+        --color-playhead: #fbbf24;
+        --fretboard-string: rgba(254, 243, 199, 0.44);
+        --fretboard-fret: rgba(254, 215, 170, 0.24);
+        --fretboard-nut: #fef3c7;
+        --fretboard-dot: #f59e0b;
+        --fretboard-dot-text: #1c120d;
+      }
+
+      *, *::before, *::after {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html, body {
+        margin: 0;
+        padding: 0;
+        block-size: 100%;
+        font-family: var(--font-sans);
+        background: #0d0e11;
+        color: #f4f4f5;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      button, input, select, textarea {
+        font: inherit;
+        color: inherit;
+      }
+
+      button {
+        cursor: pointer;
+        border: none;
+        background: none;
+      }
+
+      /* Desktop Stage Wrapper (shows realistic iPhone frame in Desktop Safari, disappears on actual mobile) */
+      .stage-shell {
+        min-block-size: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        padding: 16px;
+        background:
+          radial-gradient(circle at 20% 20%, rgba(232, 185, 72, 0.08), transparent 45%),
+          radial-gradient(circle at 80% 80%, rgba(94, 234, 212, 0.06), transparent 45%),
+          #0b0c10;
+      }
+
+      .stage-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        max-inline-size: 780px;
+        padding: 8px 12px;
+        border-radius: 9999px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        font-size: 12px;
+      }
+
+      .stage-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 700;
+        color: #f7f1e3;
+        padding-inline: 6px 10px;
+        border-inline-end: 1px solid rgba(255, 255, 255, 0.14);
+      }
+
+      .stage-badge {
+        font-size: 10px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: rgba(232, 185, 72, 0.18);
+        color: #e8b948;
+      }
+
+      .stage-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .stage-pill {
+        min-block-size: 28px;
+        padding: 0 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 500;
+        color: #c4c4cc;
+        border: 1px solid transparent;
+        transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+      }
+
+      .stage-pill:hover {
+        background: rgba(255, 255, 255, 0.08);
+        color: #fff;
+      }
+
+      .stage-pill.is-active {
+        background: rgba(232, 185, 72, 0.2);
+        color: #f7d983;
+        border-color: rgba(232, 185, 72, 0.45);
+      }
+
+      /* Device Frame */
+      .phone-bezel {
+        position: relative;
+        inline-size: 393px;
+        block-size: min(832px, calc(100dvh - 88px));
+        border-radius: 48px;
+        padding: 11px;
+        background: linear-gradient(145deg, #32343b, #17181c 45%, #2a2c32);
+        box-shadow:
+          0 32px 80px rgba(0, 0, 0, 0.65),
+          inset 0 0 0 2px rgba(255, 255, 255, 0.12),
+          inset 0 0 0 4px #09090b;
+        transition: inline-size 260ms cubic-bezier(0.22, 1, 0.36, 1), block-size 260ms ease, border-radius 260ms ease;
+      }
+
+      .phone-bezel[data-size="se"] {
+        inline-size: 375px;
+        block-size: min(690px, calc(100dvh - 88px));
+        border-radius: 36px;
+      }
+
+      .phone-screen {
+        position: relative;
+        inline-size: 100%;
+        block-size: 100%;
+        border-radius: 38px;
+        overflow: hidden;
+        background: var(--ambient-canvas-bg, var(--surface-canvas));
+        color: var(--text-primary);
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+      }
+
+      .phone-bezel[data-size="se"] .phone-screen {
+        border-radius: 26px;
+      }
+
+      /* Simulated iOS Status Bar + Dynamic Island (only in desktop bezel mode) */
+      .ios-statusbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 11px 22px 6px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-primary);
+        user-select: none;
+        flex-shrink: 0;
+      }
+
+      .dynamic-island {
+        inline-size: 98px;
+        block-size: 26px;
+        border-radius: 999px;
+        background: #000;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+      }
+
+      .phone-bezel[data-size="se"] .dynamic-island {
+        display: none;
+      }
+
+      .ios-icons {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      /* Fullscreen / Real Mobile Safari mode */
+      .stage-shell.is-fullscreen {
+        padding: 0;
+        gap: 0;
+      }
+
+      .stage-shell.is-fullscreen .stage-controls {
+        position: fixed;
+        inset-block-start: 10px;
+        inset-inline-end: 10px;
+        z-index: 90;
+        padding: 4px 8px;
+      }
+
+      .stage-shell.is-fullscreen .stage-controls .hide-in-fs {
+        display: none;
+      }
+
+      .stage-shell.is-fullscreen .phone-bezel {
+        inline-size: 100%;
+        block-size: 100dvh;
+        border-radius: 0;
+        padding: 0;
+        background: none;
+        box-shadow: none;
+      }
+
+      .stage-shell.is-fullscreen .phone-screen {
+        border-radius: 0;
+      }
+
+      .stage-shell.is-fullscreen .ios-statusbar {
+        display: none;
+      }
+
+      @media (max-width: 540px) {
+        .stage-shell {
+          padding: 0;
+          gap: 0;
+          background: var(--surface-canvas);
+        }
+        .stage-controls {
+          display: none;
+        }
+        .phone-bezel {
+          inline-size: 100% !important;
+          block-size: 100dvh !important;
+          border-radius: 0 !important;
+          padding: 0 !important;
+          background: none !important;
+          box-shadow: none !important;
+        }
+        .phone-screen {
+          border-radius: 0 !important;
+          padding-block-start: env(safe-area-inset-top, 0px);
+        }
+        .ios-statusbar {
+          display: none;
+        }
+      }
+
+      /* Mobile App Shell */
+      .mobile-app {
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        min-block-size: 0;
+        block-size: 100%;
+        overflow: hidden;
+      }
+
+      /* Mobile Top Header */
+      .m-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 6px 14px 8px;
+        border-block-end: 1px solid var(--border-subtle);
+        background: var(--surface-panel);
+        z-index: 20;
+      }
+
+      :root[data-glass="true"] .m-header,
+      :root[data-glass="true"] .m-bottom-dock {
+        background: var(--glass-panel-bg);
+        backdrop-filter: blur(20px) saturate(160%);
+        -webkit-backdrop-filter: blur(20px) saturate(160%);
+      }
+
+      .song-pill {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-inline-size: 0;
+        min-block-size: 40px;
+        padding: 4px 12px 4px 10px;
+        border-radius: var(--radius-pill);
+        background: var(--surface-card);
+        border: 1px solid var(--border-subtle);
+        text-align: left;
+        flex: 1;
+      }
+
+      .song-pill:active {
+        transform: scale(0.985);
+      }
+
+      .song-dot {
+        inline-size: 8px;
+        block-size: 8px;
+        border-radius: 50%;
+        background: var(--color-accent);
+        flex-shrink: 0;
+      }
+
+      .song-pill-text {
+        min-inline-size: 0;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .song-pill-title {
+        font-size: 13.5px;
+        font-weight: 700;
+        color: var(--text-primary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        line-height: 1.15;
+      }
+
+      .song-pill-meta {
+        font-size: 11px;
+        color: var(--text-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .m-header-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+
+      .m-icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        inline-size: 40px;
+        block-size: 40px;
+        border-radius: 12px;
+        background: var(--surface-card);
+        border: 1px solid var(--border-subtle);
+        color: var(--text-primary);
+        transition: background-color 120ms ease, transform 100ms ease;
+      }
+
+      .m-icon-btn:active {
+        transform: scale(0.94);
+        background: var(--surface-hover);
+      }
+
+      .m-icon-btn.is-active {
+        border-color: var(--border-strong);
+        background: var(--surface-active);
+        color: var(--color-accent);
+      }
+
+      /* Main Scroll Area */
+      .m-main {
+        min-block-size: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        padding: 10px 12px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      /* View Switcher Segmented Control */
+      .view-seg-wrap {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 3px;
+        padding: 3px;
+        border-radius: 13px;
+        background: var(--surface-panel);
+        border: 1px solid var(--border-subtle);
+        flex-shrink: 0;
+      }
+
+      .view-seg-btn {
+        min-block-size: 32px;
+        border-radius: 10px;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: var(--text-secondary);
+        transition: background-color 160ms ease, color 160ms ease;
+      }
+
+      .view-seg-btn[aria-pressed="true"] {
+        background: var(--color-accent);
+        color: var(--color-accent-text);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+      }
+
+      /* Section Header */
+      .section-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding-inline: 2px;
+      }
+
+      .section-label {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--text-secondary);
+      }
+
+      .section-chips {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .mini-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        min-block-size: 26px;
+        padding: 0 9px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 600;
+        background: var(--surface-card);
+        border: 1px solid var(--border-subtle);
+        color: var(--text-secondary);
+      }
+
+      .mini-chip.is-accent {
+        border-color: var(--border-strong);
+        color: var(--color-accent);
+        background: var(--surface-active);
+      }
+
+      /* 2-Column Mobile Chord Grid */
+      .chord-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .chord-card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        padding: 10px 10px 9px;
+        border-radius: 16px;
+        background: var(--surface-card);
+        border: 1px solid var(--border-subtle);
+        transition: border-color 140ms ease, transform 100ms ease, box-shadow 140ms ease;
+        user-select: none;
+      }
+
+      :root[data-glass="true"] .chord-card {
+        background: var(--glass-card-bg);
+        box-shadow: inset 0 1px 0 var(--glass-chrome-top), 0 6px 18px rgba(0, 0, 0, 0.14);
+      }
+
+      .chord-card:active {
+        transform: scale(0.98);
+      }
+
+      .chord-card.is-selected {
+        border-color: var(--border-strong);
+        box-shadow: 0 0 0 1px var(--border-strong), 0 8px 20px rgba(0, 0, 0, 0.18);
+      }
+
+      .chord-card.is-playing {
+        border-color: var(--color-playhead);
+        box-shadow: 0 0 0 2px var(--color-playhead), 0 10px 24px rgba(232, 185, 72, 0.22);
+      }
+
+      .card-top {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 4px;
+      }
+
+      .card-symbol {
+        font-size: 18px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: var(--text-primary);
+        line-height: 1.1;
+      }
+
+      .card-roman {
+        font-size: 11px;
+        font-weight: 600;
+        font-family: var(--font-mono);
+        color: var(--text-muted);
+      }
+
+      .card-diagram {
+        margin-block: 4px 2px;
+        display: flex;
+        justify-content: center;
+      }
+
+      .card-diagram svg {
+        inline-size: 100%;
+        max-inline-size: 132px;
+        block-size: auto;
+        overflow: visible;
+      }
+
+      .card-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px;
+        margin-block-start: 2px;
+      }
+
+      .voicing-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        min-block-size: 28px;
+        padding: 0 8px;
+        border-radius: 999px;
+        background: var(--surface-panel);
+        border: 1px solid var(--border-subtle);
+        font-size: 11px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        color: var(--text-secondary);
+      }
+
+      .voicing-pill:active {
+        background: var(--surface-active);
+        border-color: var(--border-strong);
+      }
+
+      .card-play-mini {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        inline-size: 28px;
+        block-size: 28px;
+        border-radius: 999px;
+        background: var(--surface-active);
+        color: var(--color-accent);
+      }
+
+      .card-scale-badge {
+        margin-block-start: 6px;
+        padding: 3px 7px;
+        border-radius: 7px;
+        font-size: 10px;
+        font-weight: 600;
+        background: rgba(94, 234, 212, 0.12);
+        color: var(--color-guide-tone);
+        text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .add-chord-tile {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-block-size: 168px;
+        border-radius: 16px;
+        border: 1.5px dashed var(--border-strong);
+        color: var(--text-secondary);
+        font-size: 12.5px;
+        font-weight: 600;
+      }
+
+      .add-chord-tile:active {
+        background: var(--surface-hover);
+      }
+
+      /* Viewer Mode (Swipeable Scroll-Snap Carousel) */
+      .viewer-carousel {
+        display: flex;
+        gap: 12px;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        padding-inline: 18px;
+        padding-block: 4px 8px;
+        margin-inline: -12px;
+        scrollbar-width: none;
+      }
+
+      .viewer-carousel::-webkit-scrollbar {
+        display: none;
+      }
+
+      .viewer-slide {
+        flex: 0 0 88%;
+        scroll-snap-align: center;
+        border-radius: 20px;
+        padding: 16px;
+        background: var(--surface-card);
+        border: 1px solid var(--border-subtle);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      :root[data-glass="true"] .viewer-slide {
+        background: var(--glass-card-bg);
+        box-shadow: inset 0 1px 0 var(--glass-chrome-top), 0 12px 28px rgba(0, 0, 0, 0.22);
+      }
+
+      .viewer-slide.is-selected {
+        border-color: var(--border-strong);
+      }
+
+      .viewer-slide-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .viewer-symbol {
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+      }
+
+      .viewer-notes {
+        font-size: 12px;
+        font-family: var(--font-mono);
+        color: var(--text-secondary);
+      }
+
+      .viewer-svg-wrap {
+        display: flex;
+        justify-content: center;
+        padding-block: 4px;
+      }
+
+      .viewer-svg-wrap svg {
+        inline-size: 190px;
+        block-size: auto;
+      }
+
+      .voicing-chips-scroll {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding-bottom: 2px;
+      }
+
+      .voicing-chips-scroll::-webkit-scrollbar {
+        display: none;
+      }
+
+      .voicing-chip {
+        flex-shrink: 0;
+        min-block-size: 30px;
+        padding: 0 11px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 600;
+        background: var(--surface-panel);
+        border: 1px solid var(--border-subtle);
+        color: var(--text-secondary);
+      }
+
+      .voicing-chip.is-active {
+        background: var(--color-accent);
+        color: var(--color-accent-text);
+        border-color: transparent;
+      }
+
+      .carousel-dots {
+        display: flex;
+        justify-content: center;
+        gap: 6px;
+        margin-block-start: -2px;
+      }
+
+      .carousel-dot {
+        inline-size: 6px;
+        block-size: 6px;
+        border-radius: 999px;
+        background: var(--border-strong);
+        transition: inline-size 180ms ease, background-color 180ms ease;
+      }
+
+      .carousel-dot.is-active {
+        inline-size: 18px;
+        background: var(--color-accent);
+      }
+
+      /* Notation / TAB Cards */
+      .notation-card {
+        border-radius: 16px;
+        padding: 12px;
+        background: var(--surface-card);
+        border: 1px solid var(--border-subtle);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .notation-card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--text-secondary);
+      }
+
+      .notation-scroll {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 4px;
+      }
+
+      /* Theory View */
+      .theory-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .panel-card {
+        border-radius: 16px;
+        padding: 13px;
+        background: var(--surface-card);
+        border: 1px solid var(--border-subtle);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .panel-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .diatonic-strip {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+      }
+
+      .diatonic-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-block-size: 46px;
+        padding: 5px 4px;
+        border-radius: 11px;
+        background: var(--surface-panel);
+        border: 1px solid var(--border-subtle);
+      }
+
+      .diatonic-btn:active {
+        background: var(--surface-active);
+        border-color: var(--border-strong);
+      }
+
+      .diatonic-deg {
+        font-size: 10px;
+        font-family: var(--font-mono);
+        color: var(--text-muted);
+      }
+
+      .diatonic-sym {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      .legend-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        font-size: 11px;
+        color: var(--text-secondary);
+      }
+
+      .legend-dot {
+        display: inline-block;
+        inline-size: 8px;
+        block-size: 8px;
+        border-radius: 50%;
+        margin-inline-end: 4px;
+      }
+
+      /* Paste / Transcript Parser View */
+      .parser-textarea {
+        inline-size: 100%;
+        min-block-size: 112px;
+        padding: 11px;
+        border-radius: 12px;
+        border: 1px solid var(--border-strong);
+        background: var(--surface-panel);
+        color: var(--text-primary);
+        font-family: var(--font-mono);
+        font-size: 13px;
+        resize: vertical;
+      }
+
+      .primary-btn {
+        min-block-size: 42px;
+        padding: 0 16px;
+        border-radius: 12px;
+        background: var(--color-accent);
+        color: var(--color-accent-text);
+        font-size: 13.5px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+      }
+
+      .primary-btn:active {
+        filter: brightness(0.95);
+        transform: scale(0.99);
+      }
+
+      .secondary-btn {
+        min-block-size: 38px;
+        padding: 0 12px;
+        border-radius: 11px;
+        background: var(--surface-panel);
+        border: 1px solid var(--border-subtle);
+        color: var(--text-primary);
+        font-size: 12.5px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+      }
+
+      /* Mobile Tuner View */
+      .tuner-dial-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 0;
+      }
+
+      .tuner-note-readout {
+        font-size: 46px;
+        font-weight: 800;
+        letter-spacing: -0.04em;
+        line-height: 1;
+      }
+
+      .tuner-cents {
+        font-size: 13px;
+        font-weight: 600;
+        font-family: var(--font-mono);
+        color: var(--color-guide-tone);
+      }
+
+      .tuner-strings-grid {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 6px;
+      }
+
+      .string-peg-btn {
+        min-block-size: 48px;
+        border-radius: 12px;
+        background: var(--surface-panel);
+        border: 1px solid var(--border-subtle);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        font-weight: 700;
+        font-size: 13px;
+      }
+
+      .string-peg-btn.is-active {
+        border-color: var(--color-accent);
+        background: var(--surface-active);
+        color: var(--color-accent);
+      }
+
+      /* Bottom Dock (Mini Transport + 4-Tab Nav Bar) */
+      .m-bottom-dock {
+        border-block-start: 1px solid var(--border-subtle);
+        background: var(--surface-panel);
+        padding-block-end: env(safe-area-inset-bottom, 0px);
+        z-index: 25;
+      }
+
+      .mini-transport {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 8px 12px;
+        border-block-end: 1px solid var(--border-subtle);
+      }
+
+      .transport-play-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        min-block-size: 36px;
+        padding: 0 14px;
+        border-radius: 999px;
+        background: var(--color-accent);
+        color: var(--color-accent-text);
+        font-size: 13px;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+
+      .transport-mid {
+        min-inline-size: 0;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .transport-now {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--text-primary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .beat-dots {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .beat-dot {
+        inline-size: 7px;
+        block-size: 7px;
+        border-radius: 50%;
+        background: var(--border-strong);
+        transition: transform 90ms ease, background-color 90ms ease;
+      }
+
+      .beat-dot.is-lit {
+        background: var(--color-playhead);
+        transform: scale(1.35);
+      }
+
+      .bpm-stepper {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 2px 4px;
+        border-radius: 999px;
+        background: var(--surface-card);
+        border: 1px solid var(--border-subtle);
+        font-size: 11.5px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .bpm-step-btn {
+        inline-size: 26px;
+        block-size: 26px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-secondary);
+      }
+
+      .bpm-step-btn:active {
+        background: var(--surface-hover);
+      }
+
+      .m-tabbar {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        padding: 4px 8px 6px;
+      }
+
+      .m-tab-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        min-block-size: 46px;
+        border-radius: 12px;
+        font-size: 10.5px;
+        font-weight: 600;
+        color: var(--text-muted);
+      }
+
+      .m-tab-btn[aria-current="page"] {
+        color: var(--color-accent);
+      }
+
+      /* Native <dialog> Bottom Sheets */
+      dialog.sheet-dialog {
+        margin: auto 0 0 0;
+        inset-inline: 0;
+        inline-size: 100%;
+        max-inline-size: 100%;
+        max-block-size: 82dvh;
+        border: none;
+        border-top-left-radius: 22px;
+        border-top-right-radius: 22px;
+        border-top: 1px solid var(--border-strong);
+        background: var(--surface-elevated);
+        color: var(--text-primary);
+        padding: 0;
+        box-shadow: 0 -18px 48px rgba(0, 0, 0, 0.5);
+      }
+
+      dialog.sheet-dialog:modal {
+        overscroll-behavior: contain;
+      }
+
+      dialog.sheet-dialog::backdrop {
+        background: rgba(0, 0, 0, 0.58);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        overflow: hidden;
+        overscroll-behavior: contain;
+      }
+
+      @media (min-width: 541px) {
+        .stage-shell:not(.is-fullscreen) dialog.sheet-dialog {
+          max-inline-size: 393px;
+          margin: auto auto 24px auto;
+          border-radius: 22px;
+          border: 1px solid var(--border-strong);
+        }
+      }
+
+      .sheet-inner {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 10px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+      }
+
+      .sheet-handle {
+        inline-size: 36px;
+        block-size: 4px;
+        border-radius: 999px;
+        background: var(--border-strong);
+        margin: 0 auto;
+      }
+
+      .sheet-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .sheet-title {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 700;
+      }
+
+      .sheet-close-btn {
+        min-inline-size: 34px;
+        min-block-size: 34px;
+        border-radius: 999px;
+        background: var(--surface-panel);
+        border: 1px solid var(--border-subtle);
+        color: var(--text-secondary);
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .search-input {
+        inline-size: 100%;
+        min-block-size: 44px;
+        padding: 0 14px;
+        border-radius: 12px;
+        border: 1px solid var(--border-strong);
+        background: var(--surface-panel);
+        color: var(--text-primary);
+        font-size: 15px;
+      }
+
+      .chord-suggest-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+
+      .chord-suggest-btn {
+        min-block-size: 42px;
+        border-radius: 11px;
+        background: var(--surface-panel);
+        border: 1px solid var(--border-subtle);
+        font-weight: 700;
+        font-size: 13.5px;
+      }
+
+      .chord-suggest-btn:active {
+        background: var(--surface-active);
+        border-color: var(--border-strong);
+      }
+
+      .song-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .song-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 11px 12px;
+        border-radius: 13px;
+        background: var(--surface-panel);
+        border: 1px solid var(--border-subtle);
+        text-align: left;
+      }
+
+      .song-row.is-current {
+        border-color: var(--color-accent);
+        background: var(--surface-active);
+      }
+
+      .toast-pill {
+        position: absolute;
+        inset-block-end: 118px;
+        inset-inline-start: 50%;
+        transform: translateX(-50%) translateY(10px);
+        padding: 7px 14px;
+        border-radius: 999px;
+        background: var(--surface-elevated);
+        border: 1px solid var(--border-strong);
+        color: var(--text-primary);
+        font-size: 12px;
+        font-weight: 600;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 180ms ease, transform 180ms ease;
+        z-index: 60;
+        white-space: nowrap;
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+      }
+
+      .toast-pill.is-visible {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+
+      .hidden {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stageShell" class="stage-shell">
+      <!-- Desktop Safari Preview Controls (hidden on actual mobile widths) -->
+      <div class="stage-controls" role="region" aria-label="Mockup preview controls">
+        <div class="stage-brand hide-in-fs">
+          <span>Lucille Mobile</span>
+          <span class="stage-badge">Safari Mockup</span>
+        </div>
+
+        <div class="stage-group hide-in-fs" role="group" aria-label="Theme">
+          <button type="button" class="stage-pill is-active" data-theme-pick="lucille">Lucille</button>
+          <button type="button" class="stage-pill" data-theme-pick="warm-paper">Warm Paper</button>
+          <button type="button" class="stage-pill" data-theme-pick="acoustic-daylight">Daylight</button>
+          <button type="button" class="stage-pill" data-theme-pick="sunburst-vintage">Sunburst</button>
+        </div>
+
+        <div class="stage-group hide-in-fs" role="group" aria-label="Device frame">
+          <button type="button" class="stage-pill is-active" data-size-pick="pro">iPhone 16</button>
+          <button type="button" class="stage-pill" data-size-pick="se">iPhone SE</button>
+        </div>
+
+        <button type="button" class="stage-pill" id="toggleFullscreenBtn">Expand Fullscreen</button>
+      </div>
+
+      <!-- Mobile Phone Frame -->
+      <div id="phoneBezel" class="phone-bezel" data-size="pro">
+        <div class="phone-screen">
+          <!-- Simulated iOS Status Bar (visible inside desktop bezel) -->
+          <div class="ios-statusbar" aria-hidden="true">
+            <span>4:07</span>
+            <div class="dynamic-island"></div>
+            <div class="ios-icons">
+              <span>5G</span>
+              <svg width="18" height="11" viewBox="0 0 24 14" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="1" y="2" width="19" height="10" rx="2.5" />
+                <rect x="3" y="4" width="13" height="6" rx="1" fill="currentColor" stroke="none" />
+                <path d="M22 5.5v3" stroke-linecap="round" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="mobile-app">
+            <!-- Top Mobile Header -->
+            <header class="m-header">
+              <button type="button" class="song-pill" id="openSongsBtn" aria-label="Switch song or chart">
+                <span class="song-dot" aria-hidden="true"></span>
+                <span class="song-pill-text">
+                  <span class="song-pill-title" id="headerSongTitle">Autumn Leaves</span>
+                  <span class="song-pill-meta" id="headerSongMeta">Key Gm · Standard · 120 BPM</span>
+                </span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </button>
+
+              <div class="m-header-actions">
+                <button type="button" class="m-icon-btn" id="openSearchBtn" aria-label="Search and add chord">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m20 20-3.5-3.5" />
+                  </svg>
+                </button>
+                <button type="button" class="m-icon-btn" id="openSettingsBtn" aria-label="Tuning, theme and export settings">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <circle cx="12" cy="12" r="3" />
+                    <path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1" />
+                  </svg>
+                </button>
+              </div>
+            </header>
+
+            <!-- Scrollable Mobile Content Area -->
+            <main class="m-main" id="mainScroll">
+              <!-- TAB 1: CHART WORKSPACE -->
+              <section id="tabChart" aria-label="Chord chart workspace">
+                <div class="view-seg-wrap" role="group" aria-label="Presentation view">
+                  <button type="button" class="view-seg-btn" data-view="chords" aria-pressed="true">Chords</button>
+                  <button type="button" class="view-seg-btn" data-view="viewer" aria-pressed="false">Viewer</button>
+                  <button type="button" class="view-seg-btn" data-view="tab" aria-pressed="false">TAB</button>
+                  <button type="button" class="view-seg-btn" data-view="staff" aria-pressed="false">Staff</button>
+                  <button type="button" class="view-seg-btn" data-view="3in1" aria-pressed="false">3-in-1</button>
+                </div>
+
+                <div class="section-row" style="margin-top: 10px;">
+                  <span class="section-label" id="sectionHeading">A Section · 8 Bars</span>
+                  <div class="section-chips">
+                    <button type="button" class="mini-chip" id="toggleScaleBadgeBtn">Scale Overlay: Off</button>
+                    <button type="button" class="mini-chip is-accent" id="voiceLeadBtn">Auto Voice-Lead</button>
+                  </div>
+                </div>
+
+                <!-- Chords 2-Col Grid -->
+                <div id="chordsGridView" class="chord-grid" style="margin-top: 8px;"></div>
+
+                <!-- Viewer Swipeable Carousel -->
+                <div id="viewerCarouselWrap" class="hidden" style="margin-top: 8px;">
+                  <div id="viewerCarousel" class="viewer-carousel" aria-label="Focused chord carousel"></div>
+                  <div id="carouselDots" class="carousel-dots" aria-hidden="true"></div>
+                </div>
+
+                <!-- TAB Renderer -->
+                <div id="tabNotationWrap" class="notation-card hidden" style="margin-top: 10px;">
+                  <div class="notation-card-head">
+                    <span>Guitar Tablature (TAB)</span>
+                    <span id="tabTuningLabel">E A D G B e</span>
+                  </div>
+                  <div class="notation-scroll" id="tabSvgMount"></div>
+                </div>
+
+                <!-- Staff Renderer -->
+                <div id="staffNotationWrap" class="notation-card hidden" style="margin-top: 10px;">
+                  <div class="notation-card-head">
+                    <span>Standard Staff + Pitch Labels</span>
+                    <span>Treble (8vb)</span>
+                  </div>
+                  <div class="notation-scroll" id="staffSvgMount"></div>
+                </div>
+              </section>
+
+              <!-- TAB 2: THEORY & BARRY HARRIS -->
+              <section id="tabTheory" class="theory-panel hidden" aria-label="Harmony and scales">
+                <div class="panel-card">
+                  <div class="panel-title">
+                    <span>Active Scale &amp; Harmony</span>
+                    <span style="font-size: 11px; color: var(--color-accent);" id="theoryKeyLabel">G Minor / Bb Major</span>
+                  </div>
+                  <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                    <button type="button" class="voicing-chip is-active" data-scale-pick="Natural Minor">Natural Minor</button>
+                    <button type="button" class="voicing-chip" data-scale-pick="Melodic Minor">Melodic Minor</button>
+                    <button type="button" class="voicing-chip" data-scale-pick="BH 6th Dim">BH 6th-Dim</button>
+                    <button type="button" class="voicing-chip" data-scale-pick="Dorian">Dorian</button>
+                  </div>
+                  <div id="theoryFretboardMount" class="notation-scroll"></div>
+                  <div class="legend-row">
+                    <span><span class="legend-dot" style="background: var(--color-root);"></span>Root</span>
+                    <span><span class="legend-dot" style="background: var(--color-guide-tone);"></span>Guide Tones (3rd/7th)</span>
+                    <span><span class="legend-dot" style="background: var(--color-bh-dim);"></span>BH Diminished</span>
+                  </div>
+                </div>
+
+                <div class="panel-card">
+                  <div class="panel-title">
+                    <span>Diatonic Palette (Tap to Hear · Hold/+ to Add)</span>
+                  </div>
+                  <div class="diatonic-strip" id="diatonicPalette"></div>
+                </div>
+              </section>
+
+              <!-- TAB 3: TRANSCRIPT PASTE PARSER -->
+              <section id="tabPaste" class="theory-panel hidden" aria-label="Transcript chord parser">
+                <div class="panel-card">
+                  <div class="panel-title">
+                    <span>Paste Chords or Lyrics</span>
+                    <span style="font-size: 11px; color: var(--color-guide-tone);">100% Offline</span>
+                  </div>
+                  <textarea
+                    id="parserInput"
+                    class="parser-textarea"
+                    aria-label="Chord progression transcript"
+                  >[Verse]
+| Dm7 | G7 | Cmaj7 | A7b9 |
+| Dm7 | G13 | Em7 | A7alt |</textarea>
+                  <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button type="button" class="primary-btn" id="parseIntoChartBtn" style="flex: 1;">
+                      Parse &amp; Load Chart
+                    </button>
+                    <button type="button" class="secondary-btn" id="sampleBluesBtn">Blues Sample</button>
+                  </div>
+                  <div id="parsePreviewRow" style="font-size: 12px; color: var(--text-secondary);"></div>
+                </div>
+              </section>
+
+              <!-- TAB 4: CHROMATIC TUNER -->
+              <section id="tabTuner" class="theory-panel hidden" aria-label="Guitar tuner">
+                <div class="panel-card">
+                  <div class="panel-title">
+                    <span>Reference &amp; Chromatic Tuner</span>
+                    <span id="tunerTuningTag" style="font-size: 11px; color: var(--color-accent);">Standard</span>
+                  </div>
+                  <div class="tuner-dial-wrap">
+                    <svg width="240" height="106" viewBox="0 0 240 106" aria-hidden="true">
+                      <path d="M 24 94 A 96 96 0 0 1 216 94" fill="none" stroke="var(--border-strong)" stroke-width="6" stroke-linecap="round" />
+                      <path d="M 96 14 A 96 96 0 0 1 144 14" fill="none" stroke="var(--color-guide-tone)" stroke-width="7" stroke-linecap="round" />
+                      <line id="tunerNeedle" x1="120" y1="94" x2="120" y2="18" stroke="var(--color-accent)" stroke-width="3" stroke-linecap="round" />
+                      <circle cx="120" cy="94" r="6" fill="var(--color-accent)" />
+                    </svg>
+                    <div class="tuner-note-readout" id="tunerNoteText">E2</div>
+                    <div class="tuner-cents" id="tunerCentsText">Tap a string peg below to play reference tone</div>
+                  </div>
+                  <div class="tuner-strings-grid" id="tunerStringsGrid"></div>
+                  <button type="button" class="secondary-btn" id="tunerMicSimBtn" style="inline-size: 100%;">
+                    Simulate Live Pitch Detection
+                  </button>
+                </div>
+              </section>
+            </main>
+
+            <!-- Bottom Dock: Mini Transport + 4-Destination Nav -->
+            <footer class="m-bottom-dock">
+              <div class="mini-transport" role="region" aria-label="Audio transport">
+                <button type="button" class="transport-play-pill" id="playToggleBtn" aria-pressed="false">
+                  <svg id="playIcon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                    <polygon points="6,4 20,12 6,20" />
+                  </svg>
+                  <span id="playBtnLabel">Play</span>
+                </button>
+
+                <div class="transport-mid">
+                  <div class="transport-now" id="transportNowText">Cm7 · Tap any card to strum</div>
+                  <div class="beat-dots" aria-hidden="true">
+                    <span class="beat-dot" data-beat="1"></span>
+                    <span class="beat-dot" data-beat="2"></span>
+                    <span class="beat-dot" data-beat="3"></span>
+                    <span class="beat-dot" data-beat="4"></span>
+                    <span style="font-size: 10.5px; color: var(--text-muted); margin-left: 4px;" id="grooveLabel">Swing</span>
+                  </div>
+                </div>
+
+                <div class="bpm-stepper" aria-label="Tempo BPM">
+                  <button type="button" class="bpm-step-btn" id="bpmDownBtn" aria-label="Decrease BPM">−</button>
+                  <span id="bpmValue">120</span>
+                  <button type="button" class="bpm-step-btn" id="bpmUpBtn" aria-label="Increase BPM">+</button>
+                </div>
+              </div>
+
+              <nav class="m-tabbar" aria-label="Mobile navigation">
+                <button type="button" class="m-tab-btn" data-nav="chart" aria-current="page">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="8" height="8" rx="2" />
+                    <rect x="13" y="3" width="8" height="8" rx="2" />
+                    <rect x="3" y="13" width="8" height="8" rx="2" />
+                    <rect x="13" y="13" width="8" height="8" rx="2" />
+                  </svg>
+                  <span>Chart</span>
+                </button>
+                <button type="button" class="m-tab-btn" data-nav="theory">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 18V5l12-2v13" />
+                    <circle cx="6" cy="18" r="3" />
+                    <circle cx="18" cy="16" r="3" />
+                  </svg>
+                  <span>Theory</span>
+                </button>
+                <button type="button" class="m-tab-btn" data-nav="paste">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+                    <rect x="8" y="2" width="8" height="4" rx="1" />
+                  </svg>
+                  <span>Paste</span>
+                </button>
+                <button type="button" class="m-tab-btn" data-nav="tuner">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2v8M8 5l4 5 4-5M5 20a7 7 0 0 1 14 0" />
+                  </svg>
+                  <span>Tuner</span>
+                </button>
+              </nav>
+            </footer>
+          </div>
+
+          <div id="toastPill" class="toast-pill" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Sheet 1: Song Library -->
+    <dialog id="songsDialog" class="sheet-dialog" closedby="any" aria-labelledby="songsTitle">
+      <div class="sheet-inner">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="sheet-head">
+          <h1 id="songsTitle" class="sheet-title">Charts &amp; Standards</h1>
+          <button type="button" class="sheet-close-btn" data-close-dialog="songsDialog" aria-label="Close">Done</button>
+        </div>
+        <div class="song-list" id="songListMount"></div>
+      </div>
+    </dialog>
+
+    <!-- Bottom Sheet 2: Global Chord Search & Add -->
+    <dialog id="searchDialog" class="sheet-dialog" closedby="any" aria-labelledby="searchTitle">
+      <div class="sheet-inner">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="sheet-head">
+          <h1 id="searchTitle" class="sheet-title">Quick Chord Search</h1>
+          <button type="button" class="sheet-close-btn" data-close-dialog="searchDialog" aria-label="Close">Done</button>
+        </div>
+        <input
+          id="chordSearchInput"
+          class="search-input"
+          type="search"
+          placeholder="Search e.g. G7b9, Cmaj7, F#m7b5..."
+          autocomplete="off"
+        />
+        <div style="font-size: 11.5px; color: var(--text-muted);">Tap a chord to audition &amp; add to the current section:</div>
+        <div class="chord-suggest-grid" id="chordSuggestGrid"></div>
+      </div>
+    </dialog>
+
+    <!-- Bottom Sheet 3: Settings (Tuning, Groove, Theme) -->
+    <dialog id="settingsDialog" class="sheet-dialog" closedby="any" aria-labelledby="settingsTitle">
+      <div class="sheet-inner">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="sheet-head">
+          <h1 id="settingsTitle" class="sheet-title">Chart &amp; Appearance</h1>
+          <button type="button" class="sheet-close-btn" data-close-dialog="settingsDialog" aria-label="Close">Done</button>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <div>
+            <div style="font-size: 12px; font-weight: 700; color: var(--text-secondary); margin-bottom: 6px;">Alternate Tuning</div>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px;" id="tuningPickerMount"></div>
+          </div>
+
+          <div>
+            <div style="font-size: 12px; font-weight: 700; color: var(--text-secondary); margin-bottom: 6px;">Playback Groove</div>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px;" id="groovePickerMount"></div>
+          </div>
+
+          <div>
+            <div style="font-size: 12px; font-weight: 700; color: var(--text-secondary); margin-bottom: 6px;">Theme</div>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px;" id="mobileThemeMount"></div>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <script>
+      (() => {
+        // --- 1. Chord Voicing Catalog (realistic guitar voicings across open, shell, drop-2) ---
+        const CHORD_DB = {
+          Cm7: [
+            { name: 'Barre 3rd', baseFret: 3, frets: [-1, 1, 3, 1, 2, 1], fingers: [0, 1, 3, 1, 2, 1], barres: [1], notes: ['C', 'G', 'Bb', 'Eb', 'G'] },
+            { name: 'Drop-2 (8th)', baseFret: 8, frets: [1, -1, 1, 1, 1, -1], fingers: [1, 0, 2, 3, 4, 0], barres: [], notes: ['C', 'Bb', 'Eb', 'G'] },
+            { name: 'Shell (3rd)', baseFret: 3, frets: [-1, 1, 0, 1, -1, -1], fingers: [0, 2, 0, 3, 0, 0], barres: [], notes: ['C', 'Eb', 'Bb'] }
+          ],
+          F7: [
+            { name: 'Shell (7th)', baseFret: 7, frets: [-1, 2, 1, 2, -1, -1], fingers: [0, 2, 1, 3, 0, 0], barres: [], notes: ['F', 'A', 'Eb'] },
+            { name: 'Barre 1st', baseFret: 1, frets: [1, 3, 1, 2, 1, 1], fingers: [1, 3, 1, 2, 1, 1], barres: [1], notes: ['F', 'C', 'Eb', 'A', 'C', 'F'] },
+            { name: 'F9 (7th)', baseFret: 7, frets: [-1, 2, 1, 2, 2, -1], fingers: [0, 2, 1, 3, 4, 0], barres: [], notes: ['F', 'A', 'Eb', 'G'] }
+          ],
+          Bbmaj7: [
+            { name: '6-Str (6th)', baseFret: 6, frets: [1, -1, 2, 2, 1, -1], fingers: [1, 0, 3, 4, 2, 0], barres: [], notes: ['Bb', 'A', 'D', 'F'] },
+            { name: 'A-Shape (1st)', baseFret: 1, frets: [-1, 1, 3, 2, 3, 1], fingers: [0, 1, 3, 2, 4, 1], barres: [1], notes: ['Bb', 'F', 'A', 'D', 'F'] }
+          ],
+          Ebmaj7: [
+            { name: 'A-Shape (6th)', baseFret: 6, frets: [-1, 1, 3, 2, 3, 1], fingers: [0, 1, 3, 2, 4, 1], barres: [1], notes: ['Eb', 'Bb', 'D', 'G', 'Bb'] },
+            { name: 'Drop-2 (11th)', baseFret: 11, frets: [1, -1, 2, 2, 1, -1], fingers: [1, 0, 3, 4, 2, 0], barres: [], notes: ['Eb', 'D', 'G', 'Bb'] }
+          ],
+          Am7b5: [
+            { name: '5th Fret', baseFret: 5, frets: [1, -1, 1, 1, 0, -1], fingers: [2, 0, 3, 4, 1, 0], barres: [], notes: ['A', 'G', 'C', 'Eb'] },
+            { name: 'Open Half-Dim', baseFret: 1, frets: [-1, 0, 1, 0, 1, -1], fingers: [0, 0, 1, 0, 2, 0], barres: [], notes: ['A', 'Eb', 'G', 'C'] }
+          ],
+          D7b9: [
+            { name: '5th Str Root', baseFret: 4, frets: [-1, 2, 1, 2, 1, -1], fingers: [0, 2, 1, 3, 1, 0], barres: [], notes: ['D', 'F#', 'C', 'Eb'] },
+            { name: 'Dim Sub (5th)', baseFret: 4, frets: [-1, 2, 1, 2, 1, 2], fingers: [0, 2, 1, 3, 1, 4], barres: [], notes: ['D', 'F#', 'C', 'Eb', 'A'] }
+          ],
+          Gm6: [
+            { name: '3rd Fret', baseFret: 3, frets: [1, -1, 0, 1, 1, -1], fingers: [2, 0, 0, 3, 4, 0], barres: [], notes: ['G', 'E', 'Bb', 'D'] },
+            { name: 'Compact', baseFret: 3, frets: [1, -1, 3, 1, 3, -1], fingers: [1, 0, 3, 2, 4, 0], barres: [], notes: ['G', 'E', 'Bb', 'D'] }
+          ],
+          Gm7: [
+            { name: '3rd Fret', baseFret: 3, frets: [1, -1, 1, 1, 1, -1], fingers: [1, 0, 2, 3, 4, 0], barres: [], notes: ['G', 'F', 'Bb', 'D'] },
+            { name: 'Barre 3rd', baseFret: 3, frets: [1, 3, 1, 1, 1, 1], fingers: [1, 3, 1, 1, 1, 1], barres: [1], notes: ['G', 'D', 'F', 'Bb', 'D', 'G'] }
+          ],
+          Fm7: [
+            { name: '8th Fret', baseFret: 8, frets: [-1, 1, 3, 1, 2, 1], fingers: [0, 1, 3, 1, 2, 1], barres: [1], notes: ['F', 'C', 'Eb', 'Ab', 'C'] },
+            { name: 'Barre 1st', baseFret: 1, frets: [1, 3, 1, 1, 1, 1], fingers: [1, 3, 1, 1, 1, 1], barres: [1], notes: ['F', 'C', 'Eb', 'Ab', 'C', 'F'] }
+          ],
+          Dm7b5: [
+            { name: '5th Fret', baseFret: 5, frets: [-1, 1, 2, 1, 2, -1], fingers: [0, 1, 3, 2, 4, 0], barres: [], notes: ['D', 'Ab', 'C', 'F'] },
+            { name: 'Open', baseFret: 1, frets: [-1, -1, 0, 1, 1, 1], fingers: [0, 0, 0, 1, 2, 3], barres: [], notes: ['D', 'Ab', 'C', 'F'] }
+          ],
+          G7b9: [
+            { name: 'Shell/Alt', baseFret: 3, frets: [1, -1, 1, 2, 1, -1], fingers: [1, 0, 2, 4, 3, 0], barres: [], notes: ['G', 'F', 'B', 'Ab'] },
+            { name: '9th Pos', baseFret: 9, frets: [-1, 2, 1, 2, 1, -1], fingers: [0, 2, 1, 3, 1, 0], barres: [], notes: ['G', 'B', 'F', 'Ab'] }
+          ],
+          Ab7: [
+            { name: '4th Fret', baseFret: 4, frets: [1, -1, 1, 2, 1, -1], fingers: [1, 0, 2, 3, 1, 0], barres: [], notes: ['Ab', 'Gb', 'C', 'Eb'] }
+          ],
+          Dbmaj7: [
+            { name: '4th Fret', baseFret: 4, frets: [-1, 1, 3, 2, 3, 1], fingers: [0, 1, 3, 2, 4, 1], barres: [1], notes: ['Db', 'Ab', 'C', 'F', 'Ab'] }
+          ],
+          Am7: [
+            { name: 'Open', baseFret: 1, frets: [-1, 0, 2, 0, 1, 0], fingers: [0, 0, 2, 0, 1, 0], barres: [], notes: ['A', 'E', 'G', 'C', 'E'] },
+            { name: '5th Fret', baseFret: 5, frets: [1, -1, 1, 1, 1, -1], fingers: [1, 0, 2, 3, 4, 0], barres: [], notes: ['A', 'G', 'C', 'E'] }
+          ],
+          Dm7: [
+            { name: 'Open', baseFret: 1, frets: [-1, -1, 0, 2, 1, 1], fingers: [0, 0, 0, 2, 1, 1], barres: [], notes: ['D', 'A', 'C', 'F'] },
+            { name: '5th Fret', baseFret: 5, frets: [-1, 1, 3, 1, 2, 1], fingers: [0, 1, 3, 1, 2, 1], barres: [1], notes: ['D', 'A', 'C', 'F', 'A'] }
+          ],
+          G7: [
+            { name: 'Open', baseFret: 1, frets: [3, 2, 0, 0, 0, 1], fingers: [3, 2, 0, 0, 0, 1], barres: [], notes: ['G', 'B', 'D', 'G', 'B', 'F'] },
+            { name: '3rd Fret', baseFret: 3, frets: [1, -1, 1, 2, 1, -1], fingers: [1, 0, 2, 4, 3, 0], barres: [], notes: ['G', 'F', 'B', 'D'] }
+          ],
+          G13: [
+            { name: '3rd Fret', baseFret: 3, frets: [1, -1, 1, 2, 3, -1], fingers: [1, 0, 2, 3, 4, 0], barres: [], notes: ['G', 'F', 'B', 'E'] }
+          ],
+          Cmaj7: [
+            { name: 'Open', baseFret: 1, frets: [-1, 3, 2, 0, 0, 0], fingers: [0, 3, 2, 0, 0, 0], barres: [], notes: ['C', 'E', 'G', 'B', 'E'] },
+            { name: '3rd Fret', baseFret: 3, frets: [-1, 1, 3, 2, 3, 1], fingers: [0, 1, 3, 2, 4, 1], barres: [1], notes: ['C', 'G', 'B', 'E', 'G'] }
+          ],
+          Fmaj7: [
+            { name: 'Open', baseFret: 1, frets: [-1, -1, 3, 2, 1, 0], fingers: [0, 0, 3, 2, 1, 0], barres: [], notes: ['F', 'A', 'C', 'E'] },
+            { name: 'Thumb', baseFret: 1, frets: [1, -1, 2, 2, 1, -1], fingers: [1, 0, 3, 4, 2, 0], barres: [], notes: ['F', 'E', 'A', 'C'] }
+          ],
+          Bm7b5: [
+            { name: '2nd Fret', baseFret: 2, frets: [-1, 1, 2, 1, 2, -1], fingers: [0, 1, 3, 2, 4, 0], barres: [], notes: ['B', 'F', 'A', 'D'] }
+          ],
+          E7: [
+            { name: 'Open', baseFret: 1, frets: [0, 2, 0, 1, 0, 0], fingers: [0, 2, 0, 1, 0, 0], barres: [], notes: ['E', 'B', 'D', 'G#', 'B', 'E'] }
+          ],
+          A7b9: [
+            { name: '5th Fret', baseFret: 5, frets: [1, -1, 1, 2, 1, -1], fingers: [1, 0, 2, 4, 3, 0], barres: [], notes: ['A', 'G', 'C#', 'Bb'] }
+          ],
+          A7alt: [
+            { name: '5th Fret', baseFret: 5, frets: [1, -1, 1, 2, 2, -1], fingers: [1, 0, 2, 3, 4, 0], barres: [], notes: ['A', 'G', 'C#', 'F'] }
+          ],
+          Em7: [
+            { name: 'Open', baseFret: 1, frets: [0, 2, 0, 0, 0, 0], fingers: [0, 2, 0, 0, 0, 0], barres: [], notes: ['E', 'B', 'D', 'G', 'B', 'E'] }
+          ],
+          A7: [
+            { name: 'Open', baseFret: 1, frets: [-1, 0, 2, 0, 2, 0], fingers: [0, 0, 1, 0, 2, 0], barres: [], notes: ['A', 'E', 'G', 'C#', 'E'] },
+            { name: '5th Fret', baseFret: 5, frets: [1, -1, 1, 2, 1, -1], fingers: [1, 0, 2, 3, 1, 0], barres: [], notes: ['A', 'G', 'C#', 'E'] }
+          ],
+          D7: [
+            { name: 'Open', baseFret: 1, frets: [-1, -1, 0, 2, 1, 2], fingers: [0, 0, 0, 2, 1, 3], barres: [], notes: ['D', 'A', 'C', 'F#'] }
+          ],
+          C: [
+            { name: 'Open', baseFret: 1, frets: [-1, 3, 2, 0, 1, 0], fingers: [0, 3, 2, 0, 1, 0], barres: [], notes: ['C', 'E', 'G', 'C', 'E'] }
+          ],
+          G: [
+            { name: 'Open', baseFret: 1, frets: [3, 2, 0, 0, 0, 3], fingers: [2, 1, 0, 0, 0, 3], barres: [], notes: ['G', 'B', 'D', 'G', 'B', 'G'] }
+          ],
+          F: [
+            { name: 'Barre 1st', baseFret: 1, frets: [1, 3, 3, 2, 1, 1], fingers: [1, 3, 4, 2, 1, 1], barres: [1], notes: ['F', 'C', 'F', 'A', 'C', 'F'] }
+          ]
+        };
+
+        const SONGS = [
+          {
+            id: 'autumn-leaves',
+            title: 'Autumn Leaves',
+            artist: 'Joseph Kosma',
+            key: 'Gm',
+            bpm: 120,
+            section: 'A Section · 8 Bars',
+            chords: [
+              { symbol: 'Cm7', roman: 'iv7' },
+              { symbol: 'F7', roman: 'VII7' },
+              { symbol: 'Bbmaj7', roman: 'IIImaj7' },
+              { symbol: 'Ebmaj7', roman: 'VImaj7' },
+              { symbol: 'Am7b5', roman: 'iiø7' },
+              { symbol: 'D7b9', roman: 'V7b9' },
+              { symbol: 'Gm6', roman: 'i6' },
+              { symbol: 'Gm7', roman: 'i7' }
+            ]
+          },
+          {
+            id: 'blue-bossa',
+            title: 'Blue Bossa',
+            artist: 'Kenny Dorham',
+            key: 'Cm',
+            bpm: 132,
+            section: '16-Bar Bossa',
+            chords: [
+              { symbol: 'Cm7', roman: 'i7' },
+              { symbol: 'Fm7', roman: 'iv7' },
+              { symbol: 'Dm7b5', roman: 'iiø7' },
+              { symbol: 'G7b9', roman: 'V7b9' },
+              { symbol: 'Ebmaj7', roman: 'bIIImaj7' },
+              { symbol: 'Ab7', roman: 'V7/bII' },
+              { symbol: 'Dbmaj7', roman: 'bIImaj7' },
+              { symbol: 'Cm7', roman: 'i7' }
+            ]
+          },
+          {
+            id: 'fly-me',
+            title: 'Fly Me To The Moon',
+            artist: 'Bart Howard',
+            key: 'C',
+            bpm: 118,
+            section: 'A Section · 8 Bars',
+            chords: [
+              { symbol: 'Am7', roman: 'vi7' },
+              { symbol: 'Dm7', roman: 'ii7' },
+              { symbol: 'G7', roman: 'V7' },
+              { symbol: 'Cmaj7', roman: 'Imaj7' },
+              { symbol: 'Fmaj7', roman: 'IVmaj7' },
+              { symbol: 'Bm7b5', roman: 'viiø7' },
+              { symbol: 'E7', roman: 'V7/vi' },
+              { symbol: 'Am7', roman: 'vi7' }
+            ]
+          },
+          {
+            id: 'jazz-blues',
+            title: 'Jazz Blues in A',
+            artist: '12-Bar Comp',
+            key: 'A',
+            bpm: 112,
+            section: 'Chorus · 8 Bars',
+            chords: [
+              { symbol: 'A7', roman: 'I7' },
+              { symbol: 'D7', roman: 'IV7' },
+              { symbol: 'A7', roman: 'I7' },
+              { symbol: 'Em7', roman: 'v7' },
+              { symbol: 'D7', roman: 'IV7' },
+              { symbol: 'Bm7b5', roman: 'iiø7' },
+              { symbol: 'E7', roman: 'V7' },
+              { symbol: 'A7alt', roman: 'I7alt' }
+            ]
+          }
+        ];
+
+        const TUNINGS = [
+          { id: 'standard', label: 'Standard', short: 'E A D G B e', midi: [40, 45, 50, 55, 59, 64], labels: ['E2', 'A2', 'D3', 'G3', 'B3', 'E4'] },
+          { id: 'eb', label: 'Eb Half-Step', short: 'Eb Ab Db Gb Bb eb', midi: [39, 44, 49, 54, 58, 63], labels: ['Eb2', 'Ab2', 'Db3', 'Gb3', 'Bb3', 'Eb4'] },
+          { id: 'drop-d', label: 'Drop D', short: 'D A D G B e', midi: [38, 45, 50, 55, 59, 64], labels: ['D2', 'A2', 'D3', 'G3', 'B3', 'E4'] },
+          { id: 'dadgad', label: 'DADGAD', short: 'D A D G A D', midi: [38, 45, 50, 55, 57, 62], labels: ['D2', 'A2', 'D3', 'G3', 'A3', 'D4'] }
+        ];
+
+        const GROOVES = ['Jazz Swing', 'Bossa Nova', 'Arpeggio', 'Plain'];
+
+        // --- 2. State ---
+        const state = {
+          songId: 'autumn-leaves',
+          chords: [],
+          selectedIndex: 0,
+          viewMode: 'chords',
+          activeNav: 'chart',
+          scaleOverlay: false,
+          activeScale: 'Natural Minor',
+          tuningId: 'standard',
+          groove: 'Jazz Swing',
+          bpm: 120,
+          theme: 'lucille',
+          isPlaying: false,
+          playingIndex: -1,
+          beat: 1,
+          playTimer: null,
+          beatTimer: null
+        };
+
+        function getVoicings(symbol) {
+          return CHORD_DB[symbol] || [
+            { name: 'Shape 1', baseFret: 1, frets: [-1, 0, 2, 2, 1, 0], fingers: [0, 0, 2, 3, 1, 0], barres: [], notes: [symbol.replace(/[^A-G#b]/g, '') || 'C', 'E', 'G'] }
+          ];
+        }
+
+        function loadSong(songId) {
+          const song = SONGS.find((s) => s.id === songId) || SONGS[0];
+          state.songId = song.id;
+          state.bpm = song.bpm;
+          state.selectedIndex = 0;
+          state.chords = song.chords.map((c, idx) => ({
+            id: `${song.id}-${idx}`,
+            symbol: c.symbol,
+            roman: c.roman,
+            voicingIdx: 0
+          }));
+        }
+
+        loadSong('autumn-leaves');
+
+        // --- 3. Web Audio Plucked Guitar Synth ---
+        let audioCtx = null;
+        function ensureAudio() {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+          return audioCtx;
+        }
+
+        function midiToFreq(midi) {
+          return 440 * Math.pow(2, (midi - 69) / 12);
+        }
+
+        function strumChord(chordObj, arpeggio = false) {
+          const ctx = ensureAudio();
+          if (!ctx) return;
+          const tuning = TUNINGS.find((t) => t.id === state.tuningId) || TUNINGS[0];
+          const voicings = getVoicings(chordObj.symbol);
+          const v = voicings[chordObj.voicingIdx % voicings.length];
+          const baseOffset = v.baseFret > 1 ? v.baseFret - 1 : 0;
+          const delayStep = arpeggio || state.groove === 'Arpeggio' ? 0.085 : 0.028;
+          const now = ctx.currentTime + 0.01;
+          let strumIdx = 0;
+
+          v.frets.forEach((f, stringIdx) => {
+            if (f < 0) return;
+            const actualFret = f === 0 ? 0 : f + baseOffset;
+            const midi = tuning.midi[stringIdx] + actualFret;
+            const freq = midiToFreq(midi);
+            const t = now + strumIdx * delayStep;
+            strumIdx++;
+
+            const osc = ctx.createOscillator();
+            const sub = ctx.createOscillator();
+            const filter = ctx.createBiquadFilter();
+            const gain = ctx.createGain();
+
+            osc.type = 'triangle';
+            sub.type = 'sawtooth';
+            osc.frequency.setValueAtTime(freq, t);
+            sub.frequency.setValueAtTime(freq * 2, t);
+
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(2400, t);
+            filter.frequency.exponentialRampToValueAtTime(420, t + 0.9);
+
+            gain.gain.setValueAtTime(0.0001, t);
+            gain.gain.linearRampToValueAtTime(0.11, t + 0.012);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.15);
+
+            osc.connect(filter);
+            sub.connect(filter);
+            filter.connect(gain);
+            gain.connect(ctx.destination);
+
+            osc.start(t);
+            sub.start(t);
+            osc.stop(t + 1.2);
+            sub.stop(t + 1.2);
+          });
+        }
+
+        function playRefTone(midi) {
+          const ctx = ensureAudio();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(midiToFreq(midi), now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.14, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.4);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 1.45);
+        }
+
+        // --- 4. Crisp SVG Fretboard Generator (Zero Top-Fret Clipping) ---
+        function renderChordSvg(symbol, voicing, large = false) {
+          const fretsCount = 4;
+          const width = 140;
+          const height = 146;
+          const padTop = 30;
+          const padLeft = 24;
+          const gridW = 88;
+          const gridH = 92;
+          const stringGap = gridW / 5;
+          const fretGap = gridH / fretsCount;
+          const baseFret = voicing.baseFret || 1;
+          const isNut = baseFret === 1;
+
+          let svg = `<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${symbol} chord diagram">`;
+
+          // Nut or Position Label
+          if (isNut) {
+            svg += `<rect x="${padLeft - 1}" y="${padTop - 4}" width="${gridW + 2}" height="5" rx="1.5" fill="var(--fretboard-nut)" />`;
+          } else {
+            svg += `<text x="${padLeft - 9}" y="${padTop + fretGap * 0.65}" text-anchor="end" font-size="11.5" font-weight="700" fill="var(--text-secondary)">${baseFret}fr</text>`;
+          }
+
+          // Frets
+          for (let f = 0; f <= fretsCount; f++) {
+            const y = padTop + f * fretGap;
+            svg += `<line x1="${padLeft}" y1="${y}" x2="${padLeft + gridW}" y2="${y}" stroke="var(--fretboard-fret)" stroke-width="${f === 0 && !isNut ? 1.8 : 1.3}" />`;
+          }
+
+          // Strings
+          for (let s = 0; s < 6; s++) {
+            const x = padLeft + s * stringGap;
+            svg += `<line x1="${x}" y1="${padTop}" x2="${x}" y2="${padTop + gridH}" stroke="var(--fretboard-string)" stroke-width="${1.5 - s * 0.08}" />`;
+          }
+
+          // Barres
+          (voicing.barres || []).forEach((bf) => {
+            const idxs = [];
+            voicing.frets.forEach((f, i) => { if (f === bf) idxs.push(i); });
+            if (idxs.length >= 2) {
+              const x1 = padLeft + Math.min(...idxs) * stringGap;
+              const x2 = padLeft + Math.max(...idxs) * stringGap;
+              const y = padTop + (bf - 0.5) * fretGap;
+              svg += `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="var(--fretboard-dot)" stroke-width="13" stroke-linecap="round" opacity="0.92" />`;
+            }
+          });
+
+          // Dots, Open, Mute
+          voicing.frets.forEach((f, sIdx) => {
+            const x = padLeft + sIdx * stringGap;
+            if (f < 0) {
+              svg += `<text x="${x}" y="${padTop - 11}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-muted)">×</text>`;
+            } else if (f === 0) {
+              svg += `<circle cx="${x}" cy="${padTop - 14}" r="4.5" fill="none" stroke="var(--text-secondary)" stroke-width="1.6" />`;
+            } else {
+              const y = padTop + (f - 0.5) * fretGap;
+              const finger = voicing.fingers[sIdx];
+              svg += `<circle cx="${x}" cy="${y}" r="7.2" fill="var(--fretboard-dot)" />`;
+              if (finger > 0) {
+                svg += `<text x="${x}" y="${y + 3.4}" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--fretboard-dot-text)">${finger}</text>`;
+              }
+            }
+          });
+
+          // String names at bottom
+          const tuning = TUNINGS.find((t) => t.id === state.tuningId) || TUNINGS[0];
+          const strNames = tuning.short.split(' ');
+          strNames.forEach((lbl, sIdx) => {
+            const x = padLeft + sIdx * stringGap;
+            svg += `<text x="${x}" y="${padTop + gridH + 14}" text-anchor="middle" font-size="9" font-weight="600" fill="var(--text-muted)">${lbl}</text>`;
+          });
+
+          svg += `</svg>`;
+          return svg;
+        }
+
+        // --- 5. TAB & Staff SVG Renderers ---
+        function renderTabSvg() {
+          const cols = state.chords.length;
+          const colW = 62;
+          const w = Math.max(330, 36 + cols * colW);
+          const h = 122;
+          const top = 18;
+          const gap = 16;
+
+          let svg = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">`;
+          svg += `<text x="8" y="38" font-size="11" font-weight="800" fill="var(--text-muted)">T</text>`;
+          svg += `<text x="8" y="64" font-size="11" font-weight="800" fill="var(--text-muted)">A</text>`;
+          svg += `<text x="8" y="90" font-size="11" font-weight="800" fill="var(--text-muted)">B</text>`;
+
+          for (let s = 0; s < 6; s++) {
+            const y = top + s * gap;
+            svg += `<line x1="24" y1="${y}" x2="${w - 8}" y2="${y}" stroke="var(--fretboard-fret)" stroke-width="1.2" />`;
+          }
+
+          state.chords.forEach((c, idx) => {
+            const x = 52 + idx * colW;
+            const isActive = idx === state.selectedIndex || idx === state.playingIndex;
+            const voicings = getVoicings(c.symbol);
+            const v = voicings[c.voicingIdx % voicings.length];
+            const base = v.baseFret > 1 ? v.baseFret - 1 : 0;
+
+            if (isActive) {
+              svg += `<rect x="${x - 18}" y="${top - 8}" width="36" height="${gap * 5 + 16}" rx="6" fill="var(--surface-active)" stroke="var(--color-accent)" stroke-width="1" />`;
+            }
+            svg += `<text x="${x}" y="11" text-anchor="middle" font-size="10.5" font-weight="700" fill="${isActive ? 'var(--color-accent)' : 'var(--text-secondary)'}">${c.symbol}</text>`;
+
+            // Top line is high e (index 5), bottom line is low E (index 0)
+            for (let s = 0; s < 6; s++) {
+              const fretVal = v.frets[5 - s];
+              if (fretVal >= 0) {
+                const absFret = fretVal === 0 ? 0 : fretVal + base;
+                const y = top + s * gap;
+                svg += `<rect x="${x - 8}" y="${y - 6}" width="16" height="12" rx="3" fill="var(--surface-card)" />`;
+                svg += `<text x="${x}" y="${y + 3.5}" text-anchor="middle" font-size="10.5" font-weight="700" font-family="var(--font-mono)" fill="var(--text-primary)">${absFret}</text>`;
+              }
+            }
+          });
+          svg += `</svg>`;
+          return svg;
+        }
+
+        function renderStaffSvg() {
+          const cols = state.chords.length;
+          const colW = 70;
+          const w = Math.max(330, 44 + cols * colW);
+          const h = 114;
+          const top = 26;
+          const gap = 11;
+
+          let svg = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">`;
+          for (let l = 0; l < 5; l++) {
+            const y = top + l * gap;
+            svg += `<line x1="12" y1="${y}" x2="${w - 8}" y2="${y}" stroke="var(--fretboard-fret)" stroke-width="1.1" />`;
+          }
+          svg += `<text x="14" y="64" font-size="34" fill="var(--text-secondary)">𝄞</text>`;
+
+          state.chords.forEach((c, idx) => {
+            const x = 62 + idx * colW;
+            const isActive = idx === state.selectedIndex || idx === state.playingIndex;
+            const voicings = getVoicings(c.symbol);
+            const v = voicings[c.voicingIdx % voicings.length];
+            const notes = v.notes || ['C', 'E', 'G'];
+
+            if (isActive) {
+              svg += `<rect x="${x - 22}" y="${top - 8}" width="44" height="${gap * 4 + 16}" rx="6" fill="var(--surface-active)" stroke="var(--color-accent)" stroke-width="1" />`;
+            }
+            svg += `<text x="${x}" y="13" text-anchor="middle" font-size="10.5" font-weight="700" fill="${isActive ? 'var(--color-accent)' : 'var(--text-secondary)'}">${c.symbol}</text>`;
+
+            notes.slice(0, 4).forEach((note, nIdx) => {
+              const y = top + 4 * gap - nIdx * 8.5;
+              svg += `<ellipse cx="${x - 4}" cy="${y}" rx="4.6" ry="3.3" fill="${isActive ? 'var(--color-accent)' : 'var(--text-primary)'}" />`;
+              svg += `<text x="${x + 5}" y="${y + 3}" font-size="8.5" font-weight="600" font-family="var(--font-mono)" fill="var(--text-secondary)">${note}</text>`;
+            });
+          });
+          svg += `</svg>`;
+          return svg;
+        }
+
+        function renderTheoryFretboardSvg() {
+          const w = 440;
+          const h = 112;
+          const padL = 18;
+          const padT = 16;
+          const frets = 9;
+          const fW = (w - 28) / frets;
+          const sGap = 15;
+
+          let svg = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">`;
+          for (let f = 0; f <= frets; f++) {
+            const x = padL + f * fW;
+            svg += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${padT + sGap * 5}" stroke="var(--fretboard-fret)" stroke-width="${f === 0 ? 3 : 1.2}" />`;
+            if (f > 0 && [3, 5, 7, 9].includes(f)) {
+              svg += `<text x="${x - fW / 2}" y="${padT + sGap * 5 + 16}" text-anchor="middle" font-size="10" fill="var(--text-muted)">${f}</text>`;
+            }
+          }
+          for (let s = 0; s < 6; s++) {
+            const y = padT + s * sGap;
+            svg += `<line x1="${padL}" y1="${y}" x2="${padL + frets * fW}" y2="${y}" stroke="var(--fretboard-string)" stroke-width="1.2" />`;
+          }
+
+          const dots = [
+            { s: 5, f: 3, color: 'var(--color-root)', lbl: 'R' },
+            { s: 5, f: 6, color: 'var(--color-guide-tone)', lbl: 'b3' },
+            { s: 4, f: 5, color: 'var(--text-primary)', lbl: '5' },
+            { s: 4, f: 6, color: 'var(--color-bh-dim)', lbl: 'b6' },
+            { s: 3, f: 3, color: 'var(--color-guide-tone)', lbl: 'b7' },
+            { s: 3, f: 5, color: 'var(--color-root)', lbl: 'R' },
+            { s: 2, f: 3, color: 'var(--color-guide-tone)', lbl: 'b3' },
+            { s: 2, f: 5, color: 'var(--text-primary)', lbl: '4' },
+            { s: 1, f: 3, color: 'var(--text-primary)', lbl: '5' },
+            { s: 1, f: 6, color: 'var(--color-guide-tone)', lbl: 'b7' },
+            { s: 0, f: 3, color: 'var(--color-root)', lbl: 'R' },
+            { s: 0, f: 6, color: 'var(--color-guide-tone)', lbl: 'b3' }
+          ];
+
+          dots.forEach((d) => {
+            if (state.activeScale !== 'BH 6th Dim' && d.lbl === 'b6') return;
+            const x = padL + (d.f - 0.5) * fW;
+            const y = padT + d.s * sGap;
+            svg += `<circle cx="${x}" cy="${y}" r="6.8" fill="${d.color}" />`;
+            svg += `<text x="${x}" y="${y + 3}" text-anchor="middle" font-size="8" font-weight="800" fill="var(--surface-canvas)">${d.lbl}</text>`;
+          });
+          svg += `</svg>`;
+          return svg;
+        }
+
+        // --- 6. DOM Rendering ---
+        const $ = (id) => document.getElementById(id);
+
+        let toastTimer = null;
+        function showToast(msg) {
+          const el = $('toastPill');
+          el.textContent = msg;
+          el.classList.add('is-visible');
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => el.classList.remove('is-visible'), 2000);
+        }
+
+        function renderHeader() {
+          const song = SONGS.find((s) => s.id === state.songId) || SONGS[0];
+          const tuning = TUNINGS.find((t) => t.id === state.tuningId) || TUNINGS[0];
+          $('headerSongTitle').textContent = song.title;
+          $('headerSongMeta').textContent = `Key ${song.key} · ${tuning.label} · ${state.bpm} BPM`;
+          $('sectionHeading').textContent = song.section;
+          $('bpmValue').textContent = String(state.bpm);
+          $('grooveLabel').textContent = state.groove.split(' ')[0];
+          $('tabTuningLabel').textContent = tuning.short;
+          $('tunerTuningTag').textContent = tuning.label;
+        }
+
+        function renderChordsGrid() {
+          const grid = $('chordsGridView');
+          grid.innerHTML = '';
+
+          state.chords.forEach((chord, idx) => {
+            const voicings = getVoicings(chord.symbol);
+            const vIdx = chord.voicingIdx % voicings.length;
+            const v = voicings[vIdx];
+            const isSel = idx === state.selectedIndex;
+            const isPlay = idx === state.playingIndex;
+
+            const card = document.createElement('article');
+            card.className = `chord-card${isSel ? ' is-selected' : ''}${isPlay ? ' is-playing' : ''}`;
+            card.innerHTML = `
+              <div class="card-top">
+                <span class="card-symbol">${chord.symbol}</span>
+                <span class="card-roman">${chord.roman || ''}</span>
+              </div>
+              <div class="card-diagram">${renderChordSvg(chord.symbol, v)}</div>
+              <div class="card-footer">
+                <button type="button" class="voicing-pill" data-cycle-idx="${idx}" aria-label="Switch voicing for ${chord.symbol}">
+                  <span>&lt;</span>
+                  <span>${vIdx + 1}/${voicings.length}</span>
+                  <span>&gt;</span>
+                </button>
+                <button type="button" class="card-play-mini" data-strum-idx="${idx}" aria-label="Strum ${chord.symbol}">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>
+                </button>
+              </div>
+              ${state.scaleOverlay ? `<div class="card-scale-badge">${state.activeScale} · ${v.notes.slice(0, 3).join(' ')}</div>` : ''}
+            `;
+
+            card.addEventListener('click', (e) => {
+              const cycleBtn = e.target.closest('[data-cycle-idx]');
+              if (cycleBtn) {
+                e.stopPropagation();
+                chord.voicingIdx = (chord.voicingIdx + 1) % voicings.length;
+                state.selectedIndex = idx;
+                renderAllChartViews();
+                strumChord(chord);
+                showToast(`${chord.symbol}: ${getVoicings(chord.symbol)[chord.voicingIdx].name}`);
+                return;
+              }
+              state.selectedIndex = idx;
+              renderAllChartViews();
+              strumChord(chord);
+            });
+
+            grid.appendChild(card);
+          });
+
+          const addBtn = document.createElement('button');
+          addBtn.type = 'button';
+          addBtn.className = 'add-chord-tile';
+          addBtn.innerHTML = `<span style="font-size: 24px; line-height: 1;">+</span><span>Add Chord</span>`;
+          addBtn.addEventListener('click', () => openDialog('searchDialog'));
+          grid.appendChild(addBtn);
+        }
+
+        let carouselObserver = null;
+        function renderViewerCarousel() {
+          const track = $('viewerCarousel');
+          const dots = $('carouselDots');
+          track.innerHTML = '';
+          dots.innerHTML = '';
+
+          state.chords.forEach((chord, idx) => {
+            const voicings = getVoicings(chord.symbol);
+            const vIdx = chord.voicingIdx % voicings.length;
+            const v = voicings[vIdx];
+
+            const slide = document.createElement('div');
+            slide.className = `viewer-slide${idx === state.selectedIndex ? ' is-selected' : ''}`;
+            slide.dataset.slideIdx = String(idx);
+            slide.innerHTML = `
+              <div class="viewer-slide-head">
+                <div>
+                  <div class="viewer-symbol">${chord.symbol}</div>
+                  <div class="viewer-notes">${v.notes.join(' · ')}</div>
+                </div>
+                <button type="button" class="primary-btn" style="min-block-size: 36px; padding: 0 12px; font-size: 12px;" data-viewer-play="${idx}">Strum</button>
+              </div>
+              <div class="viewer-svg-wrap">${renderChordSvg(chord.symbol, v, true)}</div>
+              <div class="voicing-chips-scroll">
+                ${voicings
+                  .map(
+                    (vo, vi) =>
+                      `<button type="button" class="voicing-chip${vi === vIdx ? ' is-active' : ''}" data-pick-voicing="${idx}:${vi}">${vo.name}</button>`
+                  )
+                  .join('')}
+              </div>
+            `;
+
+            slide.addEventListener('click', (e) => {
+              const pickBtn = e.target.closest('[data-pick-voicing]');
+              if (pickBtn) {
+                const [cI, vI] = pickBtn.dataset.pickVoicing.split(':').map(Number);
+                state.chords[cI].voicingIdx = vI;
+                state.selectedIndex = cI;
+                renderAllChartViews();
+                strumChord(state.chords[cI]);
+                return;
+              }
+              const playBtn = e.target.closest('[data-viewer-play]');
+              if (playBtn) {
+                state.selectedIndex = idx;
+                strumChord(chord);
+              }
+            });
+
+            track.appendChild(slide);
+
+            const dot = document.createElement('span');
+            dot.className = `carousel-dot${idx === state.selectedIndex ? ' is-active' : ''}`;
+            dots.appendChild(dot);
+          });
+
+          if (carouselObserver) carouselObserver.disconnect();
+          carouselObserver = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting && entry.intersectionRatio >= 0.65) {
+                  const idx = Number(entry.target.dataset.slideIdx);
+                  if (!Number.isNaN(idx) && idx !== state.selectedIndex) {
+                    state.selectedIndex = idx;
+                    dots.querySelectorAll('.carousel-dot').forEach((d, i) => d.classList.toggle('is-active', i === idx));
+                    updateTransportText();
+                  }
+                }
+              });
+            },
+            { root: track, threshold: [0.65] }
+          );
+          track.querySelectorAll('.viewer-slide').forEach((s) => carouselObserver.observe(s));
+        }
+
+        function updateTransportText() {
+          const active = state.chords[state.playingIndex >= 0 ? state.playingIndex : state.selectedIndex];
+          if (active) {
+            const v = getVoicings(active.symbol)[active.voicingIdx % getVoicings(active.symbol).length];
+            $('transportNowText').textContent = `${active.symbol} · ${v.name}`;
+          }
+        }
+
+        function renderAllChartViews() {
+          renderHeader();
+          updateTransportText();
+          const mode = state.viewMode;
+          $('chordsGridView').classList.toggle('hidden', mode !== 'chords' && mode !== '3in1');
+          $('viewerCarouselWrap').classList.toggle('hidden', mode !== 'viewer');
+          $('tabNotationWrap').classList.toggle('hidden', mode !== 'tab' && mode !== '3in1');
+          $('staffNotationWrap').classList.toggle('hidden', mode !== 'staff' && mode !== '3in1');
+
+          if (mode === 'chords' || mode === '3in1') renderChordsGrid();
+          if (mode === 'viewer') renderViewerCarousel();
+          if (mode === 'tab' || mode === '3in1') $('tabSvgMount').innerHTML = renderTabSvg();
+          if (mode === 'staff' || mode === '3in1') $('staffSvgMount').innerHTML = renderStaffSvg();
+        }
+
+        function renderTheory() {
+          $('theoryFretboardMount').innerHTML = renderTheoryFretboardSvg();
+          const diatonic = [
+            { deg: 'i7', sym: 'Gm7' },
+            { deg: 'iiø7', sym: 'Am7b5' },
+            { deg: 'IIImaj7', sym: 'Bbmaj7' },
+            { deg: 'iv7', sym: 'Cm7' },
+            { deg: 'v7', sym: 'Dm7' },
+            { deg: 'VImaj7', sym: 'Ebmaj7' },
+            { deg: 'VII7', sym: 'F7' },
+            { deg: 'V7b9', sym: 'D7b9' }
+          ];
+          const mount = $('diatonicPalette');
+          mount.innerHTML = '';
+          diatonic.forEach((d) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'diatonic-btn';
+            btn.innerHTML = `<span class="diatonic-deg">${d.deg}</span><span class="diatonic-sym">${d.sym}</span>`;
+            btn.addEventListener('click', () => {
+              strumChord({ symbol: d.sym, voicingIdx: 0 });
+              showToast(`Auditioned ${d.sym} (${d.deg})`);
+            });
+            mount.appendChild(btn);
+          });
+        }
+
+        function renderTuner() {
+          const tuning = TUNINGS.find((t) => t.id === state.tuningId) || TUNINGS[0];
+          const grid = $('tunerStringsGrid');
+          grid.innerHTML = '';
+          tuning.labels.forEach((lbl, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `string-peg-btn${idx === 0 ? ' is-active' : ''}`;
+            btn.innerHTML = `<span>${lbl.replace(/\d+/, '')}</span><span style="font-size: 10px; color: var(--text-muted);">${6 - idx}</span>`;
+            btn.addEventListener('click', () => {
+              grid.querySelectorAll('.string-peg-btn').forEach((b) => b.classList.remove('is-active'));
+              btn.classList.add('is-active');
+              $('tunerNoteText').textContent = lbl;
+              $('tunerCentsText').textContent = `Reference Tone · ${Math.round(midiToFreq(tuning.midi[idx]))} Hz`;
+              $('tunerNeedle').setAttribute('x2', '120');
+              $('tunerNeedle').setAttribute('y2', '18');
+              playRefTone(tuning.midi[idx]);
+            });
+            grid.appendChild(btn);
+          });
+        }
+
+        function renderDialogsContent() {
+          const songList = $('songListMount');
+          songList.innerHTML = '';
+          SONGS.forEach((s) => {
+            const row = document.createElement('button');
+            row.type = 'button';
+            row.className = `song-row${s.id === state.songId ? ' is-current' : ''}`;
+            row.innerHTML = `
+              <div>
+                <div style="font-weight: 700; font-size: 14px;">${s.title}</div>
+                <div style="font-size: 11.5px; color: var(--text-muted);">${s.artist} · Key ${s.key} · ${s.bpm} BPM</div>
+              </div>
+              <span style="font-size: 11px; font-weight: 700; color: var(--color-accent);">${s.id === state.songId ? 'Active' : 'Load'}</span>
+            `;
+            row.addEventListener('click', () => {
+              stopPlayback();
+              loadSong(s.id);
+              renderAllChartViews();
+              renderDialogsContent();
+              $('songsDialog').close();
+              showToast(`Loaded ${s.title}`);
+            });
+            songList.appendChild(row);
+          });
+
+          const tuningMount = $('tuningPickerMount');
+          tuningMount.innerHTML = '';
+          TUNINGS.forEach((t) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = `voicing-chip${t.id === state.tuningId ? ' is-active' : ''}`;
+            b.textContent = t.label;
+            b.addEventListener('click', () => {
+              state.tuningId = t.id;
+              renderAllChartViews();
+              renderTuner();
+              renderDialogsContent();
+              showToast(`Tuning: ${t.label}`);
+            });
+            tuningMount.appendChild(b);
+          });
+
+          const grooveMount = $('groovePickerMount');
+          grooveMount.innerHTML = '';
+          GROOVES.forEach((g) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = `voicing-chip${g === state.groove ? ' is-active' : ''}`;
+            b.textContent = g;
+            b.addEventListener('click', () => {
+              state.groove = g;
+              renderHeader();
+              renderDialogsContent();
+              showToast(`Groove: ${g}`);
+            });
+            grooveMount.appendChild(b);
+          });
+
+          const themeMount = $('mobileThemeMount');
+          themeMount.innerHTML = '';
+          [
+            { id: 'lucille', label: 'Lucille' },
+            { id: 'warm-paper', label: 'Warm Paper' },
+            { id: 'acoustic-daylight', label: 'Daylight' },
+            { id: 'studio-dark', label: 'Studio Dark' },
+            { id: 'sunburst-vintage', label: 'Sunburst' }
+          ].forEach((th) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = `voicing-chip${th.id === state.theme ? ' is-active' : ''}`;
+            b.textContent = th.label;
+            b.addEventListener('click', () => applyTheme(th.id));
+            themeMount.appendChild(b);
+          });
+        }
+
+        function renderSearchSuggestions(query = '') {
+          const grid = $('chordSuggestGrid');
+          const q = query.trim().toLowerCase();
+          const allSyms = Object.keys(CHORD_DB);
+          const list = (q ? allSyms.filter((s) => s.toLowerCase().includes(q)) : allSyms).slice(0, 12);
+          grid.innerHTML = '';
+          list.forEach((sym) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'chord-suggest-btn';
+            b.textContent = sym;
+            b.addEventListener('click', () => {
+              state.chords.push({ id: `added-${Date.now()}`, symbol: sym, roman: '', voicingIdx: 0 });
+              state.selectedIndex = state.chords.length - 1;
+              renderAllChartViews();
+              strumChord(state.chords[state.selectedIndex]);
+              $('searchDialog').close();
+              showToast(`Added ${sym} to chart`);
+            });
+            grid.appendChild(b);
+          });
+        }
+
+        // --- 7. Playback Transport Loop ---
+        function stopPlayback() {
+          state.isPlaying = false;
+          state.playingIndex = -1;
+          clearInterval(state.playTimer);
+          clearInterval(state.beatTimer);
+          $('playToggleBtn').setAttribute('aria-pressed', 'false');
+          $('playBtnLabel').textContent = 'Play';
+          $('playIcon').innerHTML = '<polygon points="6,4 20,12 6,20" />';
+          document.querySelectorAll('.beat-dot').forEach((d) => d.classList.remove('is-lit'));
+          renderAllChartViews();
+        }
+
+        function startPlayback() {
+          ensureAudio();
+          state.isPlaying = true;
+          state.playingIndex = state.selectedIndex >= 0 ? state.selectedIndex : 0;
+          state.beat = 1;
+          $('playToggleBtn').setAttribute('aria-pressed', 'true');
+          $('playBtnLabel').textContent = 'Pause';
+          $('playIcon').innerHTML = '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>';
+
+          const beatMs = (60 / state.bpm) * 1000;
+          const stepChord = () => {
+            const c = state.chords[state.playingIndex];
+            if (c) strumChord(c);
+            renderAllChartViews();
+          };
+
+          const updateBeats = () => {
+            document.querySelectorAll('.beat-dot').forEach((d) => {
+              d.classList.toggle('is-lit', Number(d.dataset.beat) === state.beat);
+            });
+          };
+
+          stepChord();
+          updateBeats();
+
+          state.beatTimer = setInterval(() => {
+            state.beat = (state.beat % 4) + 1;
+            updateBeats();
+            if (state.beat === 1) {
+              state.playingIndex = (state.playingIndex + 1) % state.chords.length;
+              stepChord();
+            }
+          }, beatMs);
+        }
+
+        // --- 8. Dialogs (with Safari backdrop pointer fallback) ---
+        function openDialog(id) {
+          const dlg = $(id);
+          if (!dlg) return;
+          if (id === 'searchDialog') renderSearchSuggestions('');
+          renderDialogsContent();
+          dlg.showModal();
+        }
+
+        // Safari lacks dialog[closedby="any"]; add pointerdown+pointerup light-dismiss fallback
+        if (!('closedBy' in HTMLDialogElement.prototype)) {
+          const outside = (e, dialog) => {
+            const r = dialog.getBoundingClientRect();
+            return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+          };
+          document.querySelectorAll('dialog[closedby="any"]').forEach((dialog) => {
+            let pressedOutside = false;
+            dialog.addEventListener('pointerdown', (e) => { pressedOutside = outside(e, dialog); });
+            dialog.addEventListener('pointerup', (e) => {
+              if (pressedOutside && outside(e, dialog)) dialog.close();
+            });
+          });
+        }
+
+        document.querySelectorAll('[data-close-dialog]').forEach((btn) => {
+          btn.addEventListener('click', () => $(btn.dataset.closeDialog).close());
+        });
+
+        // --- 9. Theme & Stage Controls ---
+        function applyTheme(themeId) {
+          state.theme = themeId;
+          document.documentElement.dataset.theme = themeId;
+          const isLight = themeId === 'warm-paper' || themeId === 'acoustic-daylight';
+          document.querySelector('meta[name="color-scheme"]').setAttribute('content', isLight ? 'light dark' : 'dark light');
+          document.querySelectorAll('[data-theme-pick]').forEach((b) => {
+            b.classList.toggle('is-active', b.dataset.themePick === themeId);
+          });
+          renderDialogsContent();
+        }
+
+        document.querySelectorAll('[data-theme-pick]').forEach((btn) => {
+          btn.addEventListener('click', () => applyTheme(btn.dataset.themePick));
+        });
+
+        document.querySelectorAll('[data-size-pick]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            $('phoneBezel').dataset.size = btn.dataset.sizePick;
+            document.querySelectorAll('[data-size-pick]').forEach((b) => b.classList.toggle('is-active', b === btn));
+          });
+        });
+
+        $('toggleFullscreenBtn').addEventListener('click', () => {
+          const fs = $('stageShell').classList.toggle('is-fullscreen');
+          $('toggleFullscreenBtn').textContent = fs ? 'Exit Fullscreen' : 'Expand Fullscreen';
+        });
+
+        // --- 10. Event Wiring ---
+        $('openSongsBtn').addEventListener('click', () => openDialog('songsDialog'));
+        $('openSearchBtn').addEventListener('click', () => openDialog('searchDialog'));
+        $('openSettingsBtn').addEventListener('click', () => openDialog('settingsDialog'));
+        $('chordSearchInput').addEventListener('input', (e) => renderSearchSuggestions(e.target.value));
+
+        document.querySelectorAll('[data-view]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.viewMode = btn.dataset.view;
+            document.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+            renderAllChartViews();
+          });
+        });
+
+        document.querySelectorAll('[data-nav]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.activeNav = btn.dataset.nav;
+            document.querySelectorAll('[data-nav]').forEach((b) => {
+              if (b === btn) b.setAttribute('aria-current', 'page');
+              else b.removeAttribute('aria-current');
+            });
+            $('tabChart').classList.toggle('hidden', state.activeNav !== 'chart');
+            $('tabTheory').classList.toggle('hidden', state.activeNav !== 'theory');
+            $('tabPaste').classList.toggle('hidden', state.activeNav !== 'paste');
+            $('tabTuner').classList.toggle('hidden', state.activeNav !== 'tuner');
+            $('mainScroll').scrollTop = 0;
+          });
+        });
+
+        $('toggleScaleBadgeBtn').addEventListener('click', () => {
+          state.scaleOverlay = !state.scaleOverlay;
+          $('toggleScaleBadgeBtn').textContent = `Scale Overlay: ${state.scaleOverlay ? 'On' : 'Off'}`;
+          $('toggleScaleBadgeBtn').classList.toggle('is-accent', state.scaleOverlay);
+          renderChordsGrid();
+        });
+
+        $('voiceLeadBtn').addEventListener('click', () => {
+          state.chords.forEach((c, i) => {
+            const vs = getVoicings(c.symbol);
+            c.voicingIdx = i % vs.length;
+          });
+          renderAllChartViews();
+          showToast('Voice-leading optimized across progression');
+        });
+
+        $('playToggleBtn').addEventListener('click', () => {
+          if (state.isPlaying) stopPlayback();
+          else startPlayback();
+        });
+
+        $('bpmDownBtn').addEventListener('click', () => {
+          state.bpm = Math.max(50, state.bpm - 5);
+          renderHeader();
+          if (state.isPlaying) { stopPlayback(); startPlayback(); }
+        });
+
+        $('bpmUpBtn').addEventListener('click', () => {
+          state.bpm = Math.min(220, state.bpm + 5);
+          renderHeader();
+          if (state.isPlaying) { stopPlayback(); startPlayback(); }
+        });
+
+        document.querySelectorAll('[data-scale-pick]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.activeScale = btn.dataset.scalePick;
+            document.querySelectorAll('[data-scale-pick]').forEach((b) => b.classList.toggle('is-active', b === btn));
+            renderTheory();
+            renderChordsGrid();
+          });
+        });
+
+        $('parseIntoChartBtn').addEventListener('click', () => {
+          const raw = $('parserInput').value;
+          const tokens = raw
+            .replace(/\[.*?\]/g, ' ')
+            .split(/[\s|,]+/)
+            .map((t) => t.trim())
+            .filter((t) => /^[A-G][#b]?(?:maj|min|m|dim|aug|sus|add|m7b5|7|6|9|11|13|b9|#9|alt|b5|#5)*$/i.test(t));
+
+          if (tokens.length === 0) {
+            $('parsePreviewRow').textContent = 'No recognizable chord symbols found.';
+            return;
+          }
+
+          state.chords = tokens.slice(0, 12).map((sym, i) => ({
+            id: `parsed-${i}`,
+            symbol: sym,
+            roman: '',
+            voicingIdx: 0
+          }));
+          state.selectedIndex = 0;
+          $('parsePreviewRow').textContent = `Parsed ${state.chords.length} chords: ${tokens.slice(0, 12).join(' · ')}`;
+          document.querySelector('[data-nav="chart"]').click();
+          renderAllChartViews();
+          showToast(`Loaded ${state.chords.length} parsed chords`);
+        });
+
+        $('sampleBluesBtn').addEventListener('click', () => {
+          $('parserInput').value = `[12-Bar Jazz Blues]\n| A7 | D7 | A7 | Em7 A7 |\n| D7 | Bm7b5 | E7 | A7alt |`;
+        });
+
+        $('tunerMicSimBtn').addEventListener('click', () => {
+          const samples = [
+            { note: 'A2', cents: '-4 cents (slightly flat)', x2: 106 },
+            { note: 'D3', cents: '+1 cent · In Tune ✓', x2: 122 },
+            { note: 'G3', cents: '+7 cents (sharp)', x2: 138 }
+          ];
+          const pick = samples[Math.floor(Math.random() * samples.length)];
+          $('tunerNoteText').textContent = pick.note;
+          $('tunerCentsText').textContent = pick.cents;
+          $('tunerNeedle').setAttribute('x2', String(pick.x2));
+          $('tunerNeedle').setAttribute('y2', '22');
+        });
+
+        // Initial Render
+        renderAllChartViews();
+        renderTheory();
+        renderTuner();
+      })();
+    </script>
+  </body>
+</html>
