@@ -7,6 +7,7 @@
   } from '../../engine/fingerstyleEngine';
   import { audioStore } from '../../stores/audioStore.svelte';
   import { chartStore } from '../../stores/chartStore.svelte';
+  import { chordPickerStore } from '../../stores/chordPickerStore.svelte';
   import { uiStore } from '../../stores/uiStore.svelte';
   import type { ChordCardItem } from '../../types/schema';
   import { openChordContextMenu } from '../../workspace/chordContextMenu';
@@ -14,9 +15,24 @@
   interface Props {
     chords: ChordCardItem[];
     tuning: string[];
+    onPickChord?: (chord: ChordCardItem, event: MouseEvent) => void;
   }
 
-  let { chords, tuning }: Props = $props();
+  let { chords, tuning, onPickChord }: Props = $props();
+
+  const selectedBarChord = $derived(
+    chords.find((c) => c.id === (chartStore.selectedChordId ?? audioStore.activeChordId)) ??
+      chords[0] ??
+      null
+  );
+
+  function triggerChordPicker(chord: ChordCardItem, event: MouseEvent) {
+    if (onPickChord) {
+      onPickChord(chord, event);
+    } else {
+      chordPickerStore.openForChartChord(chord, event);
+    }
+  }
 
   const HEADER_WIDTH = 44;
   const STRING_GAP = 17;
@@ -300,6 +316,16 @@
         </select>
       {/if}
       <span class="panel-hint">{stringLabels.join(' · ')}</span>
+      {#if selectedBarChord}
+        <button
+          type="button"
+          class="panel-add-btn secondary-action-btn"
+          title="Change selected bar's chord"
+          onclick={(e) => triggerChordPicker(selectedBarChord, e)}
+        >
+          Change {selectedBarChord.symbol} ▾
+        </button>
+      {/if}
       <button
         type="button"
         class="panel-add-btn secondary-action-btn"
@@ -384,7 +410,36 @@
           />
 
           <text x={m.xStart + 10} y={m.rowY + 21} class="bar-num-label">{m.barNumber}</text>
-          <text x={m.xCenter} y={m.rowY + 23} class="chord-label">{m.chord.symbol}</text>
+          <g
+            class="chord-label-hit"
+            role="button"
+            tabindex="0"
+            aria-label={`Change chord ${m.chord.symbol}`}
+            onpointerdown={(e) => e.stopPropagation()}
+            onclick={(e) => {
+              e.stopPropagation();
+              triggerChordPicker(m.chord, e);
+            }}
+            onkeydown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                e.stopPropagation();
+                triggerChordPicker(m.chord, e as unknown as MouseEvent);
+              }
+            }}
+          >
+            <rect
+              x={m.xCenter - 46}
+              y={m.rowY + 8}
+              width="92"
+              height="20"
+              rx="4"
+              class="chord-label-pill"
+            />
+            <text x={m.xCenter} y={m.rowY + 23} class="chord-label">
+              {m.chord.symbol} ▾
+            </text>
+          </g>
 
           <line
             x1={m.xStart + measureWidth}
@@ -700,6 +755,25 @@
     font-weight: 700;
     text-anchor: middle;
     fill: var(--text-primary);
+  }
+
+  .chord-label-hit {
+    cursor: pointer;
+  }
+
+  .chord-label-pill {
+    fill: transparent;
+    stroke: transparent;
+    transition: fill 120ms ease, stroke 120ms ease;
+  }
+
+  .chord-label-hit:hover .chord-label-pill {
+    fill: var(--surface-hover);
+    stroke: var(--border-subtle);
+  }
+
+  .chord-label-hit:hover .chord-label {
+    fill: var(--color-accent);
   }
 
   .scale-sub-label {

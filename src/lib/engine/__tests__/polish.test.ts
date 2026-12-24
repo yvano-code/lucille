@@ -5,6 +5,7 @@ import { buildFingerstyleBar, FINGERSTYLE_PATTERN_OPTIONS } from '../fingerstyle
 import { detectChordFromTimeDomain } from '../tunerEngine';
 import { audioStore } from '../../stores/audioStore.svelte';
 import { chartStore } from '../../stores/chartStore.svelte';
+import { chordPickerStore } from '../../stores/chordPickerStore.svelte';
 import { libraryStore } from '../../stores/libraryStore.svelte';
 import { uiStore } from '../../stores/uiStore.svelte';
 import { OFFLINE_PROGRESSION_CATALOG } from '../../data/progressionCatalog';
@@ -555,5 +556,25 @@ describe('Project, Section & Chord Authoring Workflow', () => {
       const first = chart.sections[0].chords[0];
       expect(first.melodyNotes?.length).toBeGreaterThanOrEqual(1);
     }
+  });
+
+  it('replaces individual chords in place across views via chordPickerStore while keeping melodyNotes', async () => {
+    const misty = OFFLINE_SONG_CATALOG.find((s) => s.id === 'song-misty')!;
+    await chartStore.openFromSongRecord(misty);
+    const bar1 = chartStore.allChords[0];
+    const origId = bar1.id;
+    const origMelodyCount = bar1.melodyNotes?.length ?? 0;
+
+    chordPickerStore.openForChartChord(bar1, { clientX: 120, clientY: 120 });
+    expect(chordPickerStore.isOpen).toBe(true);
+    expect(chordPickerStore.active?.currentSymbol).toBe(bar1.symbol);
+
+    chordPickerStore.active?.onSelect('Ebmaj9');
+    chordPickerStore.close();
+
+    const updated = chartStore.allChords[0];
+    expect(updated.id).toBe(origId);
+    expect(updated.symbol).toBe('Ebmaj9');
+    expect(updated.melodyNotes?.length).toBe(origMelodyCount);
   });
 });

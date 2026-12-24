@@ -1,5 +1,6 @@
 import { audioStore } from '../stores/audioStore.svelte';
 import { chartStore } from '../stores/chartStore.svelte';
+import { chordPickerStore } from '../stores/chordPickerStore.svelte';
 import { contextMenuStore, type ContextMenuEntry } from '../stores/contextMenuStore.svelte';
 import { uiStore } from '../stores/uiStore.svelte';
 import type { ChordCardItem } from '../types/schema';
@@ -41,10 +42,16 @@ export function openChordContextMenu(
     { type: 'divider' }
   ];
 
+  items.push({
+    id: 'pick-chord',
+    label: `Change Chord (${chord.symbol})…`,
+    onSelect: () => chordPickerStore.openForChartChord(chord, e)
+  });
+
   if (options?.onStartEditSymbol) {
     items.push({
       id: 'edit-symbol',
-      label: 'Edit Chord Symbol…',
+      label: 'Rename Symbol Inline…',
       onSelect: options.onStartEditSymbol
     });
   }

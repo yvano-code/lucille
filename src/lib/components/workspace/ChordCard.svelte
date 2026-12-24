@@ -5,6 +5,7 @@
   import { i18nStore } from '../../i18n/i18nStore.svelte';
   import { audioStore } from '../../stores/audioStore.svelte';
   import { chartStore } from '../../stores/chartStore.svelte';
+  import { chordPickerStore } from '../../stores/chordPickerStore.svelte';
   import { theoryStore } from '../../stores/theoryStore.svelte';
   import { uiStore } from '../../stores/uiStore.svelte';
   import type { ChordCardItem } from '../../types/schema';
@@ -301,14 +302,18 @@
       <button
         type="button"
         class="chord-select-btn"
-        title="Click to play & select, double-click to rename, right-click for menu"
-        onclick={handleSelect}
+        title="Click to select a different chord, double-click to type, right-click for menu"
+        onclick={(e) => {
+          e.stopPropagation();
+          chordPickerStore.openForChartChord(chord, e);
+        }}
         ondblclick={(e) => {
           e.stopPropagation();
           startEditSymbol();
         }}
       >
         <span class="chord-symbol">{displaySymbol}</span>
+        <span class="chord-caret" aria-hidden="true">▾</span>
         {#if uiStore.showRomanNumerals && computedRoman}
           <span class="roman-badge">{computedRoman}</span>
         {/if}
@@ -518,14 +523,35 @@
   }
 
   .chord-select-btn {
+    position: relative;
+    z-index: 2;
     display: inline-flex;
     align-items: baseline;
-    gap: var(--space-2);
-    padding: 0;
-    border: 0;
+    gap: 5px;
+    padding: 2px 6px;
+    margin-inline-start: -6px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
     background: transparent;
     text-align: start;
     min-inline-size: 0;
+    cursor: pointer;
+    transition: background-color 120ms ease, border-color 120ms ease;
+  }
+
+  .chord-select-btn:hover {
+    background-color: var(--surface-hover);
+    border-color: var(--border-subtle);
+  }
+
+  .chord-caret {
+    font-size: 11px;
+    color: var(--text-muted);
+    transition: color 120ms ease;
+  }
+
+  .chord-select-btn:hover .chord-caret {
+    color: var(--color-accent);
   }
 
   .chord-symbol {

@@ -4,6 +4,7 @@
   import { getVoicingsForTuning } from '../../engine/voicingEngine';
   import { audioStore } from '../../stores/audioStore.svelte';
   import { chartStore } from '../../stores/chartStore.svelte';
+  import { chordPickerStore } from '../../stores/chordPickerStore.svelte';
   import { uiStore } from '../../stores/uiStore.svelte';
   import type { ChordCardItem } from '../../types/schema';
   import StaffNotationRenderer from '../multiview/StaffNotationRenderer.svelte';
@@ -126,6 +127,18 @@
         return String(baseFret > 1 ? f + baseFret - 1 : f);
       })
       .join(' ');
+  }
+
+  function openViewerChordPicker(slotIdx: 0 | 1, event: MouseEvent | { clientX?: number; clientY?: number }) {
+    activeSlot = slotIdx;
+    const current = slotSymbols[slotIdx];
+    chordPickerStore.open({
+      currentSymbol: current,
+      titleLabel: slotCount === 2 ? `Viewer Chord ${slotIdx + 1} · ${current}` : `Change Chord · ${current}`,
+      anchorX: event.clientX,
+      anchorY: event.clientY,
+      onSelect: (nextSymbol: string) => setSlotChord(slotIdx, nextSymbol, true)
+    });
   }
 
   function handleSearchSubmit(e: SubmitEvent) {
@@ -349,7 +362,18 @@
                 {#if slotCount === 2}
                   <span class="cv-slot-badge">Slot {slot.idx + 1}</span>
                 {/if}
-                <h2 class="cv-chord-name">{slot.symbol}</h2>
+                <button
+                  type="button"
+                  class="cv-chord-pick-btn"
+                  title="Click to select a different chord"
+                  onclick={(e) => {
+                    e.stopPropagation();
+                    openViewerChordPicker(slot.idx, e);
+                  }}
+                >
+                  <span class="cv-chord-name">{slot.symbol}</span>
+                  <span class="cv-chord-caret" aria-hidden="true">▾</span>
+                </button>
               </div>
               {#if slot.notes.length > 0}
                 <span class="cv-notes-line">{slot.notes.join(' · ')}</span>
@@ -435,7 +459,18 @@
                 {#if slotCount === 2}
                   <span class="cv-slot-badge">Slot {slot.idx + 1}</span>
                 {/if}
-                <h2 class="cv-chord-name">{slot.symbol}</h2>
+                <button
+                  type="button"
+                  class="cv-chord-pick-btn"
+                  title="Click to select a different chord"
+                  onclick={(e) => {
+                    e.stopPropagation();
+                    openViewerChordPicker(slot.idx, e);
+                  }}
+                >
+                  <span class="cv-chord-name">{slot.symbol}</span>
+                  <span class="cv-chord-caret" aria-hidden="true">▾</span>
+                </button>
                 {#if slot.notes.length > 0}
                   <span class="cv-notes-line">{slot.notes.join(' · ')}</span>
                 {/if}
@@ -512,13 +547,27 @@
 
   {#if displayFormat === 'staff' || displayFormat === 'all'}
     <div class="cv-notation-scale">
-      <StaffNotationRenderer chords={cardsForNotation} {tuning} />
+      <StaffNotationRenderer
+        chords={cardsForNotation}
+        {tuning}
+        onPickChord={(c, ev) => {
+          const slotIdx: 0 | 1 = c.id.includes('-1-') ? 1 : 0;
+          openViewerChordPicker(slotIdx, ev);
+        }}
+      />
     </div>
   {/if}
 
   {#if displayFormat === 'tab' || displayFormat === 'all'}
     <div class="cv-notation-scale">
-      <TablatureRenderer chords={cardsForNotation} {tuning} />
+      <TablatureRenderer
+        chords={cardsForNotation}
+        {tuning}
+        onPickChord={(c, ev) => {
+          const slotIdx: 0 | 1 = c.id.includes('-1-') ? 1 : 0;
+          openViewerChordPicker(slotIdx, ev);
+        }}
+      />
     </div>
   {/if}
 </div>
@@ -551,6 +600,35 @@
     font-weight: 700;
     letter-spacing: -0.02em;
     color: var(--text-primary);
+  }
+
+  .cv-chord-pick-btn {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+    padding: 2px 7px;
+    margin-inline-start: -7px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    cursor: pointer;
+    transition: background-color 120ms ease, border-color 120ms ease;
+  }
+
+  .cv-chord-pick-btn:hover {
+    background-color: var(--surface-hover);
+    border-color: var(--border-subtle);
+  }
+
+  .cv-chord-caret {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .cv-chord-pick-btn:hover .cv-chord-caret {
+    color: var(--color-accent);
   }
 
   .cv-subtitle {

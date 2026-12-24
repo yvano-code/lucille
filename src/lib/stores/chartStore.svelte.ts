@@ -644,9 +644,9 @@ function createChartStore() {
     addChordToSection(targetSectionId, symbol, { preferredVoicingIndex });
   }
 
-  function replaceChordSymbol(chordId: string, nextSymbol: string) {
+  function replaceChordSymbol(chordId: string, nextSymbol: string): ChordCardItem | null {
     const clean = nextSymbol.trim();
-    if (!clean) return;
+    if (!clean) return null;
     for (const section of project.sections) {
       const idx = section.chords.findIndex((c) => c.id === chordId);
       if (idx === -1) continue;
@@ -657,15 +657,19 @@ function createChartStore() {
         clean,
         project.settings.tuning,
         project.settings.tuningPreset,
-        { lyric: existing.lyric }
+        {
+          lyric: existing.lyric,
+          melodyNotes: existing.melodyNotes
+        }
       );
       section.chords[idx] = replacement;
       if (project.settings.voiceLeadingMode === 'auto') {
         void runVoiceLeadingPass();
       }
       persistActiveChart();
-      return;
+      return section.chords[idx];
     }
+    return null;
   }
 
   function shiftChord(sectionId: string, chordId: string, delta: -1 | 1) {

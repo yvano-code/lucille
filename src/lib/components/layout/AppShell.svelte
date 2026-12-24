@@ -3,6 +3,7 @@
   import { audioStore } from '../../stores/audioStore.svelte';
   import { uiStore } from '../../stores/uiStore.svelte';
   import AudioTransportBar from '../audio/AudioTransportBar.svelte';
+  import ChordPickerDialog from '../modals/ChordPickerDialog.svelte';
   import ImportExportModal from '../modals/ImportExportModal.svelte';
   import OnboardingOverlay from '../modals/OnboardingOverlay.svelte';
   import ProjectModal from '../modals/ProjectModal.svelte';
@@ -171,6 +172,7 @@
   {/if}
   <OnboardingOverlay />
   <ContextMenu />
+  <ChordPickerDialog />
 </div>
 
 <style>
