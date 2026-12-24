@@ -20,9 +20,11 @@
 
   let { chords, tuning }: Props = $props();
 
-  const CLEF_WIDTH = 46;
+  const CLEF_WIDTH = 50;
   const LINE_GAP = 10;
-  const TOP_STAFF_Y = 54; // F5 line; E4 bottom line is TOP_STAFF_Y + 4 * LINE_GAP = 94
+  const ROW_TOP_STAFF_OFFSET = 76; // Leaves 30px clean space below chord/scale labels
+  const ROW_HEIGHT = 186;
+  const ROW_STRIDE = 198;
 
   const LETTER_STEP: Record<string, number> = {
     C: 0,
@@ -34,7 +36,7 @@
     B: 6
   };
 
-  function midiToStaffPosition(soundingMidi: number): {
+  function midiToStaffPosition(soundingMidi: number, topStaffY: number): {
     y: number;
     accidental: string;
     label: string;
@@ -45,13 +47,13 @@
     const soundingName = Note.fromMidi(soundingMidi);
     const match = noteName.match(/^([A-G])([#b]?)(-?\d+)$/);
     if (!match) {
-      return { y: TOP_STAFF_Y + 40, accidental: '', label: soundingName, diatonicStep: 30 };
+      return { y: topStaffY + 40, accidental: '', label: soundingName, diatonicStep: 30 };
     }
     const [, letter, acc, octStr] = match;
     const oct = Number(octStr);
     const diatonicStep = oct * 7 + (LETTER_STEP[letter] ?? 0);
     const e4Step = 4 * 7 + 2;
-    const y = TOP_STAFF_Y + 4 * LINE_GAP - (diatonicStep - e4Step) * (LINE_GAP / 2);
+    const y = topStaffY + 4 * LINE_GAP - (diatonicStep - e4Step) * (LINE_GAP / 2);
 
     return {
       y,
@@ -61,30 +63,63 @@
     };
   }
 
-  function computeLedgerYs(ys: number[]): number[] {
+  function computeLedgerYs(ys: number[], topStaffY: number): number[] {
     const ledgerYs: number[] = [];
     for (const y of ys) {
-      for (let ly = TOP_STAFF_Y + 5 * LINE_GAP; ly <= y + 1; ly += LINE_GAP) {
+      for (let ly = topStaffY + 5 * LINE_GAP; ly <= y + 1; ly += LINE_GAP) {
         if (!ledgerYs.includes(ly)) ledgerYs.push(ly);
       }
-      for (let ly = TOP_STAFF_Y - LINE_GAP; ly >= y - 1; ly -= LINE_GAP) {
+      for (let ly = topStaffY - LINE_GAP; ly >= y - 1; ly -= LINE_GAP) {
         if (!ledgerYs.includes(ly)) ledgerYs.push(ly);
       }
     }
     return ledgerYs;
   }
 
-  const measureWidth = $derived(uiStore.fingerstyleEnabled ? 204 : 136);
-  const totalWidth = $derived(CLEF_WIDTH + Math.max(1, chords.length) * measureWidth + 16);
+  const barsPerRow = $derived(
+    uiStore.isMobileViewport
+      ? 2
+      : Math.max(2, Math.min(6, chartStore.project.settings.gridColumns || 4))
+  );
+  const effectiveCols = $derived(
+    chords.length > 0 && chords.length < barsPerRow ? chords.length : barsPerRow
+  );
+  const measureWidth = $derived(uiStore.fingerstyleEnabled ? 236 : 196);
+  const rowCount = $derived(Math.max(1, Math.ceil(chords.length / barsPerRow)));
+  const totalWidth = $derived(CLEF_WIDTH + effectiveCols * measureWidth + 14);
+  const totalHeight = $derived(rowCount * ROW_STRIDE + 8);
   const beatsPerBar = $derived(audioStore.activeCompas.beatsPerBar || 4);
+
+  const systemRows = $derived(
+    Array.from({ length: rowCount }, (_, rowIdx) => {
+      const rowY = rowIdx * ROW_STRIDE;
+      const topStaffY = rowY + ROW_TOP_STAFF_OFFSET;
+      const startBar = rowIdx * barsPerRow;
+      const barsInThisRow =
+        chords.length === 0
+          ? 1
+          : Math.min(barsPerRow, Math.max(1, chords.length - startBar));
+      return {
+        rowIdx,
+        rowY,
+        topStaffY,
+        lineEndX: CLEF_WIDTH + barsInThisRow * measureWidth
+      };
+    })
+  );
 
   const renderedMeasures = $derived.by(() => {
     const mw = measureWidth;
+    const perRow = barsPerRow;
     const keyLabel = chartStore.project.meta.key;
     const keyCenter = chartStore.project.theoryContext.keyCenter;
 
     return chords.map((chord, idx) => {
-      const xStart = CLEF_WIDTH + idx * mw;
+      const rowIdx = Math.floor(idx / perRow);
+      const colIdx = idx % perRow;
+      const rowY = rowIdx * ROW_STRIDE;
+      const topStaffY = rowY + ROW_TOP_STAFF_OFFSET;
+      const xStart = CLEF_WIDTH + colIdx * mw;
       const xCenter = xStart + mw / 2;
 
       if (uiStore.fingerstyleEnabled) {
@@ -99,25 +134,28 @@
         });
 
         const pluckEvents = arrangement.plucks.map((p) => {
-          const pos = midiToStaffPosition(p.midi);
+          const pos = midiToStaffPosition(p.midi, topStaffY);
           const normBeat = Math.max(0, Math.min(beatsPerBar - 0.15, p.beat - 1));
-          const x = xStart + 24 + (normBeat / beatsPerBar) * (mw - 40);
+          const x = xStart + 26 + (normBeat / beatsPerBar) * (mw - 46);
           return {
             ...p,
             ...pos,
             x,
-            stemUp: pos.y >= TOP_STAFF_Y + 2 * LINE_GAP,
+            stemUp: pos.y >= topStaffY + 2 * LINE_GAP,
             isHalfOrLong: p.durationBeats >= 2
           };
         });
 
         const ledgerGroups = pluckEvents.map((ev) => ({
           x: ev.x,
-          ys: computeLedgerYs([ev.y])
+          ys: computeLedgerYs([ev.y], topStaffY)
         }));
 
         return {
           chord,
+          barNumber: idx + 1,
+          rowY,
+          topStaffY,
           xStart,
           xCenter,
           arrangement,
@@ -129,16 +167,19 @@
       }
 
       const midis = getVoicingMidiNotes(chord.voicing, tuning).sort((a, b) => a - b);
-      const rawNotes = midis.map(midiToStaffPosition);
+      const rawNotes = midis.map((midi) => midiToStaffPosition(midi, topStaffY));
       const notes = rawNotes.map((n, nIdx) => {
         const prev = rawNotes[nIdx - 1];
         const dx = prev && Math.abs(n.diatonicStep - prev.diatonicStep) <= 1 ? 11 : 0;
         return { ...n, dx };
       });
-      const ledgerYs = computeLedgerYs(notes.map((n) => n.y));
+      const ledgerYs = computeLedgerYs(notes.map((n) => n.y), topStaffY);
 
       return {
         chord,
+        barNumber: idx + 1,
+        rowY,
+        topStaffY,
         xStart,
         xCenter,
         arrangement: null,
@@ -335,27 +376,27 @@
     </div>
   {/if}
 
-  <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-  <div class="staff-scroll" role="region" aria-label="Scrollable staff notation" tabindex="0">
+  <div class="staff-scroll" role="region" aria-label="Staff notation sheet">
     <svg
       class="staff-svg"
-      viewBox={`0 0 ${totalWidth} 166`}
-      width={totalWidth}
-      height="166"
+      viewBox={`0 0 ${totalWidth} ${totalHeight}`}
+      width="100%"
       role="img"
       aria-label="Synchronized guitar staff notation"
     >
-      <text x="16" y="88" class="clef-glyph">𝄞</text>
-      <text x="18" y="102" class="clef-8vb">8</text>
+      {#each systemRows as sys (sys.rowIdx)}
+        <text x="16" y={sys.topStaffY + 34} class="clef-glyph">𝄞</text>
+        <text x="18" y={sys.topStaffY + 48} class="clef-8vb">8</text>
 
-      {#each [0, 1, 2, 3, 4] as lineIdx (lineIdx)}
-        <line
-          x1="12"
-          y1={TOP_STAFF_Y + lineIdx * LINE_GAP}
-          x2={totalWidth - 8}
-          y2={TOP_STAFF_Y + lineIdx * LINE_GAP}
-          class="staff-line"
-        />
+        {#each [0, 1, 2, 3, 4] as lineIdx (lineIdx)}
+          <line
+            x1="12"
+            y1={sys.topStaffY + lineIdx * LINE_GAP}
+            x2={sys.lineEndX}
+            y2={sys.topStaffY + lineIdx * LINE_GAP}
+            class="staff-line"
+          />
+        {/each}
       {/each}
 
       {#each renderedMeasures as m (m.chord.id)}
@@ -386,25 +427,26 @@
         >
           <rect
             x={m.xStart + 2}
-            y="8"
+            y={m.rowY + 6}
             width={measureWidth - 4}
-            height="152"
+            height={ROW_HEIGHT - 12}
             rx="6"
             class="measure-bg"
           />
 
           <line
             x1={m.xStart + measureWidth}
-            y1={TOP_STAFF_Y}
+            y1={m.topStaffY}
             x2={m.xStart + measureWidth}
-            y2={TOP_STAFF_Y + 4 * LINE_GAP}
+            y2={m.topStaffY + 4 * LINE_GAP}
             class="bar-line"
           />
 
-          <text x={m.xCenter} y="23" class="chord-label">{m.chord.symbol}</text>
+          <text x={m.xStart + 10} y={m.rowY + 22} class="bar-num-label">{m.barNumber}</text>
+          <text x={m.xCenter} y={m.rowY + 24} class="chord-label">{m.chord.symbol}</text>
 
           {#if uiStore.fingerstyleEnabled && m.arrangement}
-            <text x={m.xCenter} y="35" class="scale-sub-label">
+            <text x={m.xCenter} y={m.rowY + 38} class="scale-sub-label">
               {m.arrangement.romanNumeral ? `${m.arrangement.romanNumeral} · ` : ''}{m.arrangement.scaleLabel}
             </text>
 
@@ -420,7 +462,7 @@
                   x1={ev.stemUp ? ev.x + 4.8 : ev.x - 4.8}
                   y1={ev.y}
                   x2={ev.stemUp ? ev.x + 4.8 : ev.x - 4.8}
-                  y2={ev.stemUp ? ev.y - 24 : ev.y + 24}
+                  y2={ev.stemUp ? ev.y - 22 : ev.y + 22}
                   class="melody-stem"
                 />
                 {#if ev.accidental}
@@ -436,7 +478,7 @@
                   transform={`rotate(-18 ${ev.x} ${ev.y})`}
                   class={['notehead', 'is-melody', ev.isHalfOrLong && 'is-half']}
                 />
-                <text x={ev.x} y="150" class="melody-pitch-label">{ev.label}</text>
+                <text x={ev.x} y={m.rowY + 168} class="melody-pitch-label">{ev.label}</text>
               {:else}
                 {#if ev.accidental}
                   <text x={ev.x - 10} y={ev.y + 4} class="accidental-text is-acc">
@@ -480,7 +522,7 @@
               />
             {/each}
 
-            <text x={m.xCenter} y="148" class="pitch-list">
+            <text x={m.xCenter} y={m.rowY + 166} class="pitch-list">
               {m.notes.map((n) => n.label).join(' ')}
             </text>
           {/if}
@@ -669,13 +711,22 @@
   }
 
   .staff-scroll {
-    overflow-x: auto;
-    padding-block-end: var(--space-1);
+    inline-size: 100%;
+    overflow: visible;
   }
 
   .staff-svg {
     display: block;
-    min-inline-size: 100%;
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  .bar-num-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    fill: var(--text-muted);
+    opacity: 0.72;
   }
 
   .clef-glyph {

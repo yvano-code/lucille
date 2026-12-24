@@ -20,28 +20,63 @@
 
   const HEADER_WIDTH = 44;
   const STRING_GAP = 17;
-  const TOP_Y = 44;
+  const ROW_TOP_Y_OFFSET = 60;
+  const ROW_HEIGHT = 186;
+  const ROW_STRIDE = 198;
 
-  const measureWidth = $derived(uiStore.fingerstyleEnabled ? 204 : 120);
+  const barsPerRow = $derived(
+    uiStore.isMobileViewport
+      ? 2
+      : Math.max(2, Math.min(6, chartStore.project.settings.gridColumns || 4))
+  );
+  const effectiveCols = $derived(
+    chords.length > 0 && chords.length < barsPerRow ? chords.length : barsPerRow
+  );
+  const measureWidth = $derived(uiStore.fingerstyleEnabled ? 236 : 196);
+  const rowCount = $derived(Math.max(1, Math.ceil(chords.length / barsPerRow)));
   const beatsPerBar = $derived(audioStore.activeCompas.beatsPerBar || 4);
 
-  const stringRows = $derived(
-    [...tuning].reverse().map((s, idx) => ({
-      label: s.replace(/\d+$/, ''),
-      y: TOP_Y + idx * STRING_GAP
-    }))
-  );
+  const stringLabels = $derived([...tuning].reverse().map((s) => s.replace(/\d+$/, '')));
 
-  const totalWidth = $derived(HEADER_WIDTH + Math.max(1, chords.length) * measureWidth + 16);
+  const totalWidth = $derived(HEADER_WIDTH + effectiveCols * measureWidth + 14);
+  const totalHeight = $derived(rowCount * ROW_STRIDE + 8);
+
+  const systemRows = $derived(
+    Array.from({ length: rowCount }, (_, rowIdx) => {
+      const rowY = rowIdx * ROW_STRIDE;
+      const topY = rowY + ROW_TOP_Y_OFFSET;
+      const startBar = rowIdx * barsPerRow;
+      const barsInThisRow =
+        chords.length === 0
+          ? 1
+          : Math.min(barsPerRow, Math.max(1, chords.length - startBar));
+      const strings = stringLabels.map((label, sIdx) => ({
+        label,
+        y: topY + sIdx * STRING_GAP
+      }));
+      return {
+        rowIdx,
+        rowY,
+        topY,
+        lineEndX: HEADER_WIDTH + barsInThisRow * measureWidth,
+        strings
+      };
+    })
+  );
 
   const measures = $derived.by(() => {
     const mw = measureWidth;
+    const perRow = barsPerRow;
     const keyLabel = chartStore.project.meta.key;
     const keyCenter = chartStore.project.theoryContext.keyCenter;
     const strCount = Math.max(1, tuning.length);
 
     return chords.map((chord, idx) => {
-      const xStart = HEADER_WIDTH + idx * mw;
+      const rowIdx = Math.floor(idx / perRow);
+      const colIdx = idx % perRow;
+      const rowY = rowIdx * ROW_STRIDE;
+      const topY = rowY + ROW_TOP_Y_OFFSET;
+      const xStart = HEADER_WIDTH + colIdx * mw;
       const xCenter = xStart + mw / 2;
 
       if (uiStore.fingerstyleEnabled) {
@@ -57,17 +92,20 @@
 
         const plucks = arrangement.plucks.map((p) => {
           const normBeat = Math.max(0, Math.min(beatsPerBar - 0.15, p.beat - 1));
-          const x = xStart + 24 + (normBeat / beatsPerBar) * (mw - 42);
-          const rowIdx = Math.max(0, Math.min(strCount - 1, strCount - 1 - p.stringIndex));
+          const x = xStart + 26 + (normBeat / beatsPerBar) * (mw - 46);
+          const rowStringIdx = Math.max(0, Math.min(strCount - 1, strCount - 1 - p.stringIndex));
           return {
             ...p,
             x,
-            y: TOP_Y + rowIdx * STRING_GAP
+            y: topY + rowStringIdx * STRING_GAP
           };
         });
 
         return {
           chord,
+          barNumber: idx + 1,
+          rowY,
+          topY,
           xStart,
           xCenter,
           arrangement,
@@ -85,13 +123,16 @@
         }
         return {
           sIdx,
-          y: TOP_Y + sIdx * STRING_GAP,
+          y: topY + sIdx * STRING_GAP,
           text
         };
       });
 
       return {
         chord,
+        barNumber: idx + 1,
+        rowY,
+        topY,
         xStart,
         xCenter,
         arrangement: null,
@@ -258,7 +299,7 @@
           {/each}
         </select>
       {/if}
-      <span class="panel-hint">{stringRows.map((r) => r.label).join(' · ')}</span>
+      <span class="panel-hint">{stringLabels.join(' · ')}</span>
       <button
         type="button"
         class="panel-add-btn secondary-action-btn"
@@ -286,25 +327,25 @@
     </div>
   {/if}
 
-  <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-  <div class="tab-scroll" role="region" aria-label="Scrollable guitar tablature" tabindex="0">
+  <div class="tab-scroll" role="region" aria-label="Guitar tablature sheet">
     <svg
       class="tab-svg"
-      viewBox={`0 0 ${totalWidth} 166`}
-      width={totalWidth}
-      height="166"
+      viewBox={`0 0 ${totalWidth} ${totalHeight}`}
+      width="100%"
       role="img"
       aria-label="Synchronized guitar tablature"
     >
-      {#each stringRows as row, sIdx (sIdx)}
-        <text x="18" y={row.y + 4} class="string-label">{row.label}</text>
-        <line
-          x1={HEADER_WIDTH - 8}
-          y1={row.y}
-          x2={totalWidth - 8}
-          y2={row.y}
-          class="tab-string-line"
-        />
+      {#each systemRows as sys (sys.rowIdx)}
+        {#each sys.strings as row, sIdx (sIdx)}
+          <text x="18" y={row.y + 4} class="string-label">{row.label}</text>
+          <line
+            x1={HEADER_WIDTH - 8}
+            y1={row.y}
+            x2={sys.lineEndX}
+            y2={row.y}
+            class="tab-string-line"
+          />
+        {/each}
       {/each}
 
       {#each measures as m (m.chord.id)}
@@ -335,25 +376,26 @@
         >
           <rect
             x={m.xStart + 2}
-            y="6"
+            y={m.rowY + 6}
             width={measureWidth - 4}
-            height="154"
+            height={ROW_HEIGHT - 12}
             rx="6"
             class="measure-bg"
           />
 
-          <text x={m.xCenter} y="20" class="chord-label">{m.chord.symbol}</text>
+          <text x={m.xStart + 10} y={m.rowY + 21} class="bar-num-label">{m.barNumber}</text>
+          <text x={m.xCenter} y={m.rowY + 23} class="chord-label">{m.chord.symbol}</text>
 
           <line
             x1={m.xStart + measureWidth}
-            y1={TOP_Y}
+            y1={m.topY}
             x2={m.xStart + measureWidth}
-            y2={TOP_Y + 5 * STRING_GAP}
+            y2={m.topY + 5 * STRING_GAP}
             class="tab-barline"
           />
 
           {#if uiStore.fingerstyleEnabled && m.arrangement}
-            <text x={m.xCenter} y="32" class="scale-sub-label">
+            <text x={m.xCenter} y={m.rowY + 37} class="scale-sub-label">
               {m.arrangement.romanNumeral ? `${m.arrangement.romanNumeral} · ` : ''}{m.arrangement.scaleLabel}
             </text>
 
@@ -368,8 +410,8 @@
                   class="fret-pill-melody"
                 />
                 <text x={p.x} y={p.y + 4} class="fret-number is-melody">{p.fret}</text>
-                <text x={p.x} y="145" class="rh-finger is-melody">{p.rhFinger}</text>
-                <text x={p.x} y="156" class="melody-note-label">{p.noteName}</text>
+                <text x={p.x} y={m.rowY + 162} class="rh-finger is-melody">{p.rhFinger}</text>
+                <text x={p.x} y={m.rowY + 174} class="melody-note-label">{p.noteName}</text>
               {:else}
                 <rect
                   x={p.x - 9}
@@ -380,7 +422,7 @@
                   class="fret-mask"
                 />
                 <text x={p.x} y={p.y + 4} class="fret-number is-acc">{p.fret}</text>
-                <text x={p.x} y="145" class="rh-finger">{p.rhFinger}</text>
+                <text x={p.x} y={m.rowY + 162} class="rh-finger">{p.rhFinger}</text>
               {/if}
             {/each}
           {:else}
@@ -571,12 +613,22 @@
   }
 
   .tab-scroll {
-    overflow-x: auto;
+    inline-size: 100%;
+    overflow: visible;
   }
 
   .tab-svg {
     display: block;
-    min-inline-size: 100%;
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  .bar-num-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    fill: var(--text-muted);
+    opacity: 0.72;
   }
 
   .string-label {
