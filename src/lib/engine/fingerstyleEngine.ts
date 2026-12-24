@@ -6,6 +6,96 @@ import { getVoicingMidiNotes } from './voicingEngine';
 
 export type RightHandFinger = 'p' | 'i' | 'm' | 'a';
 export type FingerstyleRole = 'bass' | 'harmony' | 'melody';
+export type FingerstylePatternId =
+  | 'song_auto'
+  | 'bossa_clave'
+  | 'travis'
+  | 'flamenco_rasgueado'
+  | 'neo_soul'
+  | 'jazz_comp'
+  | 'arpeggio';
+
+export interface FingerstylePatternOption {
+  id: FingerstylePatternId;
+  label: string;
+  shortLabel: string;
+  description: string;
+}
+
+export const FINGERSTYLE_PATTERN_OPTIONS: FingerstylePatternOption[] = [
+  {
+    id: 'song_auto',
+    label: 'Smart Match (Song Feel)',
+    shortLabel: 'Smart Match',
+    description: 'Adapts accompaniment style to the song genre & meter'
+  },
+  {
+    id: 'bossa_clave',
+    label: 'Bossa Clave',
+    shortLabel: 'Bossa Clave',
+    description: 'Syncopated thumb bass + Brazilian clave chord stabs'
+  },
+  {
+    id: 'travis',
+    label: 'Travis Alternation',
+    shortLabel: 'Travis',
+    description: 'Steady alternating thumb bass with melodic treble syncopation'
+  },
+  {
+    id: 'flamenco_rasgueado',
+    label: 'Flamenco / Spanish',
+    shortLabel: 'Flamenco',
+    description: 'Rolling rasgueado flourishes & resonant Spanish cadences'
+  },
+  {
+    id: 'neo_soul',
+    label: 'Neo-Soul Pluck',
+    shortLabel: 'Neo-Soul',
+    description: 'Pocket bass with warm beat 2 & 4 double-stop chord stabs'
+  },
+  {
+    id: 'jazz_comp',
+    label: 'Jazz Chord-Melody',
+    shortLabel: 'Jazz Comp',
+    description: 'Alternating bass under Charleston anticipation comping'
+  },
+  {
+    id: 'arpeggio',
+    label: 'Classic Arpeggio',
+    shortLabel: 'Arpeggio',
+    description: 'Rolling p-i-m-a accompaniment beneath the melody'
+  }
+];
+
+export function resolveFingerstylePattern(
+  patternId: FingerstylePatternId | undefined,
+  hints?: {
+    title?: string;
+    compasId?: string;
+    keyLabel?: string;
+    timeSignature?: string;
+  }
+): Exclude<FingerstylePatternId, 'song_auto'> {
+  if (patternId && patternId !== 'song_auto') return patternId;
+  if (hints?.compasId === 'flamenco_12') return 'flamenco_rasgueado';
+  const text = `${hints?.title ?? ''} ${hints?.keyLabel ?? ''}`.toLowerCase();
+  if (/bossa|ipanema|corcovado|desafinado|chega|samba|wave|mas que nada|orpheus|brazilian/.test(text)) {
+    return 'bossa_clave';
+  }
+  if (/flamenco|spanish|romance|alhambra|malaguena|solea|buleria|farruca|asturias/.test(text)) {
+    return 'flamenco_rasgueado';
+  }
+  if (/lovely|two of us|sunny|soul|neo/.test(text)) {
+    return 'neo_soul';
+  }
+  if (/misty|autumn|fly me|moon river|georgia|stella|blue in green|jazz/.test(text)) {
+    return 'jazz_comp';
+  }
+  if (hints?.timeSignature === '3/4' || hints?.timeSignature === '6/8') {
+    return 'arpeggio';
+  }
+  return 'travis';
+}
 
 export interface FingerstylePluck {
   id: string;
@@ -26,6 +116,7 @@ export interface FingerstyleBarArrangement {
   scaleLabel: string;
   keyLabel: string;
   beatsPerBar: number;
+  patternId: Exclude<FingerstylePatternId, 'song_auto'>;
   plucks: FingerstylePluck[];
   melodyPlucks: FingerstylePluck[];
   accompanimentPlucks: FingerstylePluck[];
@@ -187,9 +278,19 @@ export function buildFingerstyleBar(
     keyLabel?: string;
     keyCenter?: string;
     beatsPerBar?: number;
+    pattern?: FingerstylePatternId;
+    title?: string;
+    compasId?: string;
+    timeSignature?: string;
   }
 ): FingerstyleBarArrangement {
   const beatsPerBar = Math.max(2, Math.min(12, options?.beatsPerBar ?? 4));
+  const resolvedPattern = resolveFingerstylePattern(options?.pattern, {
+    title: options?.title,
+    compasId: options?.compasId,
+    keyLabel: options?.keyLabel,
+    timeSignature: options?.timeSignature
+  });
   const keyCenter = options?.keyCenter || options?.keyLabel?.split(/\s+/)[0] || 'C';
   const keyLabel = options?.keyLabel || `${keyCenter} major`;
   const openMidis = tuning.map((t) => Note.midi(t) ?? 40);
@@ -231,67 +332,130 @@ export function buildFingerstyleBar(
     };
   });
 
-  // 2. Thumb bass + fingerstyle inner accompaniment from the chord voicing
+  // 2. Thumb bass + rhythmic pattern accompaniment from the chord voicing
   const accompanimentPlucks: FingerstylePluck[] = [];
   const bassNote = voicingNotes[0];
-  const beat1Used = melodyByBeat.get(1) ?? new Set<number>();
+  const altBassNote =
+    voicingNotes.find((n, idx) => idx > 0 && n.stringIndex <= 2) ?? voicingNotes[1] ?? bassNote;
+  const innerCandidates = voicingNotes.filter(
+    (n) => n.stringIndex !== bassNote?.stringIndex
+  );
 
-  if (bassNote && !beat1Used.has(bassNote.stringIndex)) {
+  const canPlaceOnBeat = (beat: number, stringIndex: number): boolean => {
+    const key = Math.round(beat * 4) / 4;
+    return !(melodyByBeat.get(key)?.has(stringIndex) ?? false);
+  };
+
+  const pushBass = (idSuffix: string, beat: number, durationBeats: number, useAlt = false) => {
+    const chosen = useAlt ? altBassNote : bassNote;
+    if (!chosen || beat > beatsPerBar + 0.1 || !canPlaceOnBeat(beat, chosen.stringIndex)) return;
     accompanimentPlucks.push({
-      id: `${chord.id}-bass-1`,
-      beat: 1,
-      durationBeats: Math.min(2, beatsPerBar),
-      midi: bassNote.midi,
-      noteName: bassNote.noteName,
-      stringIndex: bassNote.stringIndex,
-      fret: bassNote.fret,
+      id: `${chord.id}-bass-${idSuffix}`,
+      beat,
+      durationBeats,
+      midi: chosen.midi,
+      noteName: chosen.noteName,
+      stringIndex: chosen.stringIndex,
+      fret: chosen.fret,
       rhFinger: 'p',
       role: 'bass'
     });
-  }
+  };
 
-  // Pick 2 inner accompaniment strings (distinct from bass & beat-1 melody)
-  const innerCandidates = voicingNotes.filter(
-    (n) => n.stringIndex !== bassNote?.stringIndex && !beat1Used.has(n.stringIndex)
-  );
-
-  // Add subtle inner fingerstyle pulses where they don't collide with melody beats
-  const arpBeats = beatsPerBar === 3 ? [2, 3] : [1.5, 2, 3, 3.5];
-  if (innerCandidates.length > 0) {
-    arpBeats.forEach((b, idx) => {
-      const usedOnBeat = melodyByBeat.get(b) ?? new Set<number>();
-      const candidate = innerCandidates[idx % innerCandidates.length];
-      if (!candidate || usedOnBeat.has(candidate.stringIndex)) return;
-      // In 4/4 keep accompaniment light on beat 3 if bass alternating is helpful
-      if (b === 3 && bassNote && innerCandidates.length > 1 && idx % 2 === 1) {
-        const altBass = voicingNotes[1];
-        if (altBass && !usedOnBeat.has(altBass.stringIndex) && altBass.stringIndex <= 2) {
-          accompanimentPlucks.push({
-            id: `${chord.id}-acc-${idx}`,
-            beat: b,
-            durationBeats: 1,
-            midi: altBass.midi,
-            noteName: altBass.noteName,
-            stringIndex: altBass.stringIndex,
-            fret: altBass.fret,
-            rhFinger: 'p',
-            role: 'bass'
-          });
-          return;
-        }
-      }
+  const pushInnerBlock = (idSuffix: string, beat: number, durationBeats: number, maxVoices = 2, rollStep = 0) => {
+    if (beat > beatsPerBar + 0.1 || innerCandidates.length === 0) return;
+    const picked = innerCandidates.slice(0, maxVoices);
+    picked.forEach((c, idx) => {
+      const targetBeat = beat + idx * rollStep;
+      if (!canPlaceOnBeat(targetBeat, c.stringIndex)) return;
       accompanimentPlucks.push({
-        id: `${chord.id}-acc-${idx}`,
-        beat: b,
-        durationBeats: 0.9,
-        midi: candidate.midi,
-        noteName: candidate.noteName,
-        stringIndex: candidate.stringIndex,
-        fret: candidate.fret,
-        rhFinger: candidate.stringIndex >= 4 ? 'm' : 'i',
+        id: `${chord.id}-blk-${idSuffix}-${idx}`,
+        beat: targetBeat,
+        durationBeats,
+        midi: c.midi,
+        noteName: c.noteName,
+        stringIndex: c.stringIndex,
+        fret: c.fret,
+        rhFinger: c.stringIndex >= 4 ? 'm' : 'i',
         role: 'harmony'
       });
     });
+  };
+
+  if (resolvedPattern === 'bossa_clave') {
+    pushBass('1', 1, 1.4, false);
+    if (beatsPerBar >= 3) pushBass('25', 2.5, 0.7, false);
+    if (beatsPerBar >= 4) {
+      pushBass('3', 3, 1.2, true);
+      pushBass('45', 4.5, 0.5, false);
+    }
+    pushInnerBlock('1', 1, 0.75, 2, 0.02);
+    if (beatsPerBar >= 3) pushInnerBlock('25', 2.5, 0.75, 2, 0.02);
+    if (beatsPerBar >= 4) pushInnerBlock('4', 4, 0.75, 2, 0.02);
+  } else if (resolvedPattern === 'travis') {
+    for (let b = 1; b <= beatsPerBar; b++) {
+      pushBass(`t-${b}`, b, 0.95, b % 2 === 0);
+    }
+    innerCandidates.forEach((c, idx) => {
+      const beat = beatsPerBar === 3 ? 1.5 + idx * 0.75 : 1.5 + (idx % 3);
+      if (beat <= beatsPerBar + 0.1 && canPlaceOnBeat(beat, c.stringIndex)) {
+        accompanimentPlucks.push({
+          id: `${chord.id}-trav-${idx}`,
+          beat,
+          durationBeats: 0.7,
+          midi: c.midi,
+          noteName: c.noteName,
+          stringIndex: c.stringIndex,
+          fret: c.fret,
+          rhFinger: c.stringIndex >= 4 ? 'm' : 'i',
+          role: 'harmony'
+        });
+      }
+    });
+  } else if (resolvedPattern === 'flamenco_rasgueado') {
+    pushBass('fl-1', 1, 1.4, false);
+    if (beatsPerBar >= 4) pushBass('fl-3', 3, 1.0, true);
+    // Rolling rasgueado triad spreads
+    pushInnerBlock('fl-fan1', 1.5, 0.65, 3, 0.06);
+    if (beatsPerBar >= 3) pushInnerBlock('fl-fan2', 2.5, 0.7, 3, 0.05);
+    if (beatsPerBar >= 4) pushInnerBlock('fl-fan3', 3.5, 0.65, 2, 0.05);
+  } else if (resolvedPattern === 'neo_soul') {
+    pushBass('ns-1', 1, 1.5, false);
+    if (beatsPerBar >= 3) pushBass('ns-25', 2.5, 0.85, false);
+    if (beatsPerBar >= 4) pushBass('ns-35', 3.5, 0.65, true);
+    pushInnerBlock('ns-2', 2, 0.9, 3, 0.03);
+    if (beatsPerBar >= 4) pushInnerBlock('ns-4', 4, 0.85, 3, 0.03);
+  } else if (resolvedPattern === 'jazz_comp') {
+    pushBass('jc-1', 1, 1.75, false);
+    if (beatsPerBar >= 4) pushBass('jc-3', 3, 1.5, true);
+    // Charleston / upbeat comping stabs
+    pushInnerBlock('jc-25', 2.5, 0.65, 2, 0.02);
+    if (beatsPerBar >= 4) pushInnerBlock('jc-4', 4, 0.6, 2, 0.02);
+  } else {
+    // Classic Arpeggio ('arpeggio')
+    pushBass('arp-1', 1, Math.min(2, beatsPerBar), false);
+    const arpBeats = beatsPerBar === 3 ? [2, 3] : [1.5, 2, 2.5, 3, 3.5];
+    if (innerCandidates.length > 0) {
+      arpBeats.forEach((b, idx) => {
+        const candidate = innerCandidates[idx % innerCandidates.length];
+        if (!candidate || !canPlaceOnBeat(b, candidate.stringIndex)) return;
+        if (b === 3 && altBassNote && innerCandidates.length > 1 && idx % 2 === 1) {
+          pushBass(`arp-alt-${idx}`, b, 1, true);
+          return;
+        }
+        accompanimentPlucks.push({
+          id: `${chord.id}-acc-${idx}`,
+          beat: b,
+          durationBeats: 0.9,
+          midi: candidate.midi,
+          noteName: candidate.noteName,
+          stringIndex: candidate.stringIndex,
+          fret: candidate.fret,
+          rhFinger: candidate.stringIndex >= 4 ? 'm' : 'i',
+          role: 'harmony'
+        });
+      });
+    }
   }
 
   const plucks = [...accompanimentPlucks, ...melodyPlucks].sort(
@@ -305,6 +469,7 @@ export function buildFingerstyleBar(
     scaleLabel,
     keyLabel,
     beatsPerBar,
+    patternId: resolvedPattern,
     plucks,
     melodyPlucks,
     accompanimentPlucks

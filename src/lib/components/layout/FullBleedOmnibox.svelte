@@ -17,6 +17,7 @@
     type ScaleDefinition
   } from '../../engine/theoryEngine';
   import { getVoicingsForTuning } from '../../engine/voicingEngine';
+  import { audioStore } from '../../stores/audioStore.svelte';
   import { chartStore } from '../../stores/chartStore.svelte';
   import { libraryStore } from '../../stores/libraryStore.svelte';
   import { theoryStore } from '../../stores/theoryStore.svelte';
@@ -276,7 +277,18 @@
       .join(' ');
   }
 
+  let previewTimerIds: number[] = [];
+
+  function clearPreviewTimers() {
+    for (const id of previewTimerIds) {
+      window.clearTimeout(id);
+    }
+    previewTimerIds = [];
+  }
+
   function closeOmnibox() {
+    clearPreviewTimers();
+    guitarSynth.stopAllNotes();
     uiStore.closeSearch();
     query = '';
   }
@@ -295,9 +307,12 @@
 
   function handlePlayChord() {
     if (!activeVoicing) return;
+    clearPreviewTimers();
+    audioStore.stopTransport();
     guitarSynth.strumVoicing(activeVoicing.voicing, chartStore.project.settings.tuning, {
       strumDelayMs: 26,
-      direction: 'down'
+      direction: 'down',
+      stopPrevious: true
     });
   }
 
@@ -315,6 +330,8 @@
 
   function handlePlayArpeggioPreview() {
     if (!activeArpeggioPreview) return;
+    clearPreviewTimers();
+    audioStore.stopTransport();
     const notes = activeArpeggioPreview.notes;
     if (notes.length > 0) {
       guitarSynth.playNoteNames([...notes, `${notes[0]}4`], 'scale', 0.19);
@@ -339,20 +356,25 @@
 
   function handlePlayProgressionPreview() {
     if (activeProgressionChords.length === 0) return;
+    clearPreviewTimers();
+    audioStore.stopTransport();
+    guitarSynth.stopAllNotes();
     const tuning = chartStore.project.settings.tuning;
     const preset = chartStore.project.settings.tuningPreset;
     activeProgressionChords.slice(0, 6).forEach((sym, idx) => {
       const voicings = getVoicingsForTuning(sym, tuning, preset);
       const v = voicings[0];
       if (!v) return;
-      window.setTimeout(() => {
+      const tid = window.setTimeout(() => {
         guitarSynth.strumVoicing(v, tuning, { strumDelayMs: 22, direction: 'down' });
       }, idx * 420);
+      previewTimerIds.push(tid);
     });
   }
 
   async function handleOpenSong() {
     if (!activeItem?.song) return;
+    clearPreviewTimers();
     await chartStore.openFromSongRecord(activeItem.song, targetKey || undefined);
     ensureChordGridVisible();
     closeOmnibox();

@@ -319,6 +319,22 @@ function createChartStore() {
   let saveTimer: number | null = null;
   let undoStack = $state<string[]>([]);
   let redoStack = $state<string[]>([]);
+  const beforeProjectSwitchListeners = new Set<() => void>();
+
+  function registerBeforeProjectSwitch(listener: () => void): () => void {
+    beforeProjectSwitchListeners.add(listener);
+    return () => beforeProjectSwitchListeners.delete(listener);
+  }
+
+  function notifyBeforeProjectSwitch(): void {
+    for (const listener of beforeProjectSwitchListeners) {
+      try {
+        listener();
+      } catch {
+        // Ignore listener errors
+      }
+    }
+  }
 
   const allChords = $derived(project.sections.flatMap((sec) => sec.chords));
   const totalChords = $derived(allChords.length);
@@ -992,6 +1008,7 @@ function createChartStore() {
   }
 
   async function loadProjectById(projectId: string) {
+    notifyBeforeProjectSwitch();
     const stored = await storageAdapter.loadChart(projectId);
     if (stored) {
       project = stored;
@@ -1008,6 +1025,7 @@ function createChartStore() {
   }
 
   function hydrateFromTabSnapshot(snapshot: ChartProject, nextSelectedChordId: string | null) {
+    notifyBeforeProjectSwitch();
     project = JSON.parse(JSON.stringify(snapshot)) as ChartProject;
     selectedChordId = nextSelectedChordId ?? project.sections[0]?.chords[0]?.id ?? null;
     undoStack = [];
@@ -1059,6 +1077,7 @@ function createChartStore() {
   }
 
   async function openFromSongRecord(record: SongProgressionRecord, targetKey?: string) {
+    notifyBeforeProjectSwitch();
     const generated = generateChartFromSong(record, {
       targetKey: targetKey || undefined,
       tuningPreset: project.settings.tuningPreset,
@@ -1113,6 +1132,7 @@ function createChartStore() {
   }
 
   async function openFromProgressionRecord(record: ProgressionTemplate, targetKey?: string) {
+    notifyBeforeProjectSwitch();
     const generated = generateChartFromProgression(record, {
       targetKey: targetKey || undefined,
       tuningPreset: project.settings.tuningPreset,
@@ -1154,6 +1174,7 @@ function createChartStore() {
   }
 
   async function importChart(imported: ChartProject) {
+    notifyBeforeProjectSwitch();
     project = imported;
     selectedChordId = imported.sections[0]?.chords[0]?.id ?? null;
     workspaceTabsStore.openProjectTab(imported);
@@ -1173,6 +1194,7 @@ function createChartStore() {
     template?: 'blank' | '251' | 'minor251' | 'turnaround' | 'blues12';
     viewMode?: WorkspaceViewMode;
   }) {
+    notifyBeforeProjectSwitch();
     const now = new Date().toISOString();
     const preset = getTuningPreset(options?.tuningPreset ?? project.settings.tuningPreset ?? 'standard');
     const tuning = [...preset.strings] as [string, string, string, string, string, string];
@@ -1293,7 +1315,8 @@ function createChartStore() {
     applySubstitution,
     importChart,
     createProject,
-    createNewChart
+    createNewChart,
+    registerBeforeProjectSwitch
   };
 }
 

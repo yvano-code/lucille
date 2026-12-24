@@ -53,8 +53,8 @@ export const OFFLINE_SONG_CATALOG: SongProgressionRecord[] = [
     tags: ['jazz', 'ii-V-I', 'minor', 'minor-251', 'fingerstyle'],
     sections: [
       {
-        id: 'al-a',
-        label: 'A Section',
+        id: 'al-a1',
+        label: 'A1 Section',
         bars: 8,
         progression: '| Cm7 | F7 | Bbmaj7 | Ebmaj7 | Am7b5 | D7b9 | Gm6 | Gm7 |',
         melody: [
@@ -66,6 +66,22 @@ export const OFFLINE_SONG_CATALOG: SongProgressionRecord[] = [
           m(['A4', 1, 2], ['F#4', 3, 1], ['A4', 4, 1]),
           m(['G4', 1, 3], ['D4', 4, 1]),
           m(['G4', 1, 2], ['Bb4', 3, 2])
+        ]
+      },
+      {
+        id: 'al-a2',
+        label: 'A2 Section',
+        bars: 8,
+        progression: '| Cm7 | F7 | Bbmaj7 | Ebmaj7 | Am7b5 | D7b9 | Gm6 | Gm7 |',
+        melody: [
+          m(['G4', 1, 1], ['A4', 2, 1], ['Bb4', 3, 2]),
+          m(['Eb5', 1, 2], ['D5', 3, 1], ['C5', 4, 1]),
+          m(['D5', 1, 2], ['F4', 3, 1], ['G4', 4, 1]),
+          m(['A4', 1, 2], ['C5', 3, 1], ['Bb4', 4, 1]),
+          m(['C5', 1, 1], ['Eb4', 2, 1], ['F4', 3, 1], ['G4', 4, 1]),
+          m(['A4', 1, 2], ['F#4', 3, 1], ['A4', 4, 1]),
+          m(['G4', 1, 3], ['D4', 4, 1]),
+          m(['G4', 1, 2], ['F4', 3, 1], ['E4', 4, 1])
         ]
       },
       {
@@ -117,14 +133,14 @@ export const OFFLINE_SONG_CATALOG: SongProgressionRecord[] = [
     tags: ['jazz', 'ballad', 'chord-melody', 'classic', 'fingerstyle'],
     sections: [
       {
-        id: 'my-a',
-        label: 'A Section',
+        id: 'my-a1',
+        label: 'A1 Section (Look At Me)',
         bars: 8,
         progression: '| Ebmaj7 | Bbm7 Eb7 | Abmaj7 | Abm7 Db7 | Ebmaj7 Cm7 | Fm7 Bb7 | Gm7 C7 | Fm7 Bb7 |',
         melody: [
-          m(['Bb4', 1, 2], ['G4', 3, 2]),
-          m(['D4', 1, 2], ['F4', 3, 2]),
-          m(['F4', 1, 2], ['G4', 3, 2]),
+          m(['Bb4', 1, 1.5], ['G4', 2.5, 2.5]),
+          m(['D4', 1, 1.5], ['F4', 2.5, 1.5]),
+          m(['G4', 1, 1.5], ['Bb4', 2.5, 1.5]),
           m(['C5', 1, 1.5], ['Bb4', 2.5, 1], ['Ab4', 3.5, 0.5], ['G4', 4, 1]),
           m(['F4', 1, 2], ['Eb4', 3, 2]),
           m(['Eb4', 1, 2], ['F4', 3, 2]),
@@ -132,17 +148,37 @@ export const OFFLINE_SONG_CATALOG: SongProgressionRecord[] = [
           m(['D5', 1, 2], ['C5', 3, 2]),
           m(['Ab4', 1, 2], ['F4', 3, 2]),
           m(['F4', 1, 2], ['D4', 3, 2]),
-          m(['G4', 1, 2], ['E4', 3, 2]),
+          m(['G4', 1, 2], ['Eb4', 3, 2]),
           m(['E4', 1, 2], ['G4', 3, 2]),
           m(['F4', 1, 2], ['D4', 3, 2]),
-          m(['D4', 1, 2], ['F4', 3, 2])
+          m(['Bb4', 1, 2], ['G4', 3, 2])
+        ]
+      },
+      {
+        id: 'my-a2',
+        label: 'A2 Section (A Thousand Violins)',
+        bars: 8,
+        progression: '| Ebmaj7 | Bbm7 Eb7 | Abmaj7 | Abm7 Db7 | Ebmaj7 Cm7 | Fm7 Bb7 | Ebmaj7 | % |',
+        melody: [
+          m(['Bb4', 1, 1.5], ['G4', 2.5, 2.5]),
+          m(['D4', 1, 1.5], ['F4', 2.5, 1.5]),
+          m(['G4', 1, 1.5], ['Bb4', 2.5, 1.5]),
+          m(['C5', 1, 1.5], ['Bb4', 2.5, 1], ['Ab4', 3.5, 0.5], ['G4', 4, 1]),
+          m(['F4', 1, 2], ['Eb4', 3, 2]),
+          m(['Eb4', 1, 2], ['F4', 3, 2]),
+          m(['G4', 1, 2], ['Bb4', 3, 2]),
+          m(['D5', 1, 2], ['C5', 3, 2]),
+          m(['Ab4', 1, 2], ['F4', 3, 2]),
+          m(['F4', 1, 2], ['D4', 3, 2]),
+          m(['Eb4', 1, 4]),
+          m(['Eb4', 1, 3], ['Bb4', 4, 1])
         ]
       },
       {
         id: 'my-b',
-        label: 'Bridge',
+        label: 'Bridge (On My Own)',
         bars: 8,
-        progression: '| Bbm7 | Eb7 | Abmaj7 | % | Am7 | D7 | Fm7 | Bb7 |',
+        progression: '| Bbm7 | Eb7 | Abmaj7 | % | Am7 | D7 | Fmaj7 Bb7 | Gm7 C7 |',
         melody: [
           m(['Db5', 1, 1], ['C5', 2, 1], ['Bb4', 3, 1], ['Ab4', 4, 1]),
           m(['G4', 1, 2], ['Bb4', 3, 2]),
@@ -151,7 +187,29 @@ export const OFFLINE_SONG_CATALOG: SongProgressionRecord[] = [
           m(['D5', 1, 1], ['C5', 2, 1], ['B4', 3, 1], ['A4', 4, 1]),
           m(['F#4', 1, 2], ['A4', 3, 2]),
           m(['G4', 1, 2], ['F4', 3, 2]),
-          m(['D4', 1, 2], ['F4', 3, 2])
+          m(['D4', 1, 2], ['F4', 3, 2]),
+          m(['G4', 1, 2], ['Bb4', 3, 2]),
+          m(['G4', 1, 2], ['Bb4', 3, 1], ['G4', 4, 1])
+        ]
+      },
+      {
+        id: 'my-a3',
+        label: 'Final A Section',
+        bars: 8,
+        progression: '| Ebmaj7 | Bbm7 Eb7 | Abmaj7 | Abm7 Db7 | Ebmaj7 Cm7 | Fm7 Bb7 | Ebmaj7 | % |',
+        melody: [
+          m(['Bb4', 1, 1.5], ['G4', 2.5, 2.5]),
+          m(['D4', 1, 1.5], ['F4', 2.5, 1.5]),
+          m(['G4', 1, 1.5], ['Bb4', 2.5, 1.5]),
+          m(['C5', 1, 1.5], ['Bb4', 2.5, 1], ['Ab4', 3.5, 0.5], ['G4', 4, 1]),
+          m(['F4', 1, 2], ['Eb4', 3, 2]),
+          m(['Eb4', 1, 2], ['F4', 3, 2]),
+          m(['G4', 1, 2], ['Bb4', 3, 2]),
+          m(['D5', 1, 2], ['C5', 3, 2]),
+          m(['Ab4', 1, 2], ['F4', 3, 2]),
+          m(['F4', 1, 2], ['D4', 3, 2]),
+          m(['Eb4', 1, 4]),
+          m(['Eb4', 1, 4])
         ]
       }
     ]
@@ -165,12 +223,12 @@ export const OFFLINE_SONG_CATALOG: SongProgressionRecord[] = [
     defaultKey: 'E',
     defaultBpm: 118,
     timeSignature: '4/4',
-    form: '16-Bar Classic',
+    form: 'Full 32-Bar Song Form',
     tags: ['classic', 'soul', 'pop', 'fingerstyle', 'chord-melody'],
     sections: [
       {
-        id: 'isl-a',
-        label: 'Verse / Chorus',
+        id: 'isl-a1',
+        label: 'Verse 1 (Isnt She Lovely)',
         bars: 8,
         progression: '| C#m7 | F#7 | B7sus4 | E | C#m7 | F#7 | B7sus4 | E |',
         melody: [
@@ -185,8 +243,8 @@ export const OFFLINE_SONG_CATALOG: SongProgressionRecord[] = [
         ]
       },
       {
-        id: 'isl-b',
-        label: 'Turnaround',
+        id: 'isl-b1',
+        label: 'Turnaround 1 (Made From Love)',
         bars: 8,
         progression: '| A | G#7 | C#m7 | F#7 | B7sus4 | B7 | E | % |',
         melody: [
@@ -198,6 +256,38 @@ export const OFFLINE_SONG_CATALOG: SongProgressionRecord[] = [
           m(['D#4', 1, 2], ['F#4', 3, 2]),
           m(['E4', 1, 4]),
           m(['G#4', 1, 2], ['B4', 3, 2])
+        ]
+      },
+      {
+        id: 'isl-a2',
+        label: 'Verse 2 (I Never Thought Through Love)',
+        bars: 8,
+        progression: '| C#m7 | F#7 | B7sus4 | E | C#m7 | F#7 | B7sus4 | E |',
+        melody: [
+          m(['B4', 1, 1], ['C#5', 2, 1], ['E5', 3, 2]),
+          m(['D#5', 1, 1], ['C#5', 2, 1], ['B4', 3, 1], ['A#4', 4, 1]),
+          m(['B4', 1, 1], ['A4', 2, 1], ['F#4', 3, 1], ['E4', 4, 1]),
+          m(['G#4', 1, 3], ['E4', 4, 1]),
+          m(['G#4', 1, 1], ['B4', 2, 1], ['C#5', 3, 1], ['E5', 4, 1]),
+          m(['D#5', 1, 1.5], ['C#5', 2.5, 1], ['B4', 3.5, 0.5], ['A#4', 4, 1]),
+          m(['A4', 1, 1.5], ['F#4', 2.5, 1.5], ['B4', 4, 1]),
+          m(['E4', 1, 4])
+        ]
+      },
+      {
+        id: 'isl-out',
+        label: 'Harmonica Turnaround Outro',
+        bars: 8,
+        progression: '| A | G#7 | C#m7 | F#7 | B7sus4 | B7 | E | % |',
+        melody: [
+          m(['C#5', 1, 1.5], ['E5', 2.5, 1.5], ['C#5', 4, 1]),
+          m(['B4', 1, 1.5], ['G#4', 2.5, 1.5], ['F#4', 4, 1]),
+          m(['E4', 1, 1], ['G#4', 2, 1], ['B4', 3, 1], ['C#5', 4, 1]),
+          m(['E5', 1, 2], ['C#5', 3, 2]),
+          m(['B4', 1, 1.5], ['A4', 2.5, 1.5], ['F#4', 4, 1]),
+          m(['G#4', 1, 2], ['F#4', 3, 2]),
+          m(['E4', 1, 4]),
+          m(['E4', 1, 4])
         ]
       }
     ]
@@ -215,8 +305,8 @@ export const OFFLINE_SONG_CATALOG: SongProgressionRecord[] = [
     tags: ['bossa', 'brazilian', 'classic', 'lydian-dominant', 'fingerstyle'],
     sections: [
       {
-        id: 'gi-a',
-        label: 'A Section',
+        id: 'gi-a1',
+        label: 'A1 Section (Tall & Tan)',
         bars: 8,
         progression: '| Fmaj7 | % | G7 | % | Gm7 | Gb7 | Fmaj7 | Gb7 |',
         melody: [
@@ -231,10 +321,26 @@ export const OFFLINE_SONG_CATALOG: SongProgressionRecord[] = [
         ]
       },
       {
-        id: 'gi-b',
-        label: 'Bridge',
+        id: 'gi-a2',
+        label: 'A2 Section (When She Walks)',
         bars: 8,
-        progression: '| Gbmaj7 | % | B7 | % | F#m7 | % | D7 | % |',
+        progression: '| Fmaj7 | % | G7 | % | Gm7 | Gb7 | Fmaj7 | % |',
+        melody: [
+          m(['G4', 1, 1.5], ['E4', 2.5, 1], ['E4', 3.5, 0.5], ['D4', 4, 1]),
+          m(['G4', 1, 1.5], ['E4', 2.5, 1], ['E4', 3.5, 0.5], ['D4', 4, 1]),
+          m(['G4', 1, 1], ['G4', 2, 1], ['E4', 3, 1], ['D4', 4, 1]),
+          m(['G4', 1, 1.5], ['E4', 2.5, 1.5], ['D4', 4, 1]),
+          m(['F4', 1, 1.5], ['D4', 2.5, 1], ['D4', 3.5, 0.5], ['C4', 4, 1]),
+          m(['E4', 1, 1.5], ['C4', 2.5, 1], ['C4', 3.5, 0.5], ['Bb3', 4, 1]),
+          m(['C4', 1, 4]),
+          m(['F4', 1, 4])
+        ]
+      },
+      {
+        id: 'gi-b',
+        label: 'Bridge (Oh, How He Watches Her)',
+        bars: 16,
+        progression: '| Gbmaj7 | % | B7 | % | F#m7 | % | D7 | % | Gm7 | % | Eb7 | % | Am7 | D7b9 | Gm7 | C7 |',
         melody: [
           m(['F4', 1, 2], ['Gb4', 3, 1], ['Ab4', 4, 1]),
           m(['Bb4', 1, 2], ['Ab4', 3, 1], ['Gb4', 4, 1]),
@@ -243,7 +349,31 @@ export const OFFLINE_SONG_CATALOG: SongProgressionRecord[] = [
           m(['A4', 1, 2], ['E4', 3, 1], ['C#4', 4, 1]),
           m(['G#4', 1, 2], ['E4', 3, 2]),
           m(['A4', 1, 2], ['F#4', 3, 1], ['D4', 4, 1]),
-          m(['C5', 1, 4])
+          m(['C5', 1, 4]),
+          m(['Bb4', 1, 2], ['G4', 3, 1], ['F4', 4, 1]),
+          m(['A4', 1, 2], ['F4', 3, 2]),
+          m(['Bb4', 1, 2], ['G4', 3, 1], ['Eb4', 4, 1]),
+          m(['Db5', 1, 4]),
+          m(['C5', 1, 2], ['A4', 3, 1], ['G4', 4, 1]),
+          m(['B4', 1, 2], ['A4', 3, 1], ['F#4', 4, 1]),
+          m(['A4', 1, 2], ['F4', 3, 2]),
+          m(['E4', 1, 2], ['G4', 3, 2])
+        ]
+      },
+      {
+        id: 'gi-a3',
+        label: 'Final A Section',
+        bars: 8,
+        progression: '| Fmaj7 | % | G7 | % | Gm7 | Gb7 | Fmaj7 | Gb7 |',
+        melody: [
+          m(['G4', 1, 1.5], ['E4', 2.5, 1], ['E4', 3.5, 0.5], ['D4', 4, 1]),
+          m(['G4', 1, 1.5], ['E4', 2.5, 1], ['E4', 3.5, 0.5], ['D4', 4, 1]),
+          m(['G4', 1, 1], ['G4', 2, 1], ['E4', 3, 1], ['D4', 4, 1]),
+          m(['G4', 1, 1.5], ['E4', 2.5, 1.5], ['D4', 4, 1]),
+          m(['F4', 1, 1.5], ['D4', 2.5, 1], ['D4', 3.5, 0.5], ['C4', 4, 1]),
+          m(['E4', 1, 1.5], ['C4', 2.5, 1], ['C4', 3.5, 0.5], ['Bb3', 4, 1]),
+          m(['C4', 1, 3], ['A3', 4, 1]),
+          m(['A4', 1, 4])
         ]
       }
     ]

@@ -1,7 +1,16 @@
 <script lang="ts">
-  import { GUITAR_VOICE_PROFILES, type GuitarVoiceId } from '../../engine/audioSynth';
+  import {
+    GUITAR_VOICE_PROFILES,
+    type GuitarVoiceId,
+    type MetronomeSoundId,
+    type MetronomeSubdivision
+  } from '../../engine/audioSynth';
   import { getTuningPreset, TUNING_PRESETS } from '../../engine/chordDb';
   import { COMPAS_PRESETS } from '../../engine/compasEngine';
+  import {
+    FINGERSTYLE_PATTERN_OPTIONS,
+    type FingerstylePatternId
+  } from '../../engine/fingerstyleEngine';
   import {
     i18nStore,
     LOCALE_OPTIONS,
@@ -118,6 +127,55 @@
       </div>
 
       <div class="drawer-row">
+        <label for="m-fstyle-select" class="drawer-label">Fingerstyle</label>
+        <select
+          id="m-fstyle-select"
+          class="drawer-select"
+          value={audioStore.fingerstylePattern}
+          onchange={(e) =>
+            audioStore.setFingerstylePattern(
+              (e.currentTarget as HTMLSelectElement).value as FingerstylePatternId
+            )}
+        >
+          {#each FINGERSTYLE_PATTERN_OPTIONS as opt (opt.id)}
+            <option value={opt.id}>{opt.shortLabel}</option>
+          {/each}
+        </select>
+      </div>
+
+      <div class="drawer-row">
+        <label for="m-vol-slider" class="drawer-label tabular-nums">
+          Guitar Vol ({Math.round(audioStore.volume * 100)}%)
+        </label>
+        <input
+          id="m-vol-slider"
+          type="range"
+          min="0"
+          max="100"
+          class="drawer-range"
+          value={Math.round(audioStore.volume * 100)}
+          oninput={(e) =>
+            audioStore.setVolume(Number((e.currentTarget as HTMLInputElement).value) / 100)}
+        />
+      </div>
+
+      <div class="drawer-row">
+        <label for="m-warmth-slider" class="drawer-label tabular-nums">
+          Room Warmth ({Math.round(audioStore.warmth * 100)}%)
+        </label>
+        <input
+          id="m-warmth-slider"
+          type="range"
+          min="0"
+          max="100"
+          class="drawer-range"
+          value={Math.round(audioStore.warmth * 100)}
+          oninput={(e) =>
+            audioStore.setWarmth(Number((e.currentTarget as HTMLInputElement).value) / 100)}
+        />
+      </div>
+
+      <div class="drawer-row">
         <label for="m-compas-select" class="drawer-label">Meter</label>
         <select
           id="m-compas-select"
@@ -131,7 +189,100 @@
         </select>
       </div>
 
+      <div class="drawer-divider">Metronome</div>
+
       <div class="drawer-toggles">
+        <button
+          type="button"
+          class={['drawer-toggle-pill', audioStore.metroIsRunning && 'is-active']}
+          aria-pressed={audioStore.metroIsRunning}
+          onclick={() => audioStore.toggleMetronome(() => chartStore.project.meta.bpm)}
+        >
+          ♩ {audioStore.metroIsRunning ? 'Metro On' : 'Metro Off'}
+        </button>
+        <button
+          type="button"
+          class="drawer-toggle-pill"
+          onclick={() => audioStore.recordTapTempo((next) => chartStore.setBpm(next))}
+        >
+          Tap Tempo
+        </button>
+        <button
+          type="button"
+          class={['drawer-toggle-pill', audioStore.metroAccent && 'is-active']}
+          aria-pressed={audioStore.metroAccent}
+          onclick={() => audioStore.toggleMetroAccent()}
+        >
+          Accent 1
+        </button>
+        <button
+          type="button"
+          class={['drawer-toggle-pill', audioStore.metroSyncWithSong && 'is-active']}
+          aria-pressed={audioStore.metroSyncWithSong}
+          onclick={() => audioStore.toggleMetroSyncWithSong()}
+        >
+          Sync Song
+        </button>
+      </div>
+
+      <div class="drawer-row">
+        <label for="m-metro-sound" class="drawer-label">Click Sound</label>
+        <select
+          id="m-metro-sound"
+          class="drawer-select"
+          value={audioStore.metroSound}
+          onchange={(e) =>
+            audioStore.setMetroSound((e.currentTarget as HTMLSelectElement).value as MetronomeSoundId)}
+        >
+          <option value="woodblock">Woodblock</option>
+          <option value="rimshot">Rimshot</option>
+          <option value="hihat">Hi-Hat</option>
+          <option value="beep">Soft Beep</option>
+        </select>
+      </div>
+
+      <div class="drawer-row">
+        <label for="m-metro-subdiv" class="drawer-label">Subdivision</label>
+        <select
+          id="m-metro-subdiv"
+          class="drawer-select"
+          value={audioStore.metroSubdiv}
+          onchange={(e) =>
+            audioStore.setMetroSubdiv(
+              (e.currentTarget as HTMLSelectElement).value as MetronomeSubdivision
+            )}
+        >
+          <option value="quarter">Quarter (1/4)</option>
+          <option value="eighth">Eighths (1/8)</option>
+          <option value="triplet">Triplets</option>
+        </select>
+      </div>
+
+      <div class="drawer-row">
+        <label for="m-metro-vol" class="drawer-label tabular-nums">
+          Metro Vol ({Math.round(audioStore.metroVolume * 100)}%)
+        </label>
+        <input
+          id="m-metro-vol"
+          type="range"
+          min="0"
+          max="100"
+          class="drawer-range"
+          value={Math.round(audioStore.metroVolume * 100)}
+          oninput={(e) =>
+            audioStore.setMetroVolume(Number((e.currentTarget as HTMLInputElement).value) / 100)}
+        />
+      </div>
+
+      <div class="drawer-toggles">
+        <button
+          type="button"
+          class={['drawer-toggle-pill', uiStore.fingerstyleEnabled && 'is-active']}
+          aria-pressed={uiStore.fingerstyleEnabled}
+          onclick={() => uiStore.toggleFingerstyle()}
+        >
+          Melody: {uiStore.fingerstyleEnabled ? 'On' : 'Off'}
+        </button>
         <button
           type="button"
           class={['drawer-toggle-pill', audioStore.loopEnabled && 'is-active']}
@@ -220,7 +371,9 @@
             <span
               class={[
                 'beat-dot',
-                audioStore.isPlaying && audioStore.activeBeat === beat && 'is-lit'
+                ((audioStore.isPlaying && audioStore.activeBeat === beat) ||
+                  (audioStore.metroIsRunning && audioStore.metroBeat === beat)) &&
+                  'is-lit'
               ]}
             ></span>
           {/each}
@@ -250,6 +403,16 @@
     {/if}
 
     <div class="thumb-quick-actions">
+      <button
+        type="button"
+        class={['dock-icon-btn', audioStore.metroIsRunning && 'is-active']}
+        aria-label={audioStore.metroIsRunning ? 'Stop metronome' : 'Start metronome'}
+        aria-pressed={audioStore.metroIsRunning}
+        onclick={() => audioStore.toggleMetronome(() => chartStore.project.meta.bpm)}
+      >
+        <span class="metro-glyph" aria-hidden="true">♩</span>
+      </button>
+
       <button
         type="button"
         class={['dock-icon-btn', uiStore.searchOpen && 'is-active']}
@@ -535,6 +698,30 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
+    max-block-size: min(58dvh, 420px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .drawer-divider {
+    padding-block-start: 4px;
+    border-block-start: 1px solid var(--border-subtle);
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+  }
+
+  .drawer-range {
+    inline-size: 56%;
+    accent-color: var(--color-accent);
+  }
+
+  .metro-glyph {
+    font-size: 16px;
+    line-height: 1;
+    font-weight: 700;
   }
 
   .drawer-row {

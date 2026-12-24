@@ -1,7 +1,11 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
   import { Note } from 'tonal';
-  import { buildFingerstyleBar } from '../../engine/fingerstyleEngine';
+  import {
+    buildFingerstyleBar,
+    FINGERSTYLE_PATTERN_OPTIONS,
+    type FingerstylePatternId
+  } from '../../engine/fingerstyleEngine';
   import { getVoicingMidiNotes } from '../../engine/voicingEngine';
   import { audioStore } from '../../stores/audioStore.svelte';
   import { chartStore } from '../../stores/chartStore.svelte';
@@ -87,7 +91,11 @@
         const arrangement = buildFingerstyleBar(chord, tuning, {
           keyLabel,
           keyCenter,
-          beatsPerBar
+          beatsPerBar,
+          pattern: audioStore.fingerstylePattern,
+          title: chartStore.project.meta.title,
+          compasId: audioStore.compasId,
+          timeSignature: chartStore.project.meta.timeSignature
         });
 
         const pluckEvents = arrangement.plucks.map((p) => {
@@ -284,6 +292,21 @@
       >
         ♪ Fingerstyle Melody: {uiStore.fingerstyleEnabled ? 'On' : 'Off'}
       </button>
+      {#if uiStore.fingerstyleEnabled}
+        <select
+          class="fingerstyle-pattern-select"
+          aria-label="Fingerstyle accompaniment pattern"
+          value={audioStore.fingerstylePattern}
+          onchange={(e) =>
+            audioStore.setFingerstylePattern(
+              (e.currentTarget as HTMLSelectElement).value as FingerstylePatternId
+            )}
+        >
+          {#each FINGERSTYLE_PATTERN_OPTIONS as opt (opt.id)}
+            <option value={opt.id}>{opt.shortLabel}</option>
+          {/each}
+        </select>
+      {/if}
       <span class="panel-hint">Click measure to audition</span>
       <button
         type="button"
@@ -546,6 +569,17 @@
     background-color: var(--color-accent);
     color: var(--color-accent-text);
     border-color: transparent;
+  }
+
+  .fingerstyle-pattern-select {
+    min-block-size: 30px;
+    padding: 0 8px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background-color: var(--surface-panel);
+    color: var(--text-primary);
+    font-size: var(--text-micro);
+    font-weight: 600;
   }
 
   .context-banner {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { GUITAR_VOICE_PROFILES } from '../audioSynth';
 import { COMPAS_PRESETS, getCompasById } from '../compasEngine';
-import { buildFingerstyleBar } from '../fingerstyleEngine';
+import { buildFingerstyleBar, FINGERSTYLE_PATTERN_OPTIONS } from '../fingerstyleEngine';
 import { detectChordFromTimeDomain } from '../tunerEngine';
 import { audioStore } from '../../stores/audioStore.svelte';
 import { chartStore } from '../../stores/chartStore.svelte';
@@ -444,5 +444,60 @@ describe('Project, Section & Chord Authoring Workflow', () => {
     expect(chartStore.allChords.map((c) => c.symbol)).toEqual(['Cmaj9', 'Am9', 'Fmaj9', 'Dm9', 'G13']);
     expect(chartStore.project.sections[0].chords.map((c) => c.id)).toContain(c5.id);
     expect(c3.symbol).toBe('G13');
+  });
+
+  it('provides warm DSP guitar voices (no rock distortion), metronome/warmth prefs, and non-overlapping song switches', async () => {
+    const voiceIds = Object.keys(GUITAR_VOICE_PROFILES);
+    expect(voiceIds).toEqual([
+      'classical_nylon',
+      'steel_acoustic',
+      'lucille_archtop',
+      'studio_clean'
+    ]);
+
+    audioStore.setVoice('studio_clean');
+    audioStore.setWarmth(0.55);
+    audioStore.setVolume(0.9);
+    audioStore.setFingerstylePattern('neo_soul');
+    audioStore.setMetroSound('rimshot');
+    audioStore.setMetroSubdiv('triplet');
+    audioStore.toggleMetroSyncWithSong();
+    audioStore.setMetroVolume(0.65);
+
+    expect(audioStore.voice).toBe('studio_clean');
+    expect(audioStore.warmth).toBeCloseTo(0.55, 2);
+    expect(audioStore.volume).toBeCloseTo(0.9, 2);
+    expect(audioStore.fingerstylePattern).toBe('neo_soul');
+    expect(audioStore.metroSound).toBe('rimshot');
+    expect(audioStore.metroSubdiv).toBe('triplet');
+    expect(audioStore.metroSyncWithSong).toBe(true);
+    expect(audioStore.metroVolume).toBeCloseTo(0.65, 2);
+
+    // Distinct fingerstyle patterns produce playable arrangements
+    const std: [string, string, string, string, string, string] = ['E2', 'A2', 'D3', 'G3', 'B3', 'E4'];
+    const sampleCard = chartStore.allChords[0];
+    expect(FINGERSTYLE_PATTERN_OPTIONS.length).toBeGreaterThanOrEqual(7);
+    const bossaBar = buildFingerstyleBar(sampleCard, std, { pattern: 'bossa_clave', beatsPerBar: 4 });
+    const travisBar = buildFingerstyleBar(sampleCard, std, { pattern: 'travis', beatsPerBar: 4 });
+    expect(bossaBar.patternId).toBe('bossa_clave');
+    expect(travisBar.patternId).toBe('travis');
+    expect(bossaBar.accompanimentPlucks.map((p) => p.beat)).not.toEqual(
+      travisBar.accompanimentPlucks.map((p) => p.beat)
+    );
+
+    // Full-form classic songs
+    const misty = OFFLINE_SONG_CATALOG.find((s) => s.id === 'song-misty')!;
+    const lovely = OFFLINE_SONG_CATALOG.find((s) => s.id === 'song-isnt-she-lovely')!;
+    const ipanema = OFFLINE_SONG_CATALOG.find((s) => s.id === 'song-girl-ipanema')!;
+    expect(misty.sections).toHaveLength(4);
+    expect(lovely.sections).toHaveLength(4);
+    expect(ipanema.sections).toHaveLength(4);
+
+    // Switching songs cancels active previews/playback immediately (zero overlap)
+    audioStore.triggerPreviewChord(sampleCard.id, sampleCard.voicing, std);
+    expect(audioStore.activeChordId).toBe(sampleCard.id);
+    await chartStore.openFromSongRecord(misty);
+    expect(audioStore.isPlaying).toBe(false);
+    expect(audioStore.activeChordId).toBeNull();
   });
 });
