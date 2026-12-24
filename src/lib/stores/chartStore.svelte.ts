@@ -682,9 +682,23 @@ function createChartStore() {
     }
     selectedChordId = moved.id;
     if (project.settings.voiceLeadingMode === 'auto') {
-      void runVoiceLeadingPass();
+      applyVoiceLeadingToSections(project.sections, 'auto', project.settings.tuning);
     }
     persistActiveChart();
+  }
+
+  function reorderChordAny(fromChordId: string, toChordId: string) {
+    if (fromChordId === toChordId) return;
+    const fromSec = project.sections.find((s) => s.chords.some((c) => c.id === fromChordId));
+    const toSec = project.sections.find((s) => s.chords.some((c) => c.id === toChordId));
+    if (!fromSec || !toSec) return;
+    if (fromSec.id === toSec.id) {
+      reorderChord(fromSec.id, fromChordId, toChordId);
+      return;
+    }
+    const targetIdx = toSec.chords.findIndex((c) => c.id === toChordId);
+    if (targetIdx === -1) return;
+    moveChordToSection(fromChordId, toSec.id, targetIdx);
   }
 
   function addSection(label?: string): ChartSection {
@@ -1252,6 +1266,7 @@ function createChartStore() {
     togglePinVoicing,
     duplicateChord,
     reorderChord,
+    reorderChordAny,
     addChordToSection,
     addChordToActiveSection,
     replaceChordSymbol,

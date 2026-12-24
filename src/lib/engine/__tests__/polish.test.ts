@@ -422,4 +422,27 @@ describe('Project, Section & Chord Authoring Workflow', () => {
     uiStore.toggleFingerstyle();
     expect(uiStore.fingerstyleEnabled).toBe(false);
   });
+
+  it('reorders chords within and across sections and keeps allChords synchronized for Staff/TAB/3-in-1', async () => {
+    await chartStore.createProject({ title: 'Reorder Test', template: 'blank' });
+    const sec1 = chartStore.project.sections[0].id;
+    const c1 = chartStore.addChordToSection(sec1, 'Am9')!;
+    const c2 = chartStore.addChordToSection(sec1, 'Dm9')!;
+    const c3 = chartStore.addChordToSection(sec1, 'G13')!;
+    const c4 = chartStore.addChordToSection(sec1, 'Fmaj9')!;
+
+    expect(chartStore.allChords.map((c) => c.symbol)).toEqual(['Am9', 'Dm9', 'G13', 'Fmaj9']);
+
+    // Drag Fmaj9 onto Dm9 within same section
+    chartStore.reorderChordAny(c4.id, c2.id);
+    expect(chartStore.allChords.map((c) => c.symbol)).toEqual(['Am9', 'Fmaj9', 'Dm9', 'G13']);
+
+    // Drag across sections
+    const sec2 = chartStore.addSection('Bridge');
+    const c5 = chartStore.addChordToSection(sec2.id, 'Cmaj9')!;
+    chartStore.reorderChordAny(c5.id, c1.id);
+    expect(chartStore.allChords.map((c) => c.symbol)).toEqual(['Cmaj9', 'Am9', 'Fmaj9', 'Dm9', 'G13']);
+    expect(chartStore.project.sections[0].chords.map((c) => c.id)).toContain(c5.id);
+    expect(c3.symbol).toBe('G13');
+  });
 });

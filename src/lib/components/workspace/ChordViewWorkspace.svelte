@@ -279,6 +279,17 @@
           >
             Chord 2 ({slotSymbols[1]})
           </button>
+          <button
+            type="button"
+            class="slot-target-pill"
+            title="Swap Chord 1 and Chord 2"
+            onclick={() => {
+              slotSymbols = [slotSymbols[1], slotSymbols[0]];
+              slotVoicingIndices = [slotVoicingIndices[1], slotVoicingIndices[0]];
+            }}
+          >
+            ⇄ Swap
+          </button>
         </div>
       {/if}
 

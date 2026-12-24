@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onDestroy } from 'svelte';
   import { Note } from 'tonal';
   import { buildFingerstyleBar } from '../../engine/fingerstyleEngine';
   import { getVoicingMidiNotes } from '../../engine/voicingEngine';
@@ -162,6 +163,7 @@
   }
 
   function handleSelectAndAudition(chord: ChordCardItem) {
+    if (suppressNextClick) return;
     chartStore.selectChord(chord.id);
     if (audioStore.isPlaying) {
       audioStore.jumpToChord(chord.id, () => chartStore.allChords);
@@ -170,6 +172,103 @@
     } else {
       audioStore.triggerPreviewChord(chord.id, chord.voicing, tuning);
     }
+  }
+
+  let draggingChord = $state<{
+    id: string;
+    symbol: string;
+    clientX: number;
+    clientY: number;
+  } | null>(null);
+  let dropTargetChordId = $state<string | null>(null);
+  let suppressNextClick = false;
+  let dragTimer: number | null = null;
+  let activePointerId: number | null = null;
+  let dragStartX = 0;
+  let dragStartY = 0;
+  let pendingChord: ChordCardItem | null = null;
+
+  function cleanupMeasureDrag() {
+    if (dragTimer !== null && typeof window !== 'undefined') {
+      window.clearTimeout(dragTimer);
+      dragTimer = null;
+    }
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('pointermove', onWindowPointerMove);
+      window.removeEventListener('pointerup', onWindowPointerUp);
+      window.removeEventListener('pointercancel', onWindowPointerUp);
+    }
+    activePointerId = null;
+    pendingChord = null;
+  }
+
+  onDestroy(() => cleanupMeasureDrag());
+
+  function beginMeasureDrag(chord: ChordCardItem, clientX: number, clientY: number) {
+    draggingChord = { id: chord.id, symbol: chord.symbol, clientX, clientY };
+    dropTargetChordId = null;
+    suppressNextClick = true;
+  }
+
+  function onWindowPointerMove(e: PointerEvent) {
+    if (activePointerId !== null && e.pointerId !== activePointerId) return;
+    if (!draggingChord) {
+      const dist = Math.hypot(e.clientX - dragStartX, e.clientY - dragStartY);
+      if (dragTimer !== null) {
+        if (dist > 10) cleanupMeasureDrag();
+        return;
+      }
+      if (dist >= 7 && pendingChord) {
+        beginMeasureDrag(pendingChord, e.clientX, e.clientY);
+      } else {
+        return;
+      }
+    }
+    const current = draggingChord;
+    if (!current) return;
+    e.preventDefault();
+    draggingChord = { id: current.id, symbol: current.symbol, clientX: e.clientX, clientY: e.clientY };
+    const hit = document.elementFromPoint(e.clientX, e.clientY) as Element | null;
+    const targetGroup = hit?.closest<HTMLElement | SVGElement>('[data-measure-chord-id]');
+    const targetId = targetGroup?.dataset.measureChordId ?? null;
+    dropTargetChordId = targetId && targetId !== current.id ? targetId : null;
+  }
+
+  function onWindowPointerUp(e: PointerEvent) {
+    if (activePointerId !== null && e.pointerId !== activePointerId) return;
+    const activeDrag = draggingChord;
+    const targetId = dropTargetChordId;
+    draggingChord = null;
+    dropTargetChordId = null;
+    cleanupMeasureDrag();
+    if (activeDrag) {
+      if (targetId && targetId !== activeDrag.id) {
+        chartStore.reorderChordAny(activeDrag.id, targetId);
+      }
+      window.setTimeout(() => {
+        suppressNextClick = false;
+      }, 90);
+    }
+  }
+
+  function handleMeasurePointerDown(e: PointerEvent, chord: ChordCardItem) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    cleanupMeasureDrag();
+    activePointerId = e.pointerId;
+    dragStartX = e.clientX;
+    dragStartY = e.clientY;
+    pendingChord = chord;
+
+    if (e.pointerType === 'touch') {
+      dragTimer = window.setTimeout(() => {
+        dragTimer = null;
+        if (pendingChord) beginMeasureDrag(pendingChord, dragStartX, dragStartY);
+      }, 220);
+    }
+
+    window.addEventListener('pointermove', onWindowPointerMove, { passive: false });
+    window.addEventListener('pointerup', onWindowPointerUp);
+    window.addEventListener('pointercancel', onWindowPointerUp);
   }
 </script>
 
@@ -241,11 +340,15 @@
           class={[
             'measure-group',
             (audioStore.activeChordId === m.chord.id || chartStore.selectedChordId === m.chord.id) &&
-              'is-active'
+              'is-active',
+            draggingChord?.id === m.chord.id && 'is-dragging-source',
+            dropTargetChordId === m.chord.id && 'is-drop-target'
           ]}
+          data-measure-chord-id={m.chord.id}
           role="button"
           tabindex="0"
           aria-label={`Staff measure ${m.chord.symbol}`}
+          onpointerdown={(e) => handleMeasurePointerDown(e, m.chord)}
           onclick={() => handleSelectAndAudition(m.chord)}
           oncontextmenu={(e) => {
             chartStore.selectChord(m.chord.id);
@@ -390,6 +493,16 @@
       {/if}
     </svg>
   </div>
+
+  {#if draggingChord}
+    <div
+      class="drag-ghost-pill"
+      aria-hidden="true"
+      style={`left: ${draggingChord.clientX}px; top: ${draggingChord.clientY}px;`}
+    >
+      ⋮⋮ {draggingChord.symbol}
+    </div>
+  {/if}
 </section>
 
 <style>
@@ -558,7 +671,12 @@
   }
 
   .measure-group {
-    cursor: pointer;
+    cursor: grab;
+  }
+
+  .measure-group.is-dragging-source {
+    opacity: 0.38;
+    cursor: grabbing;
   }
 
   .measure-bg {
@@ -568,6 +686,28 @@
 
   .measure-group:hover .measure-bg {
     fill: var(--surface-hover);
+  }
+
+  .measure-group.is-drop-target .measure-bg {
+    fill: var(--surface-active);
+    stroke: var(--color-accent);
+    stroke-width: 2;
+    stroke-dasharray: 4 2;
+  }
+
+  .drag-ghost-pill {
+    position: fixed;
+    z-index: 95;
+    transform: translate(-50%, -125%);
+    padding: 5px 12px;
+    border: 1px solid var(--color-accent);
+    border-radius: var(--radius-pill);
+    background-color: var(--surface-elevated);
+    color: var(--text-primary);
+    font-size: 0.85rem;
+    font-weight: 700;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    pointer-events: none;
   }
 
   .measure-group.is-active .measure-bg {

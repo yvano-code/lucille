@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onDestroy } from 'svelte';
   import { analyzeRomanNumeral } from '../../engine/harmonyAnalyzer';
   import { formatChordSymbol } from '../../i18n/i18nStore.svelte';
   import { i18nStore } from '../../i18n/i18nStore.svelte';
@@ -14,22 +15,28 @@
     chord: ChordCardItem;
     sectionId: string;
     tuning: string[];
+    isDragSource?: boolean;
     isDragTarget?: boolean;
-    onDragStartCard?: (sectionId: string, chordId: string) => void;
-    onDragOverCard?: (sectionId: string, chordId: string) => void;
-    onDropCard?: (sectionId: string, chordId: string) => void;
-    onDragEndCard?: () => void;
+    onPointerDragStart?: (
+      sectionId: string,
+      chordId: string,
+      symbol: string,
+      clientX: number,
+      clientY: number
+    ) => void;
+    onPointerDragMove?: (clientX: number, clientY: number) => void;
+    onPointerDragEnd?: () => void;
   }
 
   let {
     chord,
     sectionId,
     tuning,
+    isDragSource = false,
     isDragTarget = false,
-    onDragStartCard,
-    onDragOverCard,
-    onDropCard,
-    onDragEndCard
+    onPointerDragStart,
+    onPointerDragMove,
+    onPointerDragEnd
   }: Props = $props();
 
   const isSelected = $derived(chartStore.selectedChordId === chord.id);
@@ -61,6 +68,99 @@
   let symbolDraft = $state('');
   let symbolInputEl: HTMLInputElement | undefined = $state();
 
+  let dragActive = false;
+  let suppressNextClick = false;
+  let longPressTimer: number | null = null;
+  let pointerIdActive: number | null = null;
+  let startX = 0;
+  let startY = 0;
+
+  function cleanupPointerDrag() {
+    if (longPressTimer !== null && typeof window !== 'undefined') {
+      window.clearTimeout(longPressTimer);
+      longPressTimer = null;
+    }
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('pointermove', handleWindowPointerMove);
+      window.removeEventListener('pointerup', handleWindowPointerUp);
+      window.removeEventListener('pointercancel', handleWindowPointerUp);
+    }
+    pointerIdActive = null;
+  }
+
+  onDestroy(() => {
+    cleanupPointerDrag();
+  });
+
+  function beginDragSession(clientX: number, clientY: number) {
+    if (dragActive) return;
+    dragActive = true;
+    suppressNextClick = true;
+    onPointerDragStart?.(sectionId, chord.id, displaySymbol, clientX, clientY);
+  }
+
+  function handleWindowPointerMove(e: PointerEvent) {
+    if (pointerIdActive !== null && e.pointerId !== pointerIdActive) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    if (!dragActive) {
+      if (longPressTimer !== null) {
+        if (Math.hypot(dx, dy) > 10) {
+          cleanupPointerDrag();
+        }
+        return;
+      }
+      if (Math.hypot(dx, dy) >= 7) {
+        beginDragSession(e.clientX, e.clientY);
+      } else {
+        return;
+      }
+    }
+    e.preventDefault();
+    onPointerDragMove?.(e.clientX, e.clientY);
+  }
+
+  function handleWindowPointerUp(e: PointerEvent) {
+    if (pointerIdActive !== null && e.pointerId !== pointerIdActive) return;
+    const wasDragging = dragActive;
+    dragActive = false;
+    cleanupPointerDrag();
+    if (wasDragging) {
+      onPointerDragEnd?.();
+      window.setTimeout(() => {
+        suppressNextClick = false;
+      }, 90);
+    }
+  }
+
+  function handleCardPointerDown(e: PointerEvent) {
+    if (editingSymbol) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const target = e.target as HTMLElement | null;
+    if (!target) return;
+    const fromGrip = Boolean(target.closest('.card-drag-grip'));
+    if (!fromGrip && target.closest('.voicing-switcher, .card-actions, .inline-symbol-form')) {
+      return;
+    }
+
+    cleanupPointerDrag();
+    pointerIdActive = e.pointerId;
+    startX = e.clientX;
+    startY = e.clientY;
+    dragActive = false;
+
+    if (e.pointerType === 'touch' && !fromGrip) {
+      longPressTimer = window.setTimeout(() => {
+        longPressTimer = null;
+        beginDragSession(startX, startY);
+      }, 240);
+    }
+
+    window.addEventListener('pointermove', handleWindowPointerMove, { passive: false });
+    window.addEventListener('pointerup', handleWindowPointerUp);
+    window.addEventListener('pointercancel', handleWindowPointerUp);
+  }
+
   function startEditSymbol() {
     symbolDraft = chord.symbol;
     editingSymbol = true;
@@ -87,7 +187,10 @@
   }
 
   function handleSelect(e?: MouseEvent) {
-    if (editingSymbol) return;
+    if (editingSymbol || suppressNextClick) {
+      e?.stopPropagation();
+      return;
+    }
     const target = e?.target as HTMLElement | undefined;
     if (target && target.closest('.voicing-switcher, .card-actions, .inline-symbol-form')) {
       return;
@@ -153,25 +256,15 @@
     'chord-card',
     isSelected && 'is-selected',
     isPlayingActive && 'is-playing',
+    isDragSource && 'is-drag-source',
     isDragTarget && 'is-drag-target',
     uiStore.cardDensity === 'compact' && 'is-compact'
   ]}
+  data-chord-id={chord.id}
+  data-section-id={sectionId}
   aria-label={`Chord ${chord.symbol}`}
-  draggable={!editingSymbol}
   oncontextmenu={handleContextMenu}
-  ondragstart={(e) => {
-    e.dataTransfer?.setData('text/plain', chord.id);
-    onDragStartCard?.(sectionId, chord.id);
-  }}
-  ondragover={(e) => {
-    e.preventDefault();
-    onDragOverCard?.(sectionId, chord.id);
-  }}
-  ondrop={(e) => {
-    e.preventDefault();
-    onDropCard?.(sectionId, chord.id);
-  }}
-  ondragend={() => onDragEndCard?.()}
+  onpointerdown={handleCardPointerDown}
 >
   <button
     type="button"
@@ -268,6 +361,13 @@
     <span class="fret-tab-summary tabular-nums">{compactFretString}</span>
 
     <div class="card-actions">
+      <span
+        class="card-drag-grip"
+        title="Drag to reorder chord"
+        aria-hidden="true"
+      >
+        ⋮⋮
+      </span>
       <button
         type="button"
         class="card-action-btn"
@@ -342,9 +442,17 @@
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);
     background-color: var(--surface-card);
-    cursor: pointer;
-    transition: border-color 120ms ease, background-color 120ms ease;
+    cursor: grab;
+    transition: border-color 120ms ease, background-color 120ms ease, transform 120ms ease, opacity 120ms ease;
     break-inside: avoid;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .chord-card.is-drag-source {
+    opacity: 0.38;
+    transform: scale(0.97);
+    cursor: grabbing;
   }
 
   .card-backdrop-hit {
@@ -386,6 +494,20 @@
   .chord-card.is-drag-target {
     border-style: dashed;
     border-color: var(--color-accent);
+    box-shadow: 0 0 0 2px var(--color-accent);
+  }
+
+  .card-drag-grip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 20px;
+    min-block-size: 24px;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    letter-spacing: -1px;
+    cursor: grab;
+    touch-action: none;
   }
 
   .card-header {

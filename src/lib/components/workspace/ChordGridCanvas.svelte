@@ -34,7 +34,13 @@
     return libraryStore.folders.find((f) => f.id === folderId)?.name ?? null;
   }
 
-  let draggedCard = $state<{ sectionId: string; chordId: string } | null>(null);
+  let draggedCard = $state<{
+    sectionId: string;
+    chordId: string;
+    symbol: string;
+    clientX: number;
+    clientY: number;
+  } | null>(null);
   let dragTargetChordId = $state<string | null>(null);
   let dragTargetSectionId = $state<string | null>(null);
 
@@ -153,46 +159,56 @@
     openComposer(created.id);
   }
 
-  function handleDragStartCard(sectionId: string, chordId: string) {
-    draggedCard = { sectionId, chordId };
+  function handlePointerDragStart(
+    sectionId: string,
+    chordId: string,
+    symbol: string,
+    clientX: number,
+    clientY: number
+  ) {
+    draggedCard = { sectionId, chordId, symbol, clientX, clientY };
+    dragTargetChordId = null;
+    dragTargetSectionId = sectionId;
   }
 
-  function handleDragOverCard(sectionId: string, chordId: string) {
-    if (draggedCard && draggedCard.chordId !== chordId) {
-      dragTargetChordId = chordId;
-      dragTargetSectionId = sectionId;
+  function handlePointerDragMove(clientX: number, clientY: number) {
+    if (!draggedCard) return;
+    draggedCard = { ...draggedCard, clientX, clientY };
+    if (typeof document === 'undefined') return;
+
+    const hitEl = document.elementFromPoint(clientX, clientY) as HTMLElement | null;
+    const cardEl = hitEl?.closest<HTMLElement>('[data-chord-id]');
+    if (cardEl) {
+      const targetId = cardEl.dataset.chordId ?? null;
+      const targetSec = cardEl.dataset.sectionId ?? null;
+      if (targetId && targetId !== draggedCard.chordId) {
+        dragTargetChordId = targetId;
+        dragTargetSectionId = targetSec;
+        return;
+      }
+      dragTargetChordId = null;
+      dragTargetSectionId = targetSec;
+      return;
+    }
+
+    const secEl = hitEl?.closest<HTMLElement>('[data-section-id]');
+    if (secEl) {
+      dragTargetChordId = null;
+      dragTargetSectionId = secEl.dataset.sectionId ?? null;
+    } else {
+      dragTargetChordId = null;
+      dragTargetSectionId = null;
     }
   }
 
-  function handleDropCard(sectionId: string, targetChordId: string) {
+  function handlePointerDragEnd() {
     if (draggedCard) {
-      if (draggedCard.sectionId === sectionId) {
-        chartStore.reorderChord(sectionId, draggedCard.chordId, targetChordId);
-      } else {
-        const targetSec = chartStore.project.sections.find((s) => s.id === sectionId);
-        const targetIdx = targetSec?.chords.findIndex((c) => c.id === targetChordId) ?? -1;
-        chartStore.moveChordToSection(
-          draggedCard.chordId,
-          sectionId,
-          targetIdx >= 0 ? targetIdx : undefined
-        );
+      if (dragTargetChordId && dragTargetChordId !== draggedCard.chordId) {
+        chartStore.reorderChordAny(draggedCard.chordId, dragTargetChordId);
+      } else if (dragTargetSectionId && dragTargetSectionId !== draggedCard.sectionId) {
+        chartStore.moveChordToSection(draggedCard.chordId, dragTargetSectionId);
       }
     }
-    draggedCard = null;
-    dragTargetChordId = null;
-    dragTargetSectionId = null;
-  }
-
-  function handleDropOnSection(sectionId: string) {
-    if (draggedCard && draggedCard.sectionId !== sectionId) {
-      chartStore.moveChordToSection(draggedCard.chordId, sectionId);
-    }
-    draggedCard = null;
-    dragTargetChordId = null;
-    dragTargetSectionId = null;
-  }
-
-  function handleDragEndCard() {
     draggedCard = null;
     dragTargetChordId = null;
     dragTargetSectionId = null;
@@ -773,20 +789,16 @@
     <div class="sections-stack">
       {#each chartStore.project.sections as section, secIdx (section.id)}
         <section
-          class={['chart-section', dragTargetSectionId === section.id && 'is-drop-section']}
+          class={[
+            'chart-section',
+            draggedCard &&
+              dragTargetSectionId === section.id &&
+              dragTargetSectionId !== draggedCard.sectionId &&
+              !dragTargetChordId &&
+              'is-drop-section'
+          ]}
+          data-section-id={section.id}
           aria-labelledby={`heading-${section.id}`}
-          ondragover={(e) => {
-            if (draggedCard && draggedCard.sectionId !== section.id) {
-              e.preventDefault();
-              dragTargetSectionId = section.id;
-            }
-          }}
-          ondrop={(e) => {
-            if (draggedCard && draggedCard.sectionId !== section.id) {
-              e.preventDefault();
-              handleDropOnSection(section.id);
-            }
-          }}
         >
           <div
             class="section-divider"
@@ -864,11 +876,11 @@
                 {chord}
                 sectionId={section.id}
                 tuning={chartStore.project.settings.tuning}
+                isDragSource={draggedCard?.chordId === chord.id}
                 isDragTarget={dragTargetChordId === chord.id}
-                onDragStartCard={handleDragStartCard}
-                onDragOverCard={handleDragOverCard}
-                onDropCard={handleDropCard}
-                onDragEndCard={handleDragEndCard}
+                onPointerDragStart={handlePointerDragStart}
+                onPointerDragMove={handlePointerDragMove}
+                onPointerDragEnd={handlePointerDragEnd}
               />
             {/each}
 
@@ -980,6 +992,17 @@
         </button>
       </div>
     </div>
+
+    {#if draggedCard}
+      <div
+        class="drag-ghost-pill"
+        aria-hidden="true"
+        style={`left: ${draggedCard.clientX}px; top: ${draggedCard.clientY}px;`}
+      >
+        <span class="drag-ghost-grip">⋮⋮</span>
+        <span>{draggedCard.symbol}</span>
+      </div>
+    {/if}
   {/if}
   {/if}
 </div>
@@ -1566,6 +1589,29 @@
     background-color: var(--surface-panel);
     font-size: var(--text-micro);
     color: var(--text-secondary);
+  }
+
+  .drag-ghost-pill {
+    position: fixed;
+    z-index: 95;
+    transform: translate(-50%, -125%);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border: 1px solid var(--color-accent);
+    border-radius: var(--radius-pill);
+    background-color: var(--surface-elevated);
+    color: var(--text-primary);
+    font-size: 0.95rem;
+    font-weight: 700;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+    pointer-events: none;
+  }
+
+  .drag-ghost-grip {
+    color: var(--color-accent);
+    letter-spacing: -1px;
   }
 
   @media (max-width: 1023px) {
