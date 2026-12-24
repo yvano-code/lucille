@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { GUITAR_VOICE_PROFILES } from '../audioSynth';
 import { COMPAS_PRESETS, getCompasById } from '../compasEngine';
+import { buildFingerstyleBar } from '../fingerstyleEngine';
 import { detectChordFromTimeDomain } from '../tunerEngine';
 import { audioStore } from '../../stores/audioStore.svelte';
 import { chartStore } from '../../stores/chartStore.svelte';
@@ -359,5 +360,66 @@ describe('Project, Section & Chord Authoring Workflow', () => {
     expect(uiStore.inspectorTab).toBe('none');
     expect(uiStore.workspaceSurface).toBe('editor');
     expect(uiStore.activeMobileTab).toBe('chart');
+  });
+
+  it('includes Misty, Isnt She Lovely, Girl From Ipanema, Spanish and Brazilian catalogs with aligned fingerstyle melodies', () => {
+    expect(searchSongs('misty').some((s) => s.id === 'song-misty')).toBe(true);
+    expect(searchSongs('isnt she lovely').some((s) => s.id === 'song-isnt-she-lovely')).toBe(true);
+    expect(searchSongs('girl from ipanema').some((s) => s.id === 'song-girl-ipanema')).toBe(true);
+    expect(searchSongs('spanish').length).toBeGreaterThanOrEqual(6);
+    expect(searchSongs('brazilian').length).toBeGreaterThanOrEqual(8);
+    expect(searchProgressions('brazilian').results.length).toBeGreaterThanOrEqual(3);
+    expect(searchProgressions('spanish').results.length).toBeGreaterThanOrEqual(4);
+
+    const std: [string, string, string, string, string, string] = ['E2', 'A2', 'D3', 'G3', 'B3', 'E4'];
+
+    // Verify every authored melody array aligns 1-to-1 with its section chords
+    for (const song of OFFLINE_SONG_CATALOG) {
+      for (const sec of song.sections) {
+        if (!sec.melody) continue;
+        const parsed = parseChordTranscript(sec.progression);
+        const chordCount = parsed.sections.flatMap((s) => s.chords).length;
+        expect(sec.melody.length, `${song.id} / ${sec.id}`).toBe(chordCount);
+      }
+    }
+
+    const misty = OFFLINE_SONG_CATALOG.find((s) => s.id === 'song-misty')!;
+    const mistyChart = generateChartFromSong(misty, {
+      tuningPreset: 'standard',
+      tuning: std,
+      voiceLeadingMode: 'auto'
+    });
+    const firstMistyCard = mistyChart.sections[0].chords[0];
+    expect(firstMistyCard.melodyNotes?.length).toBeGreaterThanOrEqual(2);
+
+    const bar = buildFingerstyleBar(firstMistyCard, std, {
+      keyLabel: mistyChart.meta.key,
+      keyCenter: mistyChart.theoryContext.keyCenter,
+      beatsPerBar: 4
+    });
+    expect(bar.keyLabel).toContain('Eb');
+    expect(bar.romanNumeral).toBe('IΔ7');
+    expect(bar.melodyPlucks.length).toBeGreaterThanOrEqual(2);
+    expect(bar.accompanimentPlucks.some((p) => p.rhFinger === 'p')).toBe(true);
+    for (const p of bar.plucks) {
+      expect(p.fret).toBeGreaterThanOrEqual(0);
+      expect(p.fret).toBeLessThanOrEqual(15);
+    }
+
+    // Verify transposition updates melodyNotes too
+    const mistyInC = generateChartFromSong(misty, {
+      targetKey: 'C',
+      tuningPreset: 'standard',
+      tuning: std,
+      voiceLeadingMode: 'auto'
+    });
+    expect(mistyInC.sections[0].chords[0].symbol).toBe('Cmaj7');
+    expect(mistyInC.sections[0].chords[0].melodyNotes?.[0]?.note).toMatch(/^G/);
+
+    // Verify fingerstyle toggle state
+    uiStore.setFingerstyleEnabled(true);
+    expect(uiStore.fingerstyleEnabled).toBe(true);
+    uiStore.toggleFingerstyle();
+    expect(uiStore.fingerstyleEnabled).toBe(false);
   });
 });

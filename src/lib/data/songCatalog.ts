@@ -1,3 +1,5 @@
+import type { MelodyNoteEvent } from '../types/schema';
+
 export type SongStyle =
   | 'jazz_standard'
   | 'blues'
@@ -14,6 +16,7 @@ export interface SongSectionTemplate {
   bars: number;
   progression: string;
   timeSignature?: string;
+  melody?: MelodyNoteEvent[][];
 }
 
 export interface SongProgressionRecord {
@@ -30,6 +33,12 @@ export interface SongProgressionRecord {
   sections: SongSectionTemplate[];
 }
 
+function m(...notes: [string, number, number?][]): MelodyNoteEvent[] {
+  return notes.map(([note, beat, durationBeats]) =>
+    durationBeats !== undefined ? { note, beat, durationBeats } : { note, beat }
+  );
+}
+
 export const OFFLINE_SONG_CATALOG: SongProgressionRecord[] = [
   {
     id: 'song-autumn-leaves',
@@ -41,27 +50,995 @@ export const OFFLINE_SONG_CATALOG: SongProgressionRecord[] = [
     defaultBpm: 120,
     timeSignature: '4/4',
     form: 'AABC (32 bars)',
-    tags: ['jazz', 'ii-V-I', 'minor', 'minor-251'],
+    tags: ['jazz', 'ii-V-I', 'minor', 'minor-251', 'fingerstyle'],
     sections: [
-      { id: 'al-a', label: 'A Section', bars: 8, progression: '| Cm7 | F7 | Bbmaj7 | Ebmaj7 | Am7b5 | D7b9 | Gm6 | Gm7 |' },
-      { id: 'al-b', label: 'B Section', bars: 8, progression: '| Am7b5 | D7b9 | Gm7 | Gm7 | Cm7 | F7 | Bbmaj7 | Ebmaj7 |' },
-      { id: 'al-c', label: 'C Section', bars: 8, progression: '| Am7b5 | D7b9 | Gm7 F7 | Em7b5 Eb7 | Am7b5 | D7b9 | Gm6 | % |' }
+      {
+        id: 'al-a',
+        label: 'A Section',
+        bars: 8,
+        progression: '| Cm7 | F7 | Bbmaj7 | Ebmaj7 | Am7b5 | D7b9 | Gm6 | Gm7 |',
+        melody: [
+          m(['G4', 1, 1], ['A4', 2, 1], ['Bb4', 3, 2]),
+          m(['Eb5', 1, 2], ['D5', 3, 1], ['C5', 4, 1]),
+          m(['D5', 1, 2], ['F4', 3, 1], ['G4', 4, 1]),
+          m(['A4', 1, 2], ['C5', 3, 1], ['Bb4', 4, 1]),
+          m(['C5', 1, 1], ['Eb4', 2, 1], ['F4', 3, 1], ['G4', 4, 1]),
+          m(['A4', 1, 2], ['F#4', 3, 1], ['A4', 4, 1]),
+          m(['G4', 1, 3], ['D4', 4, 1]),
+          m(['G4', 1, 2], ['Bb4', 3, 2])
+        ]
+      },
+      {
+        id: 'al-b',
+        label: 'B Section',
+        bars: 8,
+        progression: '| Am7b5 | D7b9 | Gm7 | Gm7 | Cm7 | F7 | Bbmaj7 | Ebmaj7 |',
+        melody: [
+          m(['A4', 1, 2], ['C5', 3, 2]),
+          m(['D5', 1, 1.5], ['C5', 2.5, 1.5], ['A4', 4, 1]),
+          m(['Bb4', 1, 2], ['G4', 3, 2]),
+          m(['G4', 1, 1], ['A4', 2, 1], ['Bb4', 3, 2]),
+          m(['C5', 1, 2], ['Eb5', 3, 1], ['D5', 4, 1]),
+          m(['C5', 1, 2], ['A4', 3, 2]),
+          m(['Bb4', 1, 2], ['F4', 3, 2]),
+          m(['G4', 1, 4])
+        ]
+      },
+      {
+        id: 'al-c',
+        label: 'C Section',
+        bars: 8,
+        progression: '| Am7b5 | D7b9 | Gm7 F7 | Em7b5 Eb7 | Am7b5 | D7b9 | Gm6 | % |',
+        melody: [
+          m(['Eb5', 1, 2], ['C5', 3, 2]),
+          m(['D5', 1, 2], ['A4', 3, 2]),
+          m(['Bb4', 1, 4]),
+          m(['A4', 1, 4]),
+          m(['G4', 1, 4]),
+          m(['G4', 1, 4]),
+          m(['C5', 1, 2], ['Bb4', 3, 1], ['A4', 4, 1]),
+          m(['F#4', 1, 2], ['A4', 3, 2]),
+          m(['G4', 1, 4]),
+          m(['G4', 1, 4])
+        ]
+      }
+    ]
+  },
+  {
+    id: 'song-misty',
+    title: 'Misty',
+    aliases: ['Erroll Garner', 'Johnny Mathis', 'chord melody', 'classic ballad'],
+    artist: 'Erroll Garner',
+    style: 'jazz_standard',
+    defaultKey: 'Eb',
+    defaultBpm: 72,
+    timeSignature: '4/4',
+    form: 'AABA (32 bars)',
+    tags: ['jazz', 'ballad', 'chord-melody', 'classic', 'fingerstyle'],
+    sections: [
+      {
+        id: 'my-a',
+        label: 'A Section',
+        bars: 8,
+        progression: '| Ebmaj7 | Bbm7 Eb7 | Abmaj7 | Abm7 Db7 | Ebmaj7 Cm7 | Fm7 Bb7 | Gm7 C7 | Fm7 Bb7 |',
+        melody: [
+          m(['Bb4', 1, 2], ['G4', 3, 2]),
+          m(['D4', 1, 2], ['F4', 3, 2]),
+          m(['F4', 1, 2], ['G4', 3, 2]),
+          m(['C5', 1, 1.5], ['Bb4', 2.5, 1], ['Ab4', 3.5, 0.5], ['G4', 4, 1]),
+          m(['F4', 1, 2], ['Eb4', 3, 2]),
+          m(['Eb4', 1, 2], ['F4', 3, 2]),
+          m(['G4', 1, 2], ['Bb4', 3, 2]),
+          m(['D5', 1, 2], ['C5', 3, 2]),
+          m(['Ab4', 1, 2], ['F4', 3, 2]),
+          m(['F4', 1, 2], ['D4', 3, 2]),
+          m(['G4', 1, 2], ['E4', 3, 2]),
+          m(['E4', 1, 2], ['G4', 3, 2]),
+          m(['F4', 1, 2], ['D4', 3, 2]),
+          m(['D4', 1, 2], ['F4', 3, 2])
+        ]
+      },
+      {
+        id: 'my-b',
+        label: 'Bridge',
+        bars: 8,
+        progression: '| Bbm7 | Eb7 | Abmaj7 | % | Am7 | D7 | Fm7 | Bb7 |',
+        melody: [
+          m(['Db5', 1, 1], ['C5', 2, 1], ['Bb4', 3, 1], ['Ab4', 4, 1]),
+          m(['G4', 1, 2], ['Bb4', 3, 2]),
+          m(['C5', 1, 3], ['Eb5', 4, 1]),
+          m(['C5', 1, 4]),
+          m(['D5', 1, 1], ['C5', 2, 1], ['B4', 3, 1], ['A4', 4, 1]),
+          m(['F#4', 1, 2], ['A4', 3, 2]),
+          m(['G4', 1, 2], ['F4', 3, 2]),
+          m(['D4', 1, 2], ['F4', 3, 2])
+        ]
+      }
+    ]
+  },
+  {
+    id: 'song-isnt-she-lovely',
+    title: "Isn't She Lovely",
+    aliases: ['Isnt She Lovely', 'Stevie Wonder', 'classic soul'],
+    artist: 'Stevie Wonder',
+    style: 'pop_rock',
+    defaultKey: 'E',
+    defaultBpm: 118,
+    timeSignature: '4/4',
+    form: '16-Bar Classic',
+    tags: ['classic', 'soul', 'pop', 'fingerstyle', 'chord-melody'],
+    sections: [
+      {
+        id: 'isl-a',
+        label: 'Verse / Chorus',
+        bars: 8,
+        progression: '| C#m7 | F#7 | B7sus4 | E | C#m7 | F#7 | B7sus4 | E |',
+        melody: [
+          m(['G#4', 1, 1], ['B4', 2, 1], ['C#5', 3, 1], ['E5', 4, 1]),
+          m(['D#5', 1, 1.5], ['C#5', 2.5, 1], ['B4', 3.5, 0.5], ['A#4', 4, 1]),
+          m(['B4', 1, 1], ['A4', 2, 1], ['F#4', 3, 1], ['E4', 4, 1]),
+          m(['G#4', 1, 3], ['E4', 4, 1]),
+          m(['G#4', 1, 1], ['B4', 2, 1], ['C#5', 3, 1], ['E5', 4, 1]),
+          m(['D#5', 1, 1.5], ['C#5', 2.5, 1], ['B4', 3.5, 0.5], ['A#4', 4, 1]),
+          m(['A4', 1, 1.5], ['F#4', 2.5, 1.5], ['B4', 4, 1]),
+          m(['E4', 1, 4])
+        ]
+      },
+      {
+        id: 'isl-b',
+        label: 'Turnaround',
+        bars: 8,
+        progression: '| A | G#7 | C#m7 | F#7 | B7sus4 | B7 | E | % |',
+        melody: [
+          m(['C#5', 1, 1.5], ['B4', 2.5, 1.5], ['A4', 4, 1]),
+          m(['G#4', 1, 2], ['F#4', 3, 2]),
+          m(['E4', 1, 1], ['G#4', 2, 1], ['B4', 3, 1], ['C#5', 4, 1]),
+          m(['A#4', 1, 2], ['F#4', 3, 2]),
+          m(['F#4', 1, 1], ['A4', 2, 1], ['B4', 3, 2]),
+          m(['D#4', 1, 2], ['F#4', 3, 2]),
+          m(['E4', 1, 4]),
+          m(['G#4', 1, 2], ['B4', 3, 2])
+        ]
+      }
+    ]
+  },
+  {
+    id: 'song-girl-ipanema',
+    title: 'The Girl From Ipanema (Garota de Ipanema)',
+    aliases: ['Girl From Ipanema', 'Garota de Ipanema', 'Ipanema', 'Brazilian', 'Bossa Nova in F'],
+    artist: 'Antonio Carlos Jobim',
+    style: 'bossa_nova',
+    defaultKey: 'F',
+    defaultBpm: 126,
+    timeSignature: '4/4',
+    form: 'AABA (40 bars)',
+    tags: ['bossa', 'brazilian', 'classic', 'lydian-dominant', 'fingerstyle'],
+    sections: [
+      {
+        id: 'gi-a',
+        label: 'A Section',
+        bars: 8,
+        progression: '| Fmaj7 | % | G7 | % | Gm7 | Gb7 | Fmaj7 | Gb7 |',
+        melody: [
+          m(['G4', 1, 1.5], ['E4', 2.5, 1], ['E4', 3.5, 0.5], ['D4', 4, 1]),
+          m(['G4', 1, 1.5], ['E4', 2.5, 1], ['E4', 3.5, 0.5], ['D4', 4, 1]),
+          m(['G4', 1, 1], ['G4', 2, 1], ['E4', 3, 1], ['D4', 4, 1]),
+          m(['G4', 1, 1.5], ['E4', 2.5, 1.5], ['D4', 4, 1]),
+          m(['F4', 1, 1.5], ['D4', 2.5, 1], ['D4', 3.5, 0.5], ['C4', 4, 1]),
+          m(['E4', 1, 1.5], ['C4', 2.5, 1], ['C4', 3.5, 0.5], ['Bb3', 4, 1]),
+          m(['C4', 1, 3], ['A3', 4, 1]),
+          m(['Db4', 1, 4])
+        ]
+      },
+      {
+        id: 'gi-b',
+        label: 'Bridge',
+        bars: 8,
+        progression: '| Gbmaj7 | % | B7 | % | F#m7 | % | D7 | % |',
+        melody: [
+          m(['F4', 1, 2], ['Gb4', 3, 1], ['Ab4', 4, 1]),
+          m(['Bb4', 1, 2], ['Ab4', 3, 1], ['Gb4', 4, 1]),
+          m(['A4', 1, 2], ['F#4', 3, 1], ['D#4', 4, 1]),
+          m(['A4', 1, 4]),
+          m(['A4', 1, 2], ['E4', 3, 1], ['C#4', 4, 1]),
+          m(['G#4', 1, 2], ['E4', 3, 2]),
+          m(['A4', 1, 2], ['F#4', 3, 1], ['D4', 4, 1]),
+          m(['C5', 1, 4])
+        ]
+      }
     ]
   },
   {
     id: 'song-blue-bossa',
     title: 'Blue Bossa',
-    aliases: ['minor 251', 'ii-V-i bossa'],
+    aliases: ['minor 251', 'ii-V-i bossa', 'Brazilian'],
     artist: 'Kenny Dorham',
     style: 'bossa_nova',
     defaultKey: 'Cm',
     defaultBpm: 132,
     timeSignature: '4/4',
     form: '16-Bar Bossa',
-    tags: ['bossa', 'jazz', 'minor', 'minor-251'],
+    tags: ['bossa', 'brazilian', 'jazz', 'minor', 'minor-251', 'fingerstyle'],
     sections: [
-      { id: 'bb-a', label: 'A Section', bars: 8, progression: '| Cm7 | % | Fm7 | % | Dm7b5 | G7b9 | Cm7 | % |' },
-      { id: 'bb-b', label: 'B Section (Modulation to Db)', bars: 8, progression: '| Ebm7 | Ab7 | Dbmaj7 | % | Dm7b5 | G7b9 | Cm7 | Dm7b5 G7b9 |' }
+      {
+        id: 'bb-a',
+        label: 'A Section',
+        bars: 8,
+        progression: '| Cm7 | % | Fm7 | % | Dm7b5 | G7b9 | Cm7 | % |',
+        melody: [
+          m(['G4', 1, 2], ['F4', 3, 1], ['Eb4', 4, 1]),
+          m(['D4', 1, 2], ['C4', 3, 2]),
+          m(['Bb4', 1, 2], ['Ab4', 3, 1], ['G4', 4, 1]),
+          m(['F4', 1, 4]),
+          m(['Ab4', 1, 2], ['G4', 3, 1], ['F4', 4, 1]),
+          m(['E4', 1, 1.5], ['F4', 2.5, 1.5], ['D4', 4, 1]),
+          m(['Eb4', 1, 2], ['D4', 3, 1], ['C4', 4, 1]),
+          m(['G4', 1, 4])
+        ]
+      },
+      {
+        id: 'bb-b',
+        label: 'B Section (Modulation to Db)',
+        bars: 8,
+        progression: '| Ebm7 | Ab7 | Dbmaj7 | % | Dm7b5 | G7b9 | Cm7 | Dm7b5 G7b9 |',
+        melody: [
+          m(['Bb4', 1, 2], ['Ab4', 3, 1], ['Gb4', 4, 1]),
+          m(['F4', 1, 2], ['Eb4', 3, 2]),
+          m(['F4', 1, 2], ['Ab4', 3, 2]),
+          m(['C5', 1, 4]),
+          m(['Ab4', 1, 2], ['G4', 3, 1], ['F4', 4, 1]),
+          m(['D4', 1, 2], ['B3', 3, 2]),
+          m(['C4', 1, 4]),
+          m(['F4', 1, 2], ['D4', 3, 2]),
+          m(['G4', 1, 2], ['B3', 3, 2])
+        ]
+      }
+    ]
+  },
+  {
+    id: 'song-fly-me-moon',
+    title: 'Fly Me To The Moon',
+    aliases: ['In Other Words', 'minor 251', 'Frank Sinatra'],
+    artist: 'Bart Howard',
+    style: 'jazz_standard',
+    defaultKey: 'C',
+    defaultBpm: 118,
+    timeSignature: '4/4',
+    form: 'ABAC (32 bars)',
+    tags: ['jazz', 'classic', 'circle-of-fifths', 'minor-251', 'fingerstyle'],
+    sections: [
+      {
+        id: 'fm-a',
+        label: 'A Section',
+        bars: 8,
+        progression: '| Am7 | Dm7 | G7 | Cmaj7 | Fmaj7 | Bm7b5 | E7 | Am7 A7 |',
+        melody: [
+          m(['C5', 1, 1], ['B4', 2, 1], ['A4', 3, 1], ['G4', 4, 1]),
+          m(['F4', 1, 1.5], ['G4', 2.5, 1.5], ['A4', 4, 1]),
+          m(['C5', 1, 1], ['B4', 2, 1], ['A4', 3, 1], ['G4', 4, 1]),
+          m(['E4', 1, 4]),
+          m(['A4', 1, 1], ['G4', 2, 1], ['F4', 3, 1], ['E4', 4, 1]),
+          m(['D4', 1, 1.5], ['E4', 2.5, 1.5], ['F4', 4, 1]),
+          m(['A4', 1, 1], ['G#4', 2, 1], ['F4', 3, 1], ['E4', 4, 1]),
+          m(['C4', 1, 4]),
+          m(['C#4', 1, 2], ['E4', 3, 2])
+        ]
+      },
+      {
+        id: 'fm-b',
+        label: 'B Section',
+        bars: 8,
+        progression: '| Dm7 | G7 | Cmaj7 | Em7 A7 | Dm7 | G7 | Cmaj7 | Bm7b5 E7 |',
+        melody: [
+          m(['D4', 1, 1], ['A4', 2, 2], ['A4', 4, 1]),
+          m(['C5', 1, 2], ['B4', 3, 2]),
+          m(['G4', 1, 4]),
+          m(['E4', 1, 2], ['G4', 3, 2]),
+          m(['A4', 1, 2], ['G4', 3, 2]),
+          m(['F4', 1, 1], ['A4', 2, 2], ['A4', 4, 1]),
+          m(['C5', 1, 2], ['B4', 3, 2]),
+          m(['C5', 1, 4]),
+          m(['B4', 1, 2], ['A4', 3, 2]),
+          m(['G#4', 1, 2], ['E4', 3, 2])
+        ]
+      }
+    ]
+  },
+  {
+    id: 'song-georgia-on-my-mind',
+    title: 'Georgia On My Mind',
+    aliases: ['Ray Charles', 'Hoagy Carmichael', 'classic ballad'],
+    artist: 'Hoagy Carmichael',
+    style: 'jazz_standard',
+    defaultKey: 'F',
+    defaultBpm: 68,
+    timeSignature: '4/4',
+    form: 'AABA (32 bars)',
+    tags: ['classic', 'jazz', 'ballad', 'soul', 'fingerstyle'],
+    sections: [
+      {
+        id: 'geo-a',
+        label: 'A Section',
+        bars: 8,
+        progression: '| Fmaj7 | A7 | Dm7 | Bb7 | Fmaj7 D7 | Gm7 C7 | Am7 D7 | Gm7 C7 |',
+        melody: [
+          m(['A4', 1, 2], ['F4', 3, 2]),
+          m(['G4', 1, 2], ['E4', 3, 2]),
+          m(['F4', 1, 1.5], ['A4', 2.5, 1.5], ['C5', 4, 1]),
+          m(['D5', 1, 2], ['Bb4', 3, 2]),
+          m(['A4', 1, 2], ['F4', 3, 2]),
+          m(['F#4', 1, 2], ['D4', 3, 2]),
+          m(['G4', 1, 2], ['Bb4', 3, 2]),
+          m(['E4', 1, 2], ['G4', 3, 2]),
+          m(['C5', 1, 2], ['A4', 3, 2]),
+          m(['F#4', 1, 2], ['A4', 3, 2]),
+          m(['G4', 1, 2], ['Bb4', 3, 2]),
+          m(['C5', 1, 4])
+        ]
+      },
+      {
+        id: 'geo-b',
+        label: 'Bridge',
+        bars: 8,
+        progression: '| Dm7 | Gm7 | Dm7 | Bb7 | Dm7 | G7 | Gm7 | C7 |',
+        melody: [
+          m(['D5', 1, 2], ['A4', 3, 2]),
+          m(['Bb4', 1, 2], ['G4', 3, 2]),
+          m(['A4', 1, 2], ['F4', 3, 2]),
+          m(['G4', 1, 2], ['D4', 3, 2]),
+          m(['F4', 1, 2], ['A4', 3, 2]),
+          m(['B4', 1, 2], ['G4', 3, 2]),
+          m(['Bb4', 1, 2], ['D5', 3, 2]),
+          m(['C5', 1, 4])
+        ]
+      }
+    ]
+  },
+  {
+    id: 'song-wonderful-world',
+    title: 'What A Wonderful World',
+    aliases: ['Louis Armstrong', 'classic ballad'],
+    artist: 'Louis Armstrong',
+    style: 'jazz_standard',
+    defaultKey: 'F',
+    defaultBpm: 74,
+    timeSignature: '4/4',
+    form: 'AABA (32 bars)',
+    tags: ['classic', 'ballad', 'fingerstyle', 'beginner'],
+    sections: [
+      {
+        id: 'www-a',
+        label: 'A Section',
+        bars: 8,
+        progression: '| F | Am | Bb | Am | Gm7 | F | A7 | Dm |',
+        melody: [
+          m(['C4', 1, 1], ['F4', 2, 1], ['A4', 3, 2]),
+          m(['C5', 1, 2], ['A4', 3, 2]),
+          m(['D5', 1, 2], ['Bb4', 3, 2]),
+          m(['C5', 1, 4]),
+          m(['Bb4', 1, 2], ['G4', 3, 2]),
+          m(['A4', 1, 2], ['F4', 3, 2]),
+          m(['G4', 1, 2], ['E4', 3, 2]),
+          m(['F4', 1, 4])
+        ]
+      },
+      {
+        id: 'www-b',
+        label: 'Bridge',
+        bars: 8,
+        progression: '| C7 | F | C7 | F | Dm | C | Dm | Gm7 C7 |',
+        melody: [
+          m(['C4', 1, 1], ['G4', 2, 1], ['Bb4', 3, 2]),
+          m(['A4', 1, 2], ['F4', 3, 2]),
+          m(['C4', 1, 1], ['G4', 2, 1], ['Bb4', 3, 2]),
+          m(['A4', 1, 4]),
+          m(['D5', 1, 2], ['A4', 3, 2]),
+          m(['C5', 1, 2], ['G4', 3, 2]),
+          m(['A4', 1, 2], ['F4', 3, 2]),
+          m(['G4', 1, 2], ['D4', 3, 2]),
+          m(['E4', 1, 2], ['C4', 3, 2])
+        ]
+      }
+    ]
+  },
+  {
+    id: 'song-moon-river',
+    title: 'Moon River',
+    aliases: ['Henry Mancini', 'waltz', 'classic'],
+    artist: 'Henry Mancini',
+    style: 'jazz_standard',
+    defaultKey: 'C',
+    defaultBpm: 92,
+    timeSignature: '3/4',
+    form: '3/4 Waltz Ballad',
+    tags: ['classic', 'waltz', 'ballad', 'fingerstyle'],
+    sections: [
+      {
+        id: 'mr-a',
+        label: 'A Section',
+        bars: 8,
+        progression: '| Cmaj7 | Am7 | Fmaj7 | Cmaj7 | Fmaj7 | Cmaj7 | Bm7b5 | E7 |',
+        melody: [
+          m(['G4', 1, 3]),
+          m(['E5', 1, 1.5], ['D5', 2.5, 1.5]),
+          m(['C5', 1, 2], ['B4', 3, 1]),
+          m(['A4', 1, 1.5], ['G4', 2.5, 1.5]),
+          m(['F4', 1, 2], ['G4', 3, 1]),
+          m(['E4', 1, 3]),
+          m(['D4', 1, 2], ['F4', 3, 1]),
+          m(['E4', 1, 3])
+        ]
+      }
+    ]
+  },
+  {
+    id: 'song-just-the-two-of-us',
+    title: 'Just The Two Of Us',
+    aliases: ['Bill Withers', 'Grover Washington', 'soul classic'],
+    artist: 'Bill Withers',
+    style: 'pop_rock',
+    defaultKey: 'Fm',
+    defaultBpm: 96,
+    timeSignature: '4/4',
+    form: '8-Bar Soul Groove',
+    tags: ['classic', 'soul', 'rnb', 'fingerstyle'],
+    sections: [
+      {
+        id: 'jt-a',
+        label: 'Main Groove',
+        bars: 8,
+        progression: '| Dbmaj7 | C7 | Fm7 | Eb7 Abmaj7 | Dbmaj7 | C7 | Fm7 | % |',
+        melody: [
+          m(['F4', 1, 1], ['Ab4', 2, 1], ['C5', 3, 2]),
+          m(['Bb4', 1, 2], ['G4', 3, 2]),
+          m(['Ab4', 1, 2], ['F4', 3, 2]),
+          m(['G4', 1, 2], ['Bb4', 3, 2]),
+          m(['Eb4', 1, 2], ['Ab4', 3, 2]),
+          m(['F4', 1, 1], ['Ab4', 2, 1], ['C5', 3, 2]),
+          m(['E4', 1, 2], ['G4', 3, 2]),
+          m(['F4', 1, 4]),
+          m(['C5', 1, 2], ['Ab4', 3, 2])
+        ]
+      }
+    ]
+  },
+  {
+    id: 'song-sunny',
+    title: 'Sunny',
+    aliases: ['Bobby Hebb', 'soul classic', 'minor'],
+    artist: 'Bobby Hebb',
+    style: 'pop_rock',
+    defaultKey: 'Am',
+    defaultBpm: 118,
+    timeSignature: '4/4',
+    form: '16-Bar Classic',
+    tags: ['classic', 'soul', 'minor', 'fingerstyle'],
+    sections: [
+      {
+        id: 'sun-a',
+        label: 'Verse',
+        bars: 8,
+        progression: '| Am7 | C7 | Fmaj7 | Bm7b5 E7 | Am7 | C7 | Fmaj7 | Bb7 |',
+        melody: [
+          m(['E4', 1, 2], ['C5', 3, 2]),
+          m(['B4', 1, 2], ['Bb4', 3, 2]),
+          m(['A4', 1, 2], ['F4', 3, 2]),
+          m(['F4', 1, 2], ['D4', 3, 2]),
+          m(['E4', 1, 2], ['G#4', 3, 2]),
+          m(['A4', 1, 2], ['C5', 3, 2]),
+          m(['E5', 1, 2], ['D5', 3, 2]),
+          m(['C5', 1, 2], ['A4', 3, 2]),
+          m(['D5', 1, 2], ['Bb4', 3, 2])
+        ]
+      }
+    ]
+  },
+  {
+    id: 'song-black-orpheus',
+    title: 'Black Orpheus (Manhã de Carnaval)',
+    aliases: ['Manha de Carnaval', 'minor 251', 'Brazilian', 'Bossa'],
+    artist: 'Luiz Bonfá',
+    style: 'bossa_nova',
+    defaultKey: 'Am',
+    defaultBpm: 112,
+    timeSignature: '4/4',
+    form: 'ABAC (32 bars)',
+    tags: ['bossa', 'brazilian', 'minor', 'minor-251', 'fingerstyle'],
+    sections: [
+      {
+        id: 'bo-a',
+        label: 'A Section',
+        bars: 8,
+        progression: '| Am7 | Bm7b5 E7b9 | Am7 | Bm7b5 E7b9 | Am7 Dm7 | G7 Cmaj7 | Fmaj7 | Bm7b5 E7b9 |',
+        melody: [
+          m(['E4', 1, 2], ['C5', 3, 2]),
+          m(['B4', 1, 2], ['A4', 3, 2]),
+          m(['G#4', 1, 2], ['E4', 3, 2]),
+          m(['A4', 1, 2], ['E4', 3, 2]),
+          m(['F4', 1, 2], ['D4', 3, 2]),
+          m(['E4', 1, 2], ['G#4', 3, 2]),
+          m(['E4', 1, 2], ['C5', 3, 2]),
+          m(['D5', 1, 2], ['A4', 3, 2]),
+          m(['B4', 1, 2], ['G4', 3, 2]),
+          m(['E4', 1, 2], ['G4', 3, 2]),
+          m(['A4', 1, 2], ['F4', 3, 2]),
+          m(['D4', 1, 2], ['F4', 3, 2]),
+          m(['E4', 1, 4])
+        ]
+      },
+      {
+        id: 'bo-b',
+        label: 'B Section',
+        bars: 8,
+        progression: '| Am7 | Bm7b5 E7b9 | Am7 | Em7b5 A7b9 | Dm7 | G7 | Cmaj7 | Bm7b5 E7b9 |',
+        melody: [
+          m(['E4', 1, 2], ['C5', 3, 2]),
+          m(['B4', 1, 2], ['F4', 3, 2]),
+          m(['G#4', 1, 2], ['E4', 3, 2]),
+          m(['A4', 1, 2], ['E4', 3, 2]),
+          m(['G4', 1, 2], ['Bb4', 3, 2]),
+          m(['A4', 1, 2], ['C#5', 3, 2]),
+          m(['A4', 1, 2], ['F4', 3, 2]),
+          m(['G4', 1, 2], ['D4', 3, 2]),
+          m(['E4', 1, 4]),
+          m(['D4', 1, 2], ['F4', 3, 2]),
+          m(['E4', 1, 4])
+        ]
+      }
+    ]
+  },
+  {
+    id: 'song-corcovado',
+    title: 'Corcovado (Quiet Nights)',
+    aliases: ['Quiet Nights of Quiet Stars', 'Brazilian', 'Bossa'],
+    artist: 'Antonio Carlos Jobim',
+    style: 'bossa_nova',
+    defaultKey: 'C',
+    defaultBpm: 114,
+    timeSignature: '4/4',
+    form: 'ABAC (32 bars)',
+    tags: ['bossa', 'brazilian', 'jazz', 'ii-V-I', 'fingerstyle'],
+    sections: [
+      {
+        id: 'cor-a',
+        label: 'A Section',
+        bars: 8,
+        progression: '| Am6 | % | Abdim7 | % | Gm7 | C7 | Fmaj7 | % |',
+        melody: [
+          m(['E4', 1, 2], ['F#4', 3, 2]),
+          m(['E4', 1, 2], ['C4', 3, 2]),
+          m(['F4', 1, 2], ['D4', 3, 2]),
+          m(['B3', 1, 4]),
+          m(['D4', 1, 2], ['F4', 3, 2]),
+          m(['E4', 1, 2], ['Bb4', 3, 2]),
+          m(['A4', 1, 2], ['E4', 3, 2]),
+          m(['F4', 1, 4])
+        ]
+      },
+      {
+        id: 'cor-b',
+        label: 'B Section',
+        bars: 8,
+        progression: '| Fm7 | Bb7 | Em7 | A7 | Dm7 | G7 | Cmaj7 | Bm7b5 E7b9 |',
+        melody: [
+          m(['Eb4', 1, 2], ['Ab4', 3, 2]),
+          m(['F4', 1, 2], ['D4', 3, 2]),
+          m(['G4', 1, 2], ['B4', 3, 2]),
+          m(['A4', 1, 2], ['G4', 3, 2]),
+          m(['F4', 1, 2], ['A4', 3, 2]),
+          m(['G4', 1, 2], ['B4', 3, 2]),
+          m(['C5', 1, 4]),
+          m(['B4', 1, 2], ['A4', 3, 2]),
+          m(['G#4', 1, 2], ['E4', 3, 2])
+        ]
+      }
+    ]
+  },
+  {
+    id: 'song-wave',
+    title: 'Wave',
+    aliases: ['Vou Te Contar', 'Brazilian', 'Bossa'],
+    artist: 'Antonio Carlos Jobim',
+    style: 'bossa_nova',
+    defaultKey: 'D',
+    defaultBpm: 122,
+    timeSignature: '4/4',
+    form: 'AABA (44 bars)',
+    tags: ['bossa', 'brazilian', 'jazz', 'chromatic', 'fingerstyle'],
+    sections: [
+      {
+        id: 'wv-a',
+        label: 'A Section',
+        bars: 12,
+        progression: '| Dmaj7 | Bbdim7 | Am7 | D7 | Gmaj7 | Gm6 | F#7 | B7 | E7 | A7 | Dmaj7 | Em7 A7 |',
+        melody: [
+          m(['A4', 1, 2], ['F#4', 3, 2]),
+          m(['G4', 1, 2], ['E4', 3, 2]),
+          m(['C5', 1, 2], ['A4', 3, 2]),
+          m(['F#4', 1, 2], ['A4', 3, 2]),
+          m(['B4', 1, 2], ['G4', 3, 2]),
+          m(['Bb4', 1, 2], ['G4', 3, 2]),
+          m(['A#4', 1, 2], ['F#4', 3, 2]),
+          m(['A4', 1, 2], ['F#4', 3, 2]),
+          m(['G#4', 1, 2], ['E4', 3, 2]),
+          m(['G4', 1, 2], ['E4', 3, 2]),
+          m(['F#4', 1, 4]),
+          m(['E4', 1, 2], ['G4', 3, 2]),
+          m(['A4', 1, 2], ['C#5', 3, 2])
+        ]
+      },
+      {
+        id: 'wv-b',
+        label: 'Bridge',
+        bars: 8,
+        progression: '| Dm7 | G7 | Cmaj7 | % | Cm7 | F7 | Bbmaj7 | Em7 A7 |',
+        melody: [
+          m(['A4', 1, 2], ['F4', 3, 2]),
+          m(['B4', 1, 2], ['G4', 3, 2]),
+          m(['E4', 1, 2], ['G4', 3, 2]),
+          m(['B4', 1, 4]),
+          m(['G4', 1, 2], ['Eb4', 3, 2]),
+          m(['A4', 1, 2], ['F4', 3, 2]),
+          m(['D4', 1, 2], ['F4', 3, 2]),
+          m(['E4', 1, 2], ['G4', 3, 2]),
+          m(['A4', 1, 2], ['C#5', 3, 2])
+        ]
+      }
+    ]
+  },
+  {
+    id: 'song-desafinado',
+    title: 'Desafinado (Slightly Out of Tune)',
+    aliases: ['Brazilian', 'Bossa Nova', 'Jobim'],
+    artist: 'Antonio Carlos Jobim',
+    style: 'bossa_nova',
+    defaultKey: 'F',
+    defaultBpm: 132,
+    timeSignature: '4/4',
+    form: 'ABAC (68 bars)',
+    tags: ['bossa', 'brazilian', 'jazz', 'fingerstyle'],
+    sections: [
+      {
+        id: 'des-a',
+        label: 'A Section',
+        bars: 8,
+        progression: '| Fmaj7 | % | G7 | % | Gm7 | C7 | Am7b5 | D7b9 |',
+        melody: [
+          m(['C4', 1, 1], ['D4', 2, 1], ['E4', 3, 1], ['G4', 4, 1]),
+          m(['F4', 1, 2], ['E4', 3, 1], ['D4', 4, 1]),
+          m(['F4', 1, 2], ['B3', 3, 2]),
+          m(['D4', 1, 2], ['F4', 3, 2]),
+          m(['A4', 1, 2], ['G4', 3, 1], ['F4', 4, 1]),
+          m(['E4', 1, 2], ['Bb4', 3, 2]),
+          m(['A4', 1, 2], ['G4', 3, 2]),
+          m(['F#4', 1, 4])
+        ]
+      }
+    ]
+  },
+  {
+    id: 'song-chega-de-saudade',
+    title: 'Chega de Saudade (No More Blues)',
+    aliases: ['No More Blues', 'Brazilian', 'Bossa Nova', 'Choro'],
+    artist: 'Antonio Carlos Jobim',
+    style: 'bossa_nova',
+    defaultKey: 'Dm',
+    defaultBpm: 144,
+    timeSignature: '4/4',
+    form: 'AB (Minor to Major)',
+    tags: ['bossa', 'brazilian', 'samba', 'minor', 'fingerstyle'],
+    sections: [
+      {
+        id: 'cds-a',
+        label: 'A Section (Minor)',
+        bars: 8,
+        progression: '| Dm7 | E7 | Em7b5 | A7b9 | Dm7 | Bb7 | Em7b5 | A7b9 |',
+        melody: [
+          m(['A4', 1, 1], ['G4', 2, 1], ['F4', 3, 1], ['E4', 4, 1]),
+          m(['G#4', 1, 2], ['B4', 3, 2]),
+          m(['Bb4', 1, 2], ['G4', 3, 2]),
+          m(['A4', 1, 2], ['E4', 3, 2]),
+          m(['F4', 1, 2], ['D4', 3, 2]),
+          m(['Ab4', 1, 2], ['F4', 3, 2]),
+          m(['G4', 1, 2], ['E4', 3, 2]),
+          m(['C#4', 1, 2], ['A4', 3, 2])
+        ]
+      },
+      {
+        id: 'cds-b',
+        label: 'B Section (D Major)',
+        bars: 8,
+        progression: '| Dmaj7 | B7 | Em7 | A7 | F#m7 | B7 | Em7 | A7 |',
+        melody: [
+          m(['F#4', 1, 2], ['A4', 3, 2]),
+          m(['D#4', 1, 2], ['F#4', 3, 2]),
+          m(['G4', 1, 2], ['B4', 3, 2]),
+          m(['C#5', 1, 2], ['A4', 3, 2]),
+          m(['A4', 1, 2], ['F#4', 3, 2]),
+          m(['B4', 1, 2], ['F#4', 3, 2]),
+          m(['G4', 1, 2], ['E4', 3, 2]),
+          m(['A4', 1, 4])
+        ]
+      }
+    ]
+  },
+  {
+    id: 'song-one-note-samba',
+    title: 'Samba de Uma Nota Só (One Note Samba)',
+    aliases: ['One Note Samba', 'Brazilian', 'Bossa', 'Samba'],
+    artist: 'Antonio Carlos Jobim',
+    style: 'bossa_nova',
+    defaultKey: 'Bb',
+    defaultBpm: 148,
+    timeSignature: '4/4',
+    form: 'AABA (32 bars)',
+    tags: ['bossa', 'brazilian', 'samba', 'fingerstyle'],
+    sections: [
+      {
+        id: 'ons-a',
+        label: 'A Section',
+        bars: 8,
+        progression: '| Dm7 | Db7 | Cm7 | B7 | Dm7 | Db7 | Cm7 | B7 |',
+        melody: [
+          m(['F4', 1, 1], ['F4', 2, 1], ['F4', 3, 1], ['F4', 4, 1]),
+          m(['F4', 1, 1], ['F4', 2, 1], ['F4', 3, 1], ['F4', 4, 1]),
+          m(['F4', 1, 1], ['F4', 2, 1], ['F4', 3, 1], ['F4', 4, 1]),
+          m(['F4', 1, 2], ['Eb4', 3, 2]),
+          m(['Bb4', 1, 1], ['Bb4', 2, 1], ['Bb4', 3, 1], ['Bb4', 4, 1]),
+          m(['Bb4', 1, 1], ['Bb4', 2, 1], ['Bb4', 3, 1], ['Bb4', 4, 1]),
+          m(['Bb4', 1, 2], ['G4', 3, 2]),
+          m(['F4', 1, 4])
+        ]
+      }
+    ]
+  },
+  {
+    id: 'song-mas-que-nada',
+    title: 'Mas Que Nada',
+    aliases: ['Jorge Ben', 'Brazilian Samba', 'Samba'],
+    artist: 'Jorge Ben Jor',
+    style: 'bossa_nova',
+    defaultKey: 'Fm',
+    defaultBpm: 118,
+    timeSignature: '4/4',
+    form: '8-Bar Brazilian Samba',
+    tags: ['brazilian', 'samba', 'bossa', 'minor', 'fingerstyle'],
+    sections: [
+      {
+        id: 'mqn-a',
+        label: 'Chorus Groove',
+        bars: 8,
+        progression: '| Fm7 | Bb7 | Fm7 | Bb7 | Fm7 | Db7 C7 | Fm7 | C7 |',
+        melody: [
+          m(['C5', 1, 1], ['Eb5', 2, 1], ['C5', 3, 2]),
+          m(['Bb4', 1, 2], ['Ab4', 3, 2]),
+          m(['C5', 1, 1], ['Eb5', 2, 1], ['C5', 3, 2]),
+          m(['Bb4', 1, 2], ['Ab4', 3, 2]),
+          m(['F4', 1, 1], ['Ab4', 2, 1], ['Bb4', 3, 1], ['C5', 4, 1]),
+          m(['Ab4', 1, 2], ['F4', 3, 2]),
+          m(['G4', 1, 2], ['E4', 3, 2]),
+          m(['F4', 1, 4]),
+          m(['G4', 1, 2], ['E4', 3, 2])
+        ]
+      }
+    ]
+  },
+  {
+    id: 'song-spanish-romance',
+    title: 'Romance Anónimo (Spanish Romance)',
+    aliases: ['Spanish Romance', 'Jeux Interdits', 'Spanish Guitar', 'Classical Spanish'],
+    artist: 'Spanish Traditional',
+    style: 'flamenco_spanish',
+    defaultKey: 'Em',
+    defaultBpm: 94,
+    timeSignature: '3/4',
+    form: 'Spanish Fingerstyle Etude',
+    tags: ['spanish', 'flamenco', 'classical', 'fingerstyle', 'minor'],
+    sections: [
+      {
+        id: 'sr-a',
+        label: 'Part I (E Minor)',
+        bars: 8,
+        progression: '| Em | % | Em | B7 | Am | % | B7 | Em |',
+        melody: [
+          m(['B4', 1, 1], ['B4', 2, 1], ['B4', 3, 1]),
+          m(['B4', 1, 1], ['A4', 2, 1], ['G4', 3, 1]),
+          m(['G4', 1, 1], ['F#4', 2, 1], ['E4', 3, 1]),
+          m(['E4', 1, 1], ['G4', 2, 1], ['B4', 3, 1]),
+          m(['E5', 1, 1], ['E5', 2, 1], ['E5', 3, 1]),
+          m(['E5', 1, 1], ['D5', 2, 1], ['C5', 3, 1]),
+          m(['B4', 1, 1], ['A4', 2, 1], ['F#4', 3, 1]),
+          m(['E4', 1, 3])
+        ]
+      }
+    ]
+  },
+  {
+    id: 'song-recuerdos-alhambra',
+    title: 'Recuerdos de la Alhambra (Study in Am)',
+    aliases: ['Tarrega', 'Alhambra', 'Spanish Guitar', 'Classical Spanish'],
+    artist: 'Francisco Tárrega',
+    style: 'flamenco_spanish',
+    defaultKey: 'Am',
+    defaultBpm: 84,
+    timeSignature: '3/4',
+    form: 'Spanish Tremolo Study',
+    tags: ['spanish', 'classical', 'fingerstyle', 'minor'],
+    sections: [
+      {
+        id: 'rec-a',
+        label: 'A Minor Theme',
+        bars: 8,
+        progression: '| Am | Dm | G7 | Cmaj7 | Fmaj7 | Bm7b5 | E7 | Am |',
+        melody: [
+          m(['E5', 1, 1], ['E5', 2, 1], ['E5', 3, 1]),
+          m(['F5', 1, 1], ['E5', 2, 1], ['D5', 3, 1]),
+          m(['D5', 1, 1], ['C5', 2, 1], ['B4', 3, 1]),
+          m(['C5', 1, 2], ['E4', 3, 1]),
+          m(['A4', 1, 1], ['B4', 2, 1], ['C5', 3, 1]),
+          m(['D5', 1, 2], ['B4', 3, 1]),
+          m(['G#4', 1, 2], ['B4', 3, 1]),
+          m(['A4', 1, 3])
+        ]
+      }
+    ]
+  },
+  {
+    id: 'song-entre-dos-aguas',
+    title: 'Entre Dos Aguas (Rumba Flamenca)',
+    aliases: ['Paco de Lucia', 'Rumba', 'Spanish', 'Flamenco'],
+    artist: 'Paco de Lucía Style',
+    style: 'flamenco_spanish',
+    defaultKey: 'Em',
+    defaultBpm: 122,
+    timeSignature: '4/4',
+    form: 'Rumba Flamenca Vamp',
+    tags: ['flamenco', 'spanish', 'rumba', 'latin', 'fingerstyle'],
+    sections: [
+      {
+        id: 'eda-a',
+        label: 'Rumba Groove',
+        bars: 8,
+        progression: '| Em7 | A7 | Em7 | A7 | C7 | B7 | Em7 | % |',
+        melody: [
+          m(['E4', 1, 1], ['G4', 2, 1], ['B4', 3, 2]),
+          m(['A4', 1, 1], ['G4', 2, 1], ['F#4', 3, 2]),
+          m(['E4', 1, 1], ['G4', 2, 1], ['B4', 3, 2]),
+          m(['C#5', 1, 2], ['A4', 3, 2]),
+          m(['G4', 1, 1.5], ['E4', 2.5, 1.5], ['C4', 4, 1]),
+          m(['F#4', 1, 2], ['D#4', 3, 2]),
+          m(['E4', 1, 4]),
+          m(['B4', 1, 2], ['G4', 3, 2])
+        ]
+      }
+    ]
+  },
+  {
+    id: 'song-besame-mucho',
+    title: 'Bésame Mucho',
+    aliases: ['Besame Mucho', 'Spanish Bolero', 'Latin'],
+    artist: 'Consuelo Velázquez',
+    style: 'flamenco_spanish',
+    defaultKey: 'Dm',
+    defaultBpm: 94,
+    timeSignature: '4/4',
+    form: 'AABA Latin Bolero',
+    tags: ['spanish', 'bolero', 'latin', 'minor', 'fingerstyle'],
+    sections: [
+      {
+        id: 'bm-a',
+        label: 'A Section',
+        bars: 8,
+        progression: '| Dm | % | Gm | % | Dm | A7b9 | Dm | % |',
+        melody: [
+          m(['D4', 1, 1], ['D4', 2, 1], ['E4', 3, 1], ['F4', 4, 1]),
+          m(['A4', 1, 2], ['G4', 3, 2]),
+          m(['G4', 1, 1], ['G4', 2, 1], ['A4', 3, 1], ['Bb4', 4, 1]),
+          m(['D5', 1, 2], ['C5', 3, 2]),
+          m(['A4', 1, 2], ['F4', 3, 2]),
+          m(['G4', 1, 2], ['E4', 3, 2]),
+          m(['D4', 1, 4]),
+          m(['A4', 1, 2], ['F4', 3, 2])
+        ]
+      }
+    ]
+  },
+  {
+    id: 'song-malaguena',
+    title: 'Malagueña (Spanish Phrygian)',
+    aliases: ['Malaguena', 'Spanish', 'Flamenco', 'Phrygian'],
+    artist: 'Spanish Traditional',
+    style: 'flamenco_spanish',
+    defaultKey: 'Am',
+    defaultBpm: 112,
+    timeSignature: '3/4',
+    form: 'Spanish Phrygian Theme',
+    tags: ['flamenco', 'spanish', 'phrygian', 'fingerstyle'],
+    sections: [
+      {
+        id: 'mal-a',
+        label: 'Main Theme',
+        bars: 8,
+        progression: '| Am | G | F | E | Am | G | F | E |',
+        melody: [
+          m(['E4', 1, 1], ['A4', 2, 1], ['C5', 3, 1]),
+          m(['B4', 1, 1], ['G4', 2, 1], ['B4', 3, 1]),
+          m(['A4', 1, 1], ['F4', 2, 1], ['A4', 3, 1]),
+          m(['G#4', 1, 2], ['E4', 3, 1]),
+          m(['E4', 1, 1], ['C5', 2, 1], ['E5', 3, 1]),
+          m(['D5', 1, 1], ['B4', 2, 1], ['G4', 3, 1]),
+          m(['C5', 1, 1], ['A4', 2, 1], ['F4', 3, 1]),
+          m(['G#4', 1, 3])
+        ]
+      }
+    ]
+  },
+  {
+    id: 'song-solea-compas',
+    title: 'Soleá Compás (E Phrygian)',
+    aliases: ['Solea', 'Flamenco 12', 'Spanish', 'Phrygian'],
+    artist: 'Flamenco Traditional',
+    style: 'flamenco_spanish',
+    defaultKey: 'E',
+    defaultBpm: 102,
+    timeSignature: '12/8',
+    form: '12-Beat Flamenco Compás',
+    tags: ['flamenco', 'spanish', 'phrygian-dominant', 'fingerstyle'],
+    sections: [
+      {
+        id: 'solc-a',
+        label: 'Por Arriba (E Phrygian)',
+        bars: 8,
+        progression: '| Fmaj7 | E | Fmaj7 | E | Dm | C | Bbmaj7 | E |',
+        melody: [
+          m(['A4', 1, 2], ['F4', 3, 2]),
+          m(['G#4', 1, 2], ['E4', 3, 2]),
+          m(['C5', 1, 2], ['A4', 3, 2]),
+          m(['G#4', 1, 4]),
+          m(['F4', 1, 2], ['D4', 3, 2]),
+          m(['E4', 1, 2], ['C4', 3, 2]),
+          m(['D4', 1, 2], ['F4', 3, 2]),
+          m(['E4', 1, 4])
+        ]
+      }
+    ]
+  },
+  {
+    id: 'song-andalusian',
+    title: 'Andalusian Cadence (Flamenco)',
+    aliases: ['Spanish', 'Flamenco', 'Hit The Road Jack'],
+    artist: 'Spanish Traditional',
+    style: 'flamenco_spanish',
+    defaultKey: 'Am',
+    defaultBpm: 112,
+    timeSignature: '4/4',
+    form: '4-Bar Loop',
+    tags: ['flamenco', 'spanish', 'phrygian-dominant', 'fingerstyle'],
+    sections: [
+      {
+        id: 'an-a',
+        label: 'Andalusian Loop',
+        bars: 4,
+        progression: '| Am | G | F | E7 |',
+        melody: [
+          m(['C5', 1, 2], ['A4', 3, 2]),
+          m(['B4', 1, 2], ['G4', 3, 2]),
+          m(['A4', 1, 2], ['F4', 3, 2]),
+          m(['G#4', 1, 2], ['E4', 3, 2])
+        ]
+      },
+      {
+        id: 'an-b',
+        label: 'Phrygian Tension',
+        bars: 4,
+        progression: '| E | F | G | F |',
+        melody: [
+          m(['G#4', 1, 2], ['B4', 3, 2]),
+          m(['A4', 1, 2], ['C5', 3, 2]),
+          m(['B4', 1, 2], ['D5', 3, 2]),
+          m(['C5', 1, 2], ['A4', 3, 2])
+        ]
+      }
     ]
   },
   {
@@ -78,22 +1055,6 @@ export const OFFLINE_SONG_CATALOG: SongProgressionRecord[] = [
       { id: 'at-a', label: 'A Section', bars: 8, progression: '| Fm7 | Bbm7 | Eb7 | Abmaj7 | Dbmaj7 | G7 | Cmaj7 | % |' },
       { id: 'at-b', label: 'B Section', bars: 8, progression: '| Cm7 | Fm7 | Bb7 | Ebmaj7 | Abmaj7 | D7 | Gmaj7 | % |' },
       { id: 'at-c', label: 'Bridge', bars: 8, progression: '| Am7 | D7 | Gmaj7 | % | F#m7b5 | B7 | Emaj7 | C7#5 |' }
-    ]
-  },
-  {
-    id: 'song-fly-me-moon',
-    title: 'Fly Me To The Moon',
-    aliases: ['In Other Words', 'minor 251'],
-    artist: 'Bart Howard',
-    style: 'jazz_standard',
-    defaultKey: 'C',
-    defaultBpm: 118,
-    timeSignature: '4/4',
-    form: 'ABAC (32 bars)',
-    tags: ['jazz', 'circle-of-fifths', 'minor-251'],
-    sections: [
-      { id: 'fm-a', label: 'A Section', bars: 8, progression: '| Am7 | Dm7 | G7 | Cmaj7 | Fmaj7 | Bm7b5 | E7 | Am7 A7 |' },
-      { id: 'fm-b', label: 'B Section', bars: 8, progression: '| Dm7 | G7 | Cmaj7 | Em7 A7 | Dm7 | G7 | Cmaj7 | Bm7b5 E7 |' }
     ]
   },
   {
@@ -201,10 +1162,43 @@ export const OFFLINE_SONG_CATALOG: SongProgressionRecord[] = [
     defaultBpm: 88,
     timeSignature: '4/4',
     form: '16-Bar Standard',
-    tags: ['jazz', 'ballad', 'minor', 'minor-251'],
+    tags: ['jazz', 'ballad', 'minor', 'minor-251', 'fingerstyle'],
     sections: [
-      { id: 'sum-a', label: 'A Section', bars: 8, progression: '| Am6 | E7b9 | Am6 | E7b9 | Am7 | A7 | Dm7 | F7 |' },
-      { id: 'sum-b', label: 'B Section', bars: 8, progression: '| E7 | % | Am7 | D7 | Cmaj7 Am7 | Bm7b5 E7b9 | Am6 | Bm7b5 E7b9 |' }
+      {
+        id: 'sum-a',
+        label: 'A Section',
+        bars: 8,
+        progression: '| Am6 | E7b9 | Am6 | E7b9 | Am7 | A7 | Dm7 | F7 |',
+        melody: [
+          m(['E4', 1, 2], ['C4', 3, 2]),
+          m(['E4', 1, 4]),
+          m(['D4', 1, 1], ['C4', 2, 1], ['D4', 3, 1], ['E4', 4, 1]),
+          m(['C4', 1, 2], ['A3', 3, 2]),
+          m(['E4', 1, 4]),
+          m(['G4', 1, 2], ['E4', 3, 2]),
+          m(['D4', 1, 4]),
+          m(['C4', 1, 2], ['A3', 3, 2])
+        ]
+      },
+      {
+        id: 'sum-b',
+        label: 'B Section',
+        bars: 8,
+        progression: '| E7 | % | Am7 | D7 | Cmaj7 Am7 | Bm7b5 E7b9 | Am6 | Bm7b5 E7b9 |',
+        melody: [
+          m(['B3', 1, 4]),
+          m(['E4', 1, 2], ['C4', 3, 2]),
+          m(['E4', 1, 2], ['C4', 3, 2]),
+          m(['D4', 1, 2], ['E4', 3, 2]),
+          m(['C4', 1, 2], ['G4', 3, 2]),
+          m(['A3', 1, 2], ['E4', 3, 2]),
+          m(['B3', 1, 2], ['D4', 3, 2]),
+          m(['G#3', 1, 2], ['B3', 3, 2]),
+          m(['A3', 1, 4]),
+          m(['D4', 1, 2], ['B3', 3, 2]),
+          m(['E4', 1, 2], ['C4', 3, 2])
+        ]
+      }
     ]
   },
   {
@@ -250,21 +1244,6 @@ export const OFFLINE_SONG_CATALOG: SongProgressionRecord[] = [
     sections: [
       { id: 'atrain-a', label: 'A Section', bars: 8, progression: '| Cmaj7 | % | D7 | % | Dm7 | G7 | Cmaj7 | Dm7 G7 |' },
       { id: 'atrain-b', label: 'Bridge', bars: 8, progression: '| Fmaj7 | % | % | % | D7 | % | Dm7 | G7 |' }
-    ]
-  },
-  {
-    id: 'song-misty',
-    title: 'Misty',
-    artist: 'Erroll Garner',
-    style: 'jazz_standard',
-    defaultKey: 'Eb',
-    defaultBpm: 72,
-    timeSignature: '4/4',
-    form: 'AABA (32 bars)',
-    tags: ['jazz', 'ballad', 'chord-melody'],
-    sections: [
-      { id: 'my-a', label: 'A Section', bars: 8, progression: '| Ebmaj7 | Bbm7 Eb7 | Abmaj7 | Abm7 Db7 | Ebmaj7 Cm7 | Fm7 Bb7 | Gm7 C7 | Fm7 Bb7 |' },
-      { id: 'my-b', label: 'Bridge', bars: 8, progression: '| Bbm7 | Eb7 | Abmaj7 | % | Am7 | D7 | Fm7 | Bb7 |' }
     ]
   },
   {
@@ -374,69 +1353,6 @@ export const OFFLINE_SONG_CATALOG: SongProgressionRecord[] = [
     ]
   },
   {
-    id: 'song-girl-ipanema',
-    title: 'Bossa Nova in F (Ipanema Form)',
-    aliases: ['Girl From Ipanema'],
-    artist: 'Antonio Carlos Jobim Style',
-    style: 'bossa_nova',
-    defaultKey: 'F',
-    defaultBpm: 126,
-    timeSignature: '4/4',
-    form: 'AABA',
-    tags: ['bossa', 'lydian-dominant'],
-    sections: [
-      { id: 'gi-a', label: 'A Section', bars: 8, progression: '| Fmaj7 | % | G7 | % | Gm7 | Gb7 | Fmaj7 | Gb7 |' },
-      { id: 'gi-b', label: 'Bridge', bars: 8, progression: '| Gbmaj7 | % | B7 | % | F#m7 | % | D7 | % |' }
-    ]
-  },
-  {
-    id: 'song-black-orpheus',
-    title: 'Black Orpheus (Manhã de Carnaval)',
-    aliases: ['Manha de Carnaval', 'minor 251'],
-    artist: 'Luiz Bonfá',
-    style: 'bossa_nova',
-    defaultKey: 'Am',
-    defaultBpm: 112,
-    timeSignature: '4/4',
-    form: 'ABAC (32 bars)',
-    tags: ['bossa', 'minor', 'minor-251'],
-    sections: [
-      { id: 'bo-a', label: 'A Section', bars: 8, progression: '| Am7 | Bm7b5 E7b9 | Am7 | Bm7b5 E7b9 | Am7 Dm7 | G7 Cmaj7 | Fmaj7 | Bm7b5 E7b9 |' },
-      { id: 'bo-b', label: 'B Section', bars: 8, progression: '| Am7 | Bm7b5 E7b9 | Am7 | Em7b5 A7b9 | Dm7 | G7 | Cmaj7 | Bm7b5 E7b9 |' }
-    ]
-  },
-  {
-    id: 'song-corcovado',
-    title: 'Corcovado (Quiet Nights)',
-    aliases: ['Quiet Nights of Quiet Stars'],
-    artist: 'Antonio Carlos Jobim',
-    style: 'bossa_nova',
-    defaultKey: 'C',
-    defaultBpm: 114,
-    timeSignature: '4/4',
-    form: 'ABAC (32 bars)',
-    tags: ['bossa', 'jazz', 'ii-V-I'],
-    sections: [
-      { id: 'cor-a', label: 'A Section', bars: 8, progression: '| Am6 | % | Abdim7 | % | Gm7 | C7 | Fmaj7 | % |' },
-      { id: 'cor-b', label: 'B Section', bars: 8, progression: '| Fm7 | Bb7 | Em7 | A7 | Dm7 | G7 | Cmaj7 | Bm7b5 E7b9 |' }
-    ]
-  },
-  {
-    id: 'song-wave',
-    title: 'Wave',
-    artist: 'Antonio Carlos Jobim',
-    style: 'bossa_nova',
-    defaultKey: 'D',
-    defaultBpm: 122,
-    timeSignature: '4/4',
-    form: 'AABA (44 bars)',
-    tags: ['bossa', 'jazz', 'chromatic'],
-    sections: [
-      { id: 'wv-a', label: 'A Section', bars: 12, progression: '| Dmaj7 | Bbdim7 | Am7 | D7 | Gmaj7 | Gm6 | F#7 | B7 | E7 | A7 | Dmaj7 | Em7 A7 |' },
-      { id: 'wv-b', label: 'Bridge', bars: 8, progression: '| Dm7 | G7 | Cmaj7 | % | Cm7 | F7 | Bbmaj7 | Em7 A7 |' }
-    ]
-  },
-  {
     id: 'song-maiden-voyage',
     title: 'Maiden Voyage',
     artist: 'Herbie Hancock',
@@ -464,21 +1380,6 @@ export const OFFLINE_SONG_CATALOG: SongProgressionRecord[] = [
     tags: ['rock', 'ballad', 'guitar-hero'],
     sections: [
       { id: 'lw-a', label: 'Verse Cycle', bars: 8, progression: '| Em | G | Am | Em | Bm | Bb Am | C D | G F C D |' }
-    ]
-  },
-  {
-    id: 'song-andalusian',
-    title: 'Andalusian Cadence (Flamenco)',
-    artist: 'Spanish Traditional',
-    style: 'flamenco_spanish',
-    defaultKey: 'Am',
-    defaultBpm: 112,
-    timeSignature: '4/4',
-    form: '4-Bar Loop',
-    tags: ['flamenco', 'spanish', 'phrygian-dominant'],
-    sections: [
-      { id: 'an-a', label: 'Andalusian Loop', bars: 4, progression: '| Am | G | F | E7 |' },
-      { id: 'an-b', label: 'Phrygian Tension', bars: 4, progression: '| E | F | G | F |' }
     ]
   },
   {

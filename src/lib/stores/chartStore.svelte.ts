@@ -21,6 +21,7 @@ import type {
   ChartProject,
   ChartSection,
   ChordCardItem,
+  MelodyNoteEvent,
   TuningPresetId,
   VoiceLeadingMode,
   WorkspaceViewMode
@@ -31,7 +32,12 @@ function makeChordCard(
   symbol: string,
   tuning: string[] = ['E2', 'A2', 'D3', 'G3', 'B3', 'E4'],
   tuningPreset: TuningPresetId = 'standard',
-  options?: { romanNumeral?: string; preferredIndex?: number; lyric?: string }
+  options?: {
+    romanNumeral?: string;
+    preferredIndex?: number;
+    lyric?: string;
+    melodyNotes?: MelodyNoteEvent[];
+  }
 ): ChordCardItem {
   const voicings = getVoicingsForTuning(symbol, tuning, tuningPreset);
   const idx = Math.min(options?.preferredIndex ?? 0, Math.max(0, voicings.length - 1));
@@ -48,7 +54,8 @@ function makeChordCard(
       baseFret: 1,
       barres: []
     },
-    lyric: options?.lyric
+    lyric: options?.lyric,
+    ...(options?.melodyNotes ? { melodyNotes: options.melodyNotes } : {})
   };
 }
 
@@ -85,20 +92,83 @@ function buildAutumnLeavesSample(): ChartProject {
         id: 'sec-a1',
         label: 'A1 — Major ii–V–I–IV (Bb)',
         chords: [
-          makeChordCard('ch-1', 'Cm7', stdTuning, 'standard', { romanNumeral: 'ii7', preferredIndex: 1 }),
-          makeChordCard('ch-2', 'F7', stdTuning, 'standard', { romanNumeral: 'V7', preferredIndex: 0 }),
-          makeChordCard('ch-3', 'Bbmaj7', stdTuning, 'standard', { romanNumeral: 'IΔ7', preferredIndex: 0 }),
-          makeChordCard('ch-4', 'Ebmaj7', stdTuning, 'standard', { romanNumeral: 'IVΔ7', preferredIndex: 1 })
+          makeChordCard('ch-1', 'Cm7', stdTuning, 'standard', {
+            romanNumeral: 'ii7',
+            preferredIndex: 1,
+            melodyNotes: [
+              { note: 'G4', beat: 1, durationBeats: 1 },
+              { note: 'A4', beat: 2, durationBeats: 1 },
+              { note: 'Bb4', beat: 3, durationBeats: 2 }
+            ]
+          }),
+          makeChordCard('ch-2', 'F7', stdTuning, 'standard', {
+            romanNumeral: 'V7',
+            preferredIndex: 0,
+            melodyNotes: [
+              { note: 'Eb5', beat: 1, durationBeats: 2 },
+              { note: 'D5', beat: 3, durationBeats: 1 },
+              { note: 'C5', beat: 4, durationBeats: 1 }
+            ]
+          }),
+          makeChordCard('ch-3', 'Bbmaj7', stdTuning, 'standard', {
+            romanNumeral: 'IΔ7',
+            preferredIndex: 0,
+            melodyNotes: [
+              { note: 'D5', beat: 1, durationBeats: 2 },
+              { note: 'F4', beat: 3, durationBeats: 1 },
+              { note: 'G4', beat: 4, durationBeats: 1 }
+            ]
+          }),
+          makeChordCard('ch-4', 'Ebmaj7', stdTuning, 'standard', {
+            romanNumeral: 'IVΔ7',
+            preferredIndex: 1,
+            melodyNotes: [
+              { note: 'A4', beat: 1, durationBeats: 2 },
+              { note: 'C5', beat: 3, durationBeats: 1 },
+              { note: 'Bb4', beat: 4, durationBeats: 1 }
+            ]
+          })
         ]
       },
       {
         id: 'sec-a2',
         label: 'A2 — Minor iiø7–V7b9–i (Gm)',
         chords: [
-          makeChordCard('ch-5', 'Am7b5', stdTuning, 'standard', { romanNumeral: 'iiø7', preferredIndex: 0 }),
-          makeChordCard('ch-6', 'D7b9', stdTuning, 'standard', { romanNumeral: 'V7b9', preferredIndex: 0 }),
-          makeChordCard('ch-7', 'Gm6', stdTuning, 'standard', { romanNumeral: 'i6', preferredIndex: 0 }),
-          makeChordCard('ch-8', 'Gm7', stdTuning, 'standard', { romanNumeral: 'i7', preferredIndex: 0 })
+          makeChordCard('ch-5', 'Am7b5', stdTuning, 'standard', {
+            romanNumeral: 'iiø7',
+            preferredIndex: 0,
+            melodyNotes: [
+              { note: 'C5', beat: 1, durationBeats: 1 },
+              { note: 'Eb4', beat: 2, durationBeats: 1 },
+              { note: 'F4', beat: 3, durationBeats: 1 },
+              { note: 'G4', beat: 4, durationBeats: 1 }
+            ]
+          }),
+          makeChordCard('ch-6', 'D7b9', stdTuning, 'standard', {
+            romanNumeral: 'V7b9',
+            preferredIndex: 0,
+            melodyNotes: [
+              { note: 'A4', beat: 1, durationBeats: 2 },
+              { note: 'F#4', beat: 3, durationBeats: 1 },
+              { note: 'A4', beat: 4, durationBeats: 1 }
+            ]
+          }),
+          makeChordCard('ch-7', 'Gm6', stdTuning, 'standard', {
+            romanNumeral: 'i6',
+            preferredIndex: 0,
+            melodyNotes: [
+              { note: 'G4', beat: 1, durationBeats: 3 },
+              { note: 'D4', beat: 4, durationBeats: 1 }
+            ]
+          }),
+          makeChordCard('ch-8', 'Gm7', stdTuning, 'standard', {
+            romanNumeral: 'i7',
+            preferredIndex: 0,
+            melodyNotes: [
+              { note: 'G4', beat: 1, durationBeats: 2 },
+              { note: 'Bb4', beat: 3, durationBeats: 2 }
+            ]
+          })
         ]
       }
     ]

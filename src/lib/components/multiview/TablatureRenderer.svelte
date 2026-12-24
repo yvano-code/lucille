@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { buildFingerstyleBar } from '../../engine/fingerstyleEngine';
   import { audioStore } from '../../stores/audioStore.svelte';
   import { chartStore } from '../../stores/chartStore.svelte';
   import { uiStore } from '../../stores/uiStore.svelte';
@@ -12,10 +13,12 @@
 
   let { chords, tuning }: Props = $props();
 
-  const MEASURE_WIDTH = 120;
   const HEADER_WIDTH = 44;
-  const STRING_GAP = 16;
-  const TOP_Y = 34;
+  const STRING_GAP = 17;
+  const TOP_Y = 44;
+
+  const measureWidth = $derived(uiStore.fingerstyleEnabled ? 204 : 120);
+  const beatsPerBar = $derived(audioStore.activeCompas.beatsPerBar || 4);
 
   const stringRows = $derived(
     [...tuning].reverse().map((s, idx) => ({
@@ -24,12 +27,46 @@
     }))
   );
 
-  const totalWidth = $derived(HEADER_WIDTH + Math.max(1, chords.length) * MEASURE_WIDTH + 16);
+  const totalWidth = $derived(HEADER_WIDTH + Math.max(1, chords.length) * measureWidth + 16);
 
-  const measures = $derived(
-    chords.map((chord, idx) => {
-      const xStart = HEADER_WIDTH + idx * MEASURE_WIDTH;
-      const xCenter = xStart + MEASURE_WIDTH / 2;
+  const measures = $derived.by(() => {
+    const mw = measureWidth;
+    const keyLabel = chartStore.project.meta.key;
+    const keyCenter = chartStore.project.theoryContext.keyCenter;
+    const strCount = Math.max(1, tuning.length);
+
+    return chords.map((chord, idx) => {
+      const xStart = HEADER_WIDTH + idx * mw;
+      const xCenter = xStart + mw / 2;
+
+      if (uiStore.fingerstyleEnabled) {
+        const arrangement = buildFingerstyleBar(chord, tuning, {
+          keyLabel,
+          keyCenter,
+          beatsPerBar
+        });
+
+        const plucks = arrangement.plucks.map((p) => {
+          const normBeat = Math.max(0, Math.min(beatsPerBar - 0.15, p.beat - 1));
+          const x = xStart + 24 + (normBeat / beatsPerBar) * (mw - 42);
+          const rowIdx = Math.max(0, Math.min(strCount - 1, strCount - 1 - p.stringIndex));
+          return {
+            ...p,
+            x,
+            y: TOP_Y + rowIdx * STRING_GAP
+          };
+        });
+
+        return {
+          chord,
+          xStart,
+          xCenter,
+          arrangement,
+          plucks,
+          frets: [] as { sIdx: number; y: number; text: string }[]
+        };
+      }
+
       const frets = [...chord.voicing.frets].reverse().map((f, sIdx) => {
         let text = '0';
         if (f < 0) text = '×';
@@ -43,14 +80,24 @@
           text
         };
       });
+
       return {
         chord,
         xStart,
         xCenter,
+        arrangement: null,
+        plucks: [],
         frets
       };
-    })
-  );
+    });
+  });
+
+  const activeMeasureContext = $derived.by(() => {
+    if (!uiStore.fingerstyleEnabled) return null;
+    const activeId = audioStore.activeChordId ?? chartStore.selectedChordId ?? chords[0]?.id;
+    const found = measures.find((m) => m.chord.id === activeId) ?? measures[0];
+    return found?.arrangement ?? null;
+  });
 
   function findSectionIdForChord(chordId: string): string {
     return (
@@ -69,6 +116,8 @@
     chartStore.selectChord(chord.id);
     if (audioStore.isPlaying) {
       audioStore.jumpToChord(chord.id, () => chartStore.allChords);
+    } else if (uiStore.fingerstyleEnabled) {
+      audioStore.triggerPreviewFingerstyle(chord, tuning, chartStore.project.meta.bpm);
     } else {
       audioStore.triggerPreviewChord(chord.id, chord.voicing, tuning);
     }
@@ -79,6 +128,14 @@
   <header class="panel-header">
     <h2 class="panel-title">Guitar Tablature (TAB)</h2>
     <div class="panel-actions">
+      <button
+        type="button"
+        class={['fingerstyle-toggle-btn', uiStore.fingerstyleEnabled && 'is-active']}
+        aria-pressed={uiStore.fingerstyleEnabled}
+        onclick={() => uiStore.toggleFingerstyle()}
+      >
+        ♪ Fingerstyle Melody: {uiStore.fingerstyleEnabled ? 'On' : 'Off'}
+      </button>
       <span class="panel-hint">{stringRows.map((r) => r.label).join(' · ')}</span>
       <button
         type="button"
@@ -90,12 +147,30 @@
     </div>
   </header>
 
-  <div class="tab-scroll">
+  {#if uiStore.fingerstyleEnabled}
+    <div class="context-banner">
+      <span class="context-pill">Key: <strong>{chartStore.project.meta.key}</strong></span>
+      {#if activeMeasureContext}
+        <span class="context-pill">
+          Over <strong>{activeMeasureContext.symbol}</strong>
+          {#if activeMeasureContext.romanNumeral}({activeMeasureContext.romanNumeral}){/if}
+          · {activeMeasureContext.scaleLabel}
+        </span>
+      {/if}
+      <span class="context-legend">
+        <span class="legend-chip is-melody">Gold = Melody</span>
+        <span>p/i/m/a = Picking</span>
+      </span>
+    </div>
+  {/if}
+
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+  <div class="tab-scroll" role="region" aria-label="Scrollable guitar tablature" tabindex="0">
     <svg
       class="tab-svg"
-      viewBox={`0 0 ${totalWidth} 138`}
+      viewBox={`0 0 ${totalWidth} 166`}
       width={totalWidth}
-      height="138"
+      height="166"
       role="img"
       aria-label="Synchronized guitar tablature"
     >
@@ -135,8 +210,8 @@
           <rect
             x={m.xStart + 2}
             y="6"
-            width={MEASURE_WIDTH - 4}
-            height="124"
+            width={measureWidth - 4}
+            height="154"
             rx="6"
             class="measure-bg"
           />
@@ -144,24 +219,57 @@
           <text x={m.xCenter} y="20" class="chord-label">{m.chord.symbol}</text>
 
           <line
-            x1={m.xStart + MEASURE_WIDTH}
+            x1={m.xStart + measureWidth}
             y1={TOP_Y}
-            x2={m.xStart + MEASURE_WIDTH}
+            x2={m.xStart + measureWidth}
             y2={TOP_Y + 5 * STRING_GAP}
             class="tab-barline"
           />
 
-          {#each m.frets as fretItem (fretItem.sIdx)}
-            <rect
-              x={m.xCenter - 11}
-              y={fretItem.y - 7}
-              width="22"
-              height="14"
-              rx="3"
-              class="fret-mask"
-            />
-            <text x={m.xCenter} y={fretItem.y + 4} class="fret-number">{fretItem.text}</text>
-          {/each}
+          {#if uiStore.fingerstyleEnabled && m.arrangement}
+            <text x={m.xCenter} y="32" class="scale-sub-label">
+              {m.arrangement.romanNumeral ? `${m.arrangement.romanNumeral} · ` : ''}{m.arrangement.scaleLabel}
+            </text>
+
+            {#each m.plucks as p (p.id)}
+              {#if p.role === 'melody'}
+                <rect
+                  x={p.x - 10}
+                  y={p.y - 7.5}
+                  width="20"
+                  height="15"
+                  rx="4"
+                  class="fret-pill-melody"
+                />
+                <text x={p.x} y={p.y + 4} class="fret-number is-melody">{p.fret}</text>
+                <text x={p.x} y="145" class="rh-finger is-melody">{p.rhFinger}</text>
+                <text x={p.x} y="156" class="melody-note-label">{p.noteName}</text>
+              {:else}
+                <rect
+                  x={p.x - 9}
+                  y={p.y - 7}
+                  width="18"
+                  height="14"
+                  rx="3"
+                  class="fret-mask"
+                />
+                <text x={p.x} y={p.y + 4} class="fret-number is-acc">{p.fret}</text>
+                <text x={p.x} y="145" class="rh-finger">{p.rhFinger}</text>
+              {/if}
+            {/each}
+          {:else}
+            {#each m.frets as fretItem (fretItem.sIdx)}
+              <rect
+                x={m.xCenter - 11}
+                y={fretItem.y - 7}
+                width="22"
+                height="14"
+                rx="3"
+                class="fret-mask"
+              />
+              <text x={m.xCenter} y={fretItem.y + 4} class="fret-number">{fretItem.text}</text>
+            {/each}
+          {/if}
         </g>
       {/each}
 
@@ -182,12 +290,12 @@
           <rect
             x={HEADER_WIDTH + 6}
             y="10"
-            width={MEASURE_WIDTH - 10}
-            height="116"
+            width={measureWidth - 10}
+            height="132"
             rx="8"
             class="empty-measure-box"
           />
-          <text x={HEADER_WIDTH + 6 + (MEASURE_WIDTH - 10) / 2} y="74" class="empty-measure-label">
+          <text x={HEADER_WIDTH + 6 + (measureWidth - 10) / 2} y="82" class="empty-measure-label">
             + Add Chord
           </text>
         </g>
@@ -216,13 +324,60 @@
   }
 
   .panel-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .fingerstyle-toggle-btn {
+    min-block-size: 30px;
+    padding: 0 11px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    background-color: var(--surface-panel);
+    color: var(--text-secondary);
+    font-size: var(--text-micro);
+    font-weight: 700;
+  }
+
+  .fingerstyle-toggle-btn.is-active {
+    background-color: var(--color-accent);
+    color: var(--color-accent-text);
+    border-color: transparent;
+  }
+
+  .context-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    background-color: var(--surface-panel);
+    font-size: var(--text-micro);
+    color: var(--text-secondary);
+  }
+
+  .context-pill strong {
+    color: var(--text-primary);
+  }
+
+  .context-legend {
+    margin-inline-start: auto;
     display: inline-flex;
     align-items: center;
-    gap: var(--space-3);
+    gap: 8px;
+  }
+
+  .legend-chip.is-melody {
+    color: var(--color-accent);
+    font-weight: 700;
   }
 
   .panel-add-btn {
-    min-block-size: 26px;
+    min-block-size: 28px;
     padding: 0 10px;
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-sm);
@@ -321,6 +476,13 @@
     fill: var(--text-primary);
   }
 
+  .scale-sub-label {
+    font-size: 9px;
+    font-weight: 600;
+    text-anchor: middle;
+    fill: var(--text-muted);
+  }
+
   .fret-mask {
     fill: var(--surface-card);
   }
@@ -329,11 +491,59 @@
     fill: var(--surface-panel);
   }
 
+  .fret-pill-melody {
+    fill: var(--color-accent);
+  }
+
   .fret-number {
     font-family: var(--font-mono);
     font-size: 11px;
     font-weight: 700;
     text-anchor: middle;
     fill: var(--text-primary);
+  }
+
+  .fret-number.is-melody {
+    fill: var(--color-accent-text);
+  }
+
+  .fret-number.is-acc {
+    fill: var(--text-secondary);
+    font-weight: 600;
+  }
+
+  .rh-finger {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    text-anchor: middle;
+    fill: var(--text-muted);
+  }
+
+  .rh-finger.is-melody {
+    fill: var(--color-accent);
+    font-weight: 700;
+  }
+
+  .melody-note-label {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 700;
+    text-anchor: middle;
+    fill: var(--color-accent);
+  }
+
+  @media (max-width: 767px) {
+    .tab-panel {
+      padding: 12px;
+    }
+
+    .panel-hint {
+      display: none;
+    }
+
+    .fingerstyle-toggle-btn,
+    .panel-add-btn {
+      min-block-size: 36px;
+    }
   }
 </style>

@@ -446,6 +446,22 @@
             + Staff / TAB
           </button>
         {/if}
+
+        <button
+          type="button"
+          class={['subtle-toggle', uiStore.fingerstyleEnabled && 'is-active']}
+          aria-pressed={uiStore.fingerstyleEnabled}
+          title="Toggle fingerstyle melody notation in Staff & TAB"
+          onclick={() => {
+            const next = !uiStore.fingerstyleEnabled;
+            uiStore.setFingerstyleEnabled(next);
+            if (next && uiStore.activeView === 'chords') {
+              uiStore.setActiveView('combined_3in1');
+            }
+          }}
+        >
+          ♪ Fingerstyle
+        </button>
       </div>
 
       <div class="history-btns" role="group" aria-label="Undo and Redo">

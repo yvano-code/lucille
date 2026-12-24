@@ -33,6 +33,12 @@ export interface ChordVoicing {
   label?: string;
 }
 
+export interface MelodyNoteEvent {
+  note: string; // Scientific pitch e.g. 'Bb4', 'G4'
+  beat: number; // 1-indexed beat within bar (e.g. 1, 2, 2.5, 3, 4)
+  durationBeats?: number;
+}
+
 export interface ChordCardItem {
   id: string;
   symbol: string;
@@ -43,6 +49,7 @@ export interface ChordCardItem {
   voicing: ChordVoicing;
   lyric?: string;
   scaleOverride?: string;
+  melodyNotes?: MelodyNoteEvent[];
 }
 
 export interface ChartSection {

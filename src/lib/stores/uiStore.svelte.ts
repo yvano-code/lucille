@@ -35,6 +35,7 @@ interface PersistedUiPrefs {
   cardDensity: 'comfortable' | 'compact';
   showRomanNumerals: boolean;
   showSecondaryBadges: boolean;
+  fingerstyleEnabled: boolean;
   activeView: WorkspaceViewMode;
   libraryLayout: LibraryLayoutMode;
 }
@@ -85,6 +86,7 @@ function getInitialPrefs(): PersistedUiPrefs {
     cardDensity: 'comfortable',
     showRomanNumerals: true,
     showSecondaryBadges: false,
+    fingerstyleEnabled: false,
     activeView: 'chord_view',
     libraryLayout: 'grid'
   };
@@ -159,6 +161,7 @@ function createUiStore() {
   let cardDensity = $state<'comfortable' | 'compact'>(initialPrefs.cardDensity);
   let showRomanNumerals = $state(initialPrefs.showRomanNumerals);
   let showSecondaryBadges = $state(initialPrefs.showSecondaryBadges);
+  let fingerstyleEnabled = $state(initialPrefs.fingerstyleEnabled);
 
   function persistPrefs() {
     if (typeof window === 'undefined') return;
@@ -167,6 +170,7 @@ function createUiStore() {
         cardDensity,
         showRomanNumerals,
         showSecondaryBadges,
+        fingerstyleEnabled,
         activeView,
         libraryLayout
       };
@@ -283,6 +287,16 @@ function createUiStore() {
     persistPrefs();
   }
 
+  function toggleFingerstyle() {
+    fingerstyleEnabled = !fingerstyleEnabled;
+    persistPrefs();
+  }
+
+  function setFingerstyleEnabled(enabled: boolean) {
+    fingerstyleEnabled = enabled;
+    persistPrefs();
+  }
+
   function setCardDensity(density: 'comfortable' | 'compact') {
     cardDensity = density;
     persistPrefs();
@@ -336,6 +350,7 @@ function createUiStore() {
     get cardDensity() { return cardDensity; },
     get showRomanNumerals() { return showRomanNumerals; },
     get showSecondaryBadges() { return showSecondaryBadges; },
+    get fingerstyleEnabled() { return fingerstyleEnabled; },
     get activeMobileTab(): MobileNavTab {
       if (tunerOpen) return 'tuner';
       if (inspectorTab === 'theory') return 'theory';
@@ -367,6 +382,8 @@ function createUiStore() {
     requestAddChord,
     clearAddChordRequest,
     toggleRomanNumerals,
+    toggleFingerstyle,
+    setFingerstyleEnabled,
     setCardDensity,
     syncFromStorage,
     selectMobileTab

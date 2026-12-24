@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Note } from 'tonal';
+  import { buildFingerstyleBar } from '../../engine/fingerstyleEngine';
   import { getVoicingMidiNotes } from '../../engine/voicingEngine';
   import { audioStore } from '../../stores/audioStore.svelte';
   import { chartStore } from '../../stores/chartStore.svelte';
@@ -14,13 +15,10 @@
 
   let { chords, tuning }: Props = $props();
 
-  const MEASURE_WIDTH = 136;
   const CLEF_WIDTH = 46;
   const LINE_GAP = 10;
-  const TOP_STAFF_Y = 48; // F5 line; E4 bottom line is TOP_STAFF_Y + 4 * LINE_GAP = 88
+  const TOP_STAFF_Y = 54; // F5 line; E4 bottom line is TOP_STAFF_Y + 4 * LINE_GAP = 94
 
-  // Treble-8vb guitar sounding MIDI -> diatonic step relative to E4 (MIDI 64 -> written E5, or sounding E3 -> written E4)
-  // Standard guitar notation is written 1 octave higher than sounding (treble-8vb).
   const LETTER_STEP: Record<string, number> = {
     C: 0,
     D: 1,
@@ -47,7 +45,6 @@
     const [, letter, acc, octStr] = match;
     const oct = Number(octStr);
     const diatonicStep = oct * 7 + (LETTER_STEP[letter] ?? 0);
-    // E4 (octave 4, step 2 -> 30) sits on bottom staff line (y = 88)
     const e4Step = 4 * 7 + 2;
     const y = TOP_STAFF_Y + 4 * LINE_GAP - (diatonicStep - e4Step) * (LINE_GAP / 2);
 
@@ -59,41 +56,96 @@
     };
   }
 
-  const totalWidth = $derived(CLEF_WIDTH + Math.max(1, chords.length) * MEASURE_WIDTH + 16);
+  function computeLedgerYs(ys: number[]): number[] {
+    const ledgerYs: number[] = [];
+    for (const y of ys) {
+      for (let ly = TOP_STAFF_Y + 5 * LINE_GAP; ly <= y + 1; ly += LINE_GAP) {
+        if (!ledgerYs.includes(ly)) ledgerYs.push(ly);
+      }
+      for (let ly = TOP_STAFF_Y - LINE_GAP; ly >= y - 1; ly -= LINE_GAP) {
+        if (!ledgerYs.includes(ly)) ledgerYs.push(ly);
+      }
+    }
+    return ledgerYs;
+  }
+
+  const measureWidth = $derived(uiStore.fingerstyleEnabled ? 204 : 136);
+  const totalWidth = $derived(CLEF_WIDTH + Math.max(1, chords.length) * measureWidth + 16);
+  const beatsPerBar = $derived(audioStore.activeCompas.beatsPerBar || 4);
 
   const renderedMeasures = $derived.by(() => {
+    const mw = measureWidth;
+    const keyLabel = chartStore.project.meta.key;
+    const keyCenter = chartStore.project.theoryContext.keyCenter;
+
     return chords.map((chord, idx) => {
+      const xStart = CLEF_WIDTH + idx * mw;
+      const xCenter = xStart + mw / 2;
+
+      if (uiStore.fingerstyleEnabled) {
+        const arrangement = buildFingerstyleBar(chord, tuning, {
+          keyLabel,
+          keyCenter,
+          beatsPerBar
+        });
+
+        const pluckEvents = arrangement.plucks.map((p) => {
+          const pos = midiToStaffPosition(p.midi);
+          const normBeat = Math.max(0, Math.min(beatsPerBar - 0.15, p.beat - 1));
+          const x = xStart + 24 + (normBeat / beatsPerBar) * (mw - 40);
+          return {
+            ...p,
+            ...pos,
+            x,
+            stemUp: pos.y >= TOP_STAFF_Y + 2 * LINE_GAP,
+            isHalfOrLong: p.durationBeats >= 2
+          };
+        });
+
+        const ledgerGroups = pluckEvents.map((ev) => ({
+          x: ev.x,
+          ys: computeLedgerYs([ev.y])
+        }));
+
+        return {
+          chord,
+          xStart,
+          xCenter,
+          arrangement,
+          pluckEvents,
+          ledgerGroups,
+          notes: [] as { y: number; accidental: string; label: string; diatonicStep: number; dx: number }[],
+          ledgerYs: [] as number[]
+        };
+      }
+
       const midis = getVoicingMidiNotes(chord.voicing, tuning).sort((a, b) => a - b);
       const rawNotes = midis.map(midiToStaffPosition);
-
-      // Offset adjacent seconds horizontally so clusters stay crisp
       const notes = rawNotes.map((n, nIdx) => {
         const prev = rawNotes[nIdx - 1];
         const dx = prev && Math.abs(n.diatonicStep - prev.diatonicStep) <= 1 ? 11 : 0;
         return { ...n, dx };
       });
+      const ledgerYs = computeLedgerYs(notes.map((n) => n.y));
 
-      const ledgerYs: number[] = [];
-      for (const n of notes) {
-        // Below E4 (y > 88): ledger lines at C4 (98), A3 (108), F3 (118)
-        for (let ly = TOP_STAFF_Y + 5 * LINE_GAP; ly <= n.y + 1; ly += LINE_GAP) {
-          if (!ledgerYs.includes(ly)) ledgerYs.push(ly);
-        }
-        // Above F5 (y < 48): ledger lines at A5 (38), C6 (28)
-        for (let ly = TOP_STAFF_Y - LINE_GAP; ly >= n.y - 1; ly -= LINE_GAP) {
-          if (!ledgerYs.includes(ly)) ledgerYs.push(ly);
-        }
-      }
-
-      const xCenter = CLEF_WIDTH + idx * MEASURE_WIDTH + MEASURE_WIDTH / 2;
       return {
         chord,
-        xStart: CLEF_WIDTH + idx * MEASURE_WIDTH,
+        xStart,
         xCenter,
+        arrangement: null,
+        pluckEvents: [],
+        ledgerGroups: [],
         notes,
         ledgerYs
       };
     });
+  });
+
+  const activeMeasureContext = $derived.by(() => {
+    if (!uiStore.fingerstyleEnabled) return null;
+    const activeId = audioStore.activeChordId ?? chartStore.selectedChordId ?? chords[0]?.id;
+    const found = renderedMeasures.find((m) => m.chord.id === activeId) ?? renderedMeasures[0];
+    return found?.arrangement ?? null;
   });
 
   function findSectionIdForChord(chordId: string): string {
@@ -113,6 +165,8 @@
     chartStore.selectChord(chord.id);
     if (audioStore.isPlaying) {
       audioStore.jumpToChord(chord.id, () => chartStore.allChords);
+    } else if (uiStore.fingerstyleEnabled) {
+      audioStore.triggerPreviewFingerstyle(chord, tuning, chartStore.project.meta.bpm);
     } else {
       audioStore.triggerPreviewChord(chord.id, chord.voicing, tuning);
     }
@@ -123,7 +177,15 @@
   <header class="panel-header">
     <h2 class="panel-title">Standard Notation (Treble 8vb)</h2>
     <div class="panel-actions">
-      <span class="panel-hint">Click measure to audition · Right-click for options</span>
+      <button
+        type="button"
+        class={['fingerstyle-toggle-btn', uiStore.fingerstyleEnabled && 'is-active']}
+        aria-pressed={uiStore.fingerstyleEnabled}
+        onclick={() => uiStore.toggleFingerstyle()}
+      >
+        ♪ Fingerstyle Melody: {uiStore.fingerstyleEnabled ? 'On' : 'Off'}
+      </button>
+      <span class="panel-hint">Click measure to audition</span>
       <button
         type="button"
         class="panel-add-btn secondary-action-btn"
@@ -134,20 +196,36 @@
     </div>
   </header>
 
-  <div class="staff-scroll">
+  {#if uiStore.fingerstyleEnabled}
+    <div class="context-banner">
+      <span class="context-pill">Key: <strong>{chartStore.project.meta.key}</strong></span>
+      {#if activeMeasureContext}
+        <span class="context-pill">
+          Over <strong>{activeMeasureContext.symbol}</strong>
+          {#if activeMeasureContext.romanNumeral}({activeMeasureContext.romanNumeral}){/if}
+          · {activeMeasureContext.scaleLabel}
+        </span>
+      {/if}
+      <span class="context-legend">
+        <i class="legend-dot is-melody" aria-hidden="true"></i> Melody
+        <i class="legend-dot is-acc" aria-hidden="true"></i> Thumb/Arp
+      </span>
+    </div>
+  {/if}
+
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+  <div class="staff-scroll" role="region" aria-label="Scrollable staff notation" tabindex="0">
     <svg
       class="staff-svg"
-      viewBox={`0 0 ${totalWidth} 154`}
+      viewBox={`0 0 ${totalWidth} 166`}
       width={totalWidth}
-      height="154"
+      height="166"
       role="img"
       aria-label="Synchronized guitar staff notation"
     >
-      <!-- Clef label -->
-      <text x="16" y="82" class="clef-glyph">𝄞</text>
-      <text x="18" y="96" class="clef-8vb">8</text>
+      <text x="16" y="88" class="clef-glyph">𝄞</text>
+      <text x="18" y="102" class="clef-8vb">8</text>
 
-      <!-- 5 Staff lines -->
       {#each [0, 1, 2, 3, 4] as lineIdx (lineIdx)}
         <line
           x1="12"
@@ -183,56 +261,103 @@
           <rect
             x={m.xStart + 2}
             y="8"
-            width={MEASURE_WIDTH - 4}
-            height="140"
+            width={measureWidth - 4}
+            height="152"
             rx="6"
             class="measure-bg"
           />
 
-          <!-- Measure barline -->
           <line
-            x1={m.xStart + MEASURE_WIDTH}
+            x1={m.xStart + measureWidth}
             y1={TOP_STAFF_Y}
-            x2={m.xStart + MEASURE_WIDTH}
+            x2={m.xStart + measureWidth}
             y2={TOP_STAFF_Y + 4 * LINE_GAP}
             class="bar-line"
           />
 
-          <!-- Chord symbol -->
-          <text x={m.xCenter} y="24" class="chord-label">{m.chord.symbol}</text>
+          <text x={m.xCenter} y="23" class="chord-label">{m.chord.symbol}</text>
 
-          <!-- Ledger lines -->
-          {#each m.ledgerYs as ly (ly)}
-            <line
-              x1={m.xCenter - 12}
-              y1={ly}
-              x2={m.xCenter + 18}
-              y2={ly}
-              class="ledger-line"
-            />
-          {/each}
+          {#if uiStore.fingerstyleEnabled && m.arrangement}
+            <text x={m.xCenter} y="35" class="scale-sub-label">
+              {m.arrangement.romanNumeral ? `${m.arrangement.romanNumeral} · ` : ''}{m.arrangement.scaleLabel}
+            </text>
 
-          <!-- Noteheads -->
-          {#each m.notes as note, nIdx (`${m.chord.id}-${nIdx}`)}
-            {#if note.accidental}
-              <text x={m.xCenter - 14 + note.dx} y={note.y + 4} class="accidental-text">
-                {note.accidental}
-              </text>
-            {/if}
-            <ellipse
-              cx={m.xCenter + note.dx}
-              cy={note.y}
-              rx="5.4"
-              ry="4"
-              transform={`rotate(-18 ${m.xCenter + note.dx} ${note.y})`}
-              class="notehead"
-            />
-          {/each}
+            {#each m.ledgerGroups as lg, lgIdx (`${m.chord.id}-lg-${lgIdx}`)}
+              {#each lg.ys as ly (ly)}
+                <line x1={lg.x - 9} y1={ly} x2={lg.x + 9} y2={ly} class="ledger-line" />
+              {/each}
+            {/each}
 
-          <!-- Pitch badges below measure -->
-          <text x={m.xCenter} y="140" class="pitch-list">
-            {m.notes.map((n) => n.label).join(' ')}
-          </text>
+            {#each m.pluckEvents as ev (ev.id)}
+              {#if ev.role === 'melody'}
+                <line
+                  x1={ev.stemUp ? ev.x + 4.8 : ev.x - 4.8}
+                  y1={ev.y}
+                  x2={ev.stemUp ? ev.x + 4.8 : ev.x - 4.8}
+                  y2={ev.stemUp ? ev.y - 24 : ev.y + 24}
+                  class="melody-stem"
+                />
+                {#if ev.accidental}
+                  <text x={ev.x - 11} y={ev.y + 4} class="accidental-text is-melody">
+                    {ev.accidental}
+                  </text>
+                {/if}
+                <ellipse
+                  cx={ev.x}
+                  cy={ev.y}
+                  rx="5.4"
+                  ry="4"
+                  transform={`rotate(-18 ${ev.x} ${ev.y})`}
+                  class={['notehead', 'is-melody', ev.isHalfOrLong && 'is-half']}
+                />
+                <text x={ev.x} y="150" class="melody-pitch-label">{ev.label}</text>
+              {:else}
+                {#if ev.accidental}
+                  <text x={ev.x - 10} y={ev.y + 4} class="accidental-text is-acc">
+                    {ev.accidental}
+                  </text>
+                {/if}
+                <ellipse
+                  cx={ev.x}
+                  cy={ev.y}
+                  rx="4.3"
+                  ry="3.2"
+                  transform={`rotate(-18 ${ev.x} ${ev.y})`}
+                  class="notehead is-acc"
+                />
+              {/if}
+            {/each}
+          {:else}
+            {#each m.ledgerYs as ly (ly)}
+              <line
+                x1={m.xCenter - 12}
+                y1={ly}
+                x2={m.xCenter + 18}
+                y2={ly}
+                class="ledger-line"
+              />
+            {/each}
+
+            {#each m.notes as note, nIdx (`${m.chord.id}-${nIdx}`)}
+              {#if note.accidental}
+                <text x={m.xCenter - 14 + note.dx} y={note.y + 4} class="accidental-text">
+                  {note.accidental}
+                </text>
+              {/if}
+              <ellipse
+                cx={m.xCenter + note.dx}
+                cy={note.y}
+                rx="5.4"
+                ry="4"
+                transform={`rotate(-18 ${m.xCenter + note.dx} ${note.y})`}
+                class="notehead"
+              />
+            {/each}
+
+            <text x={m.xCenter} y="148" class="pitch-list">
+              {m.notes.map((n) => n.label).join(' ')}
+            </text>
+          {/if}
         </g>
       {/each}
 
@@ -253,12 +378,12 @@
           <rect
             x={CLEF_WIDTH + 8}
             y="14"
-            width={MEASURE_WIDTH - 12}
-            height="126"
+            width={measureWidth - 12}
+            height="136"
             rx="8"
             class="empty-measure-box"
           />
-          <text x={CLEF_WIDTH + 8 + (MEASURE_WIDTH - 12) / 2} y="73" class="empty-measure-label">
+          <text x={CLEF_WIDTH + 8 + (measureWidth - 12) / 2} y="82" class="empty-measure-label">
             + Add Chord
           </text>
         </g>
@@ -287,13 +412,71 @@
   }
 
   .panel-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .fingerstyle-toggle-btn {
+    min-block-size: 30px;
+    padding: 0 11px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    background-color: var(--surface-panel);
+    color: var(--text-secondary);
+    font-size: var(--text-micro);
+    font-weight: 700;
+  }
+
+  .fingerstyle-toggle-btn.is-active {
+    background-color: var(--color-accent);
+    color: var(--color-accent-text);
+    border-color: transparent;
+  }
+
+  .context-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    background-color: var(--surface-panel);
+    font-size: var(--text-micro);
+    color: var(--text-secondary);
+  }
+
+  .context-pill strong {
+    color: var(--text-primary);
+  }
+
+  .context-legend {
+    margin-inline-start: auto;
     display: inline-flex;
     align-items: center;
-    gap: var(--space-3);
+    gap: 6px;
+  }
+
+  .legend-dot {
+    display: inline-block;
+    inline-size: 8px;
+    block-size: 8px;
+    border-radius: 50%;
+  }
+
+  .legend-dot.is-melody {
+    background-color: var(--color-accent);
+  }
+
+  .legend-dot.is-acc {
+    background-color: var(--text-muted);
+    opacity: 0.55;
   }
 
   .panel-add-btn {
-    min-block-size: 26px;
+    min-block-size: 28px;
     padding: 0 10px;
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-sm);
@@ -400,11 +583,38 @@
     fill: var(--text-primary);
   }
 
+  .scale-sub-label {
+    font-size: 9px;
+    font-weight: 600;
+    text-anchor: middle;
+    fill: var(--text-muted);
+  }
+
   .notehead {
     fill: var(--fretboard-dot);
   }
 
-  .measure-group.is-active .notehead {
+  .notehead.is-melody {
+    fill: var(--color-accent);
+  }
+
+  .notehead.is-melody.is-half {
+    fill: var(--surface-card);
+    stroke: var(--color-accent);
+    stroke-width: 2;
+  }
+
+  .notehead.is-acc {
+    fill: var(--text-muted);
+    opacity: 0.45;
+  }
+
+  .melody-stem {
+    stroke: var(--color-accent);
+    stroke-width: 1.6;
+  }
+
+  .measure-group.is-active .notehead:not(.is-acc):not(.is-half) {
     fill: var(--color-accent);
   }
 
@@ -414,10 +624,44 @@
     text-anchor: middle;
   }
 
+  .accidental-text.is-melody {
+    fill: var(--color-accent);
+    font-weight: 700;
+  }
+
+  .accidental-text.is-acc {
+    fill: var(--text-muted);
+    opacity: 0.5;
+    font-size: 10px;
+  }
+
   .pitch-list {
     font-family: var(--font-mono);
     font-size: 9px;
     text-anchor: middle;
     fill: var(--text-muted);
+  }
+
+  .melody-pitch-label {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    text-anchor: middle;
+    fill: var(--color-accent);
+  }
+
+  @media (max-width: 767px) {
+    .staff-panel {
+      padding: 12px;
+    }
+
+    .panel-hint {
+      display: none;
+    }
+
+    .fingerstyle-toggle-btn,
+    .panel-add-btn {
+      min-block-size: 36px;
+    }
   }
 </style>

@@ -8,6 +8,7 @@ import type {
   ChartProject,
   ChartSection,
   ChordCardItem,
+  MelodyNoteEvent,
   TuningPresetId,
   VoiceLeadingMode
 } from '../types/schema';
@@ -136,11 +137,37 @@ export function transposeChordSymbol(symbol: string, semitones: number): string 
   return mainResult;
 }
 
+function transposeMelodyEvents(
+  events: MelodyNoteEvent[] | undefined,
+  semitoneDelta: number
+): MelodyNoteEvent[] | undefined {
+  if (!events || events.length === 0) return undefined;
+  if (semitoneDelta === 0) return events.map((ev) => ({ ...ev }));
+  const interval = Interval.fromSemitones(semitoneDelta);
+  return events.map((ev) => {
+    const raw = Note.transpose(ev.note, interval);
+    let midi = Note.midi(raw);
+    if (midi !== null) {
+      while (midi < 55) midi += 12;
+      while (midi > 83) midi -= 12;
+      return {
+        ...ev,
+        note: Note.fromMidi(midi)
+      };
+    }
+    return {
+      ...ev,
+      note: Note.simplify(raw) || ev.note
+    };
+  });
+}
+
 function buildSectionCardsFromProgression(
   progressionText: string,
   semitoneDelta: number,
   options: GenerateChartOptions,
-  idPrefix: string
+  idPrefix: string,
+  sectionMelody?: MelodyNoteEvent[][]
 ): ChordCardItem[] {
   const parsed = parseChordTranscript(progressionText);
   const parsedChords = parsed.sections.flatMap((s) => s.chords);
@@ -148,6 +175,7 @@ function buildSectionCardsFromProgression(
   return parsedChords.map((tok, cIdx) => {
     const symbol = transposeChordSymbol(tok.symbol, semitoneDelta);
     const voicings = getVoicingsForTuning(symbol, options.tuning, options.tuningPreset);
+    const melodyNotes = transposeMelodyEvents(sectionMelody?.[cIdx], semitoneDelta);
     return {
       id: `${idPrefix}-${cIdx}`,
       symbol,
@@ -159,7 +187,8 @@ function buildSectionCardsFromProgression(
         fingers: [0, 0, 0, 0, 0, 0],
         baseFret: 1,
         barres: []
-      }
+      },
+      ...(melodyNotes ? { melodyNotes } : {})
     };
   });
 }
@@ -270,7 +299,8 @@ export function generateChartFromSong(
       sec.progression,
       semitoneDelta,
       options,
-      `ch-gen-${stamp}-${sIdx}`
+      `ch-gen-${stamp}-${sIdx}`,
+      sec.melody
     )
   }));
 

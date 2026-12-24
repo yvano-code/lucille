@@ -1,8 +1,10 @@
 import { guitarSynth, type GuitarVoiceId } from '../engine/audioSynth';
 import { getCompasById } from '../engine/compasEngine';
+import { buildFingerstyleBar } from '../engine/fingerstyleEngine';
 import { generateWalkingBassline, type WalkingBassNote } from '../engine/harmonyAnalyzer';
 import { getVoicingMidiNotes } from '../engine/voicingEngine';
 import { chartStore } from './chartStore.svelte';
+import { uiStore } from './uiStore.svelte';
 import type { ChordCardItem, ChordVoicing } from '../types/schema';
 
 export type GroovePreset =
@@ -199,6 +201,23 @@ function createAudioStore() {
       if (bassNote) {
         guitarSynth.scheduleNote(bassNote.midi, time, beatDur * 0.92, beatInBar === 1 ? 0.85 : 0.7);
       }
+    }
+
+    if (uiStore.fingerstyleEnabled) {
+      if (beatInBar === 1) {
+        const bar = buildFingerstyleBar(card, tuning, {
+          keyLabel: chartStore.project.meta.key,
+          keyCenter: chartStore.project.theoryContext.keyCenter,
+          beatsPerBar
+        });
+        for (const p of bar.plucks) {
+          const offsetSec = Math.max(0, p.beat - 1) * beatDur;
+          const durSec = Math.max(0.35, p.durationBeats * beatDur * 1.15);
+          const vel = p.role === 'melody' ? 0.88 : p.role === 'bass' ? 0.78 : 0.52;
+          guitarSynth.scheduleNote(p.midi, time + offsetSec, durSec, vel);
+        }
+      }
+      return;
     }
 
     const activeGroove: Exclude<GroovePreset, 'song_feel'> =
@@ -499,6 +518,42 @@ function createAudioStore() {
     }
   }
 
+  function triggerPreviewFingerstyle(card: ChordCardItem, tuning: string[], bpm = 110) {
+    pausedStep = null;
+    pausedChordId = null;
+    const beatDur = 60 / Math.max(40, Math.min(240, bpm));
+    const beatsPerBar = activeCompas.beatsPerBar;
+    const bar = buildFingerstyleBar(card, tuning, {
+      keyLabel: chartStore.project.meta.key,
+      keyCenter: chartStore.project.theoryContext.keyCenter,
+      beatsPerBar
+    });
+    const schedule = (baseTime: number) => {
+      for (const p of bar.plucks) {
+        const offsetSec = Math.max(0, p.beat - 1) * beatDur;
+        const durSec = Math.max(0.4, p.durationBeats * beatDur * 1.15);
+        const vel = p.role === 'melody' ? 0.88 : p.role === 'bass' ? 0.78 : 0.54;
+        guitarSynth.scheduleNote(p.midi, baseTime + offsetSec, durSec, vel);
+      }
+    };
+    guitarSynth.unlockSync();
+    if (guitarSynth.isRunning()) {
+      schedule(guitarSynth.getCurrentTime() + 0.015);
+    } else {
+      void guitarSynth.ensureRunning().then((ctx) => {
+        if (ctx) schedule(ctx.currentTime + 0.015);
+      });
+    }
+    activeChordId = card.id;
+    if (!isPlaying && typeof window !== 'undefined') {
+      window.setTimeout(() => {
+        if (!isPlaying && activeChordId === card.id) {
+          activeChordId = null;
+        }
+      }, Math.round(beatsPerBar * beatDur * 1000));
+    }
+  }
+
   function setCountInBars(bars: 0 | 1 | 2) {
     countInBars = bars;
     persistAudioPrefs();
@@ -570,6 +625,7 @@ function createAudioStore() {
     stopTransport,
     clearPausedPosition,
     triggerPreviewChord,
+    triggerPreviewFingerstyle,
     setCountInBars,
     toggleLoop,
     setGroove,

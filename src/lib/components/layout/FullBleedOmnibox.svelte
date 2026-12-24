@@ -262,7 +262,7 @@
     uiStore.closeTuner();
     uiStore.setWorkspaceSurface('editor');
     if (uiStore.activeView === 'chord_view') {
-      uiStore.setActiveView('chords');
+      uiStore.setActiveView(uiStore.fingerstyleEnabled ? 'combined_3in1' : 'chords');
     }
   }
 
