@@ -500,4 +500,47 @@ describe('Project, Section & Chord Authoring Workflow', () => {
     expect(audioStore.isPlaying).toBe(false);
     expect(audioStore.activeChordId).toBeNull();
   });
+
+  it('includes Christmas and New Years standards across multiple genres with aligned fingerstyle melodies', () => {
+    const christmasSongs = searchSongs('christmas');
+    const newYearSongs = searchSongs('new year');
+    expect(christmasSongs.length).toBeGreaterThanOrEqual(7);
+    expect(newYearSongs.length).toBeGreaterThanOrEqual(3);
+    expect(searchSongs('chestnuts').some((s) => s.id === 'song-christmas-song')).toBe(true);
+    expect(searchSongs('auld lang syne').some((s) => s.id === 'song-auld-lang-syne')).toBe(true);
+    expect(searchSongs('feliz navidad').some((s) => s.id === 'song-feliz-navidad')).toBe(true);
+    expect(searchSongs('silent night').some((s) => s.id === 'song-silent-night')).toBe(true);
+    expect(searchProgressions('christmas').results.length).toBeGreaterThanOrEqual(1);
+    expect(searchProgressions('new year').results.length).toBeGreaterThanOrEqual(1);
+
+    const std: [string, string, string, string, string, string] = ['E2', 'A2', 'D3', 'G3', 'B3', 'E4'];
+    const holidayIds = [
+      'song-christmas-song',
+      'song-merry-little-christmas',
+      'song-white-christmas',
+      'song-silent-night',
+      'song-winter-wonderland',
+      'song-jingle-bell-rock',
+      'song-feliz-navidad',
+      'song-auld-lang-syne',
+      'song-new-years-eve',
+      'song-let-it-snow'
+    ];
+    for (const id of holidayIds) {
+      const rec = OFFLINE_SONG_CATALOG.find((s) => s.id === id);
+      expect(rec, id).toBeDefined();
+      if (!rec) continue;
+      for (const sec of rec.sections) {
+        const chordCount = parseChordTranscript(sec.progression).sections.flatMap((s) => s.chords).length;
+        expect(sec.melody?.length, `${rec.id} / ${sec.id}`).toBe(chordCount);
+      }
+      const chart = generateChartFromSong(rec, {
+        tuningPreset: 'standard',
+        tuning: std,
+        voiceLeadingMode: 'auto'
+      });
+      const first = chart.sections[0].chords[0];
+      expect(first.melodyNotes?.length).toBeGreaterThanOrEqual(1);
+    }
+  });
 });

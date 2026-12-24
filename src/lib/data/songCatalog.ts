@@ -1525,5 +1525,575 @@ export const OFFLINE_SONG_CATALOG: SongProgressionRecord[] = [
     sections: [
       { id: 'ax-a', label: 'Chorus', bars: 4, progression: '| C | G | Am | F |' }
     ]
+  },
+  {
+    id: 'song-christmas-song',
+    title: 'The Christmas Song (Chestnuts Roasting)',
+    aliases: ['Chestnuts Roasting On An Open Fire', 'Mel Torme', 'Nat King Cole', 'xmas', 'holiday'],
+    artist: 'Mel Tormé & Robert Wells',
+    style: 'jazz_standard',
+    defaultKey: 'Eb',
+    defaultBpm: 68,
+    timeSignature: '4/4',
+    form: 'AABA (32 bars)',
+    tags: ['christmas', 'xmas', 'holiday', 'jazz', 'ballad', 'fingerstyle'],
+    sections: [
+      {
+        id: 'cs-a1',
+        label: 'A1 Section (Chestnuts Roasting)',
+        bars: 8,
+        progression: '| Ebmaj7 | Fm7 Bb7 | Ebmaj7 Ab7 | Gm7 C7 | Fm7 Bb7 | Gm7 C7 | Fm7 Bb7 | Ebmaj7 |',
+        melody: [
+          m(['Eb4', 1, 2], ['Bb4', 3, 2]),
+          m(['Ab4', 1, 2], ['G4', 3, 1], ['F4', 4, 1]),
+          m(['Eb4', 1, 4]),
+          m(['G4', 1, 2], ['Bb4', 3, 2]),
+          m(['C5', 1, 2], ['Eb5', 3, 2]),
+          m(['D5', 1, 2], ['C5', 3, 2]),
+          m(['Bb4', 1, 4]),
+          m(['G4', 1, 4]),
+          m(['Ab4', 1, 2], ['F4', 3, 2]),
+          m(['D4', 1, 2], ['F4', 3, 2]),
+          m(['G4', 1, 2], ['Bb4', 3, 2]),
+          m(['E4', 1, 2], ['G4', 3, 2]),
+          m(['F4', 1, 2], ['D4', 3, 2]),
+          m(['Eb4', 1, 4])
+        ]
+      },
+      {
+        id: 'cs-b',
+        label: 'Bridge (Tiny Tots With Their Eyes All Aglow)',
+        bars: 8,
+        progression: '| Bbm7 | Eb7 | Abmaj7 | % | Abm7 | Db7 | Ebmaj7 | Bb7 |',
+        melody: [
+          m(['Db5', 1, 1], ['C5', 2, 1], ['Bb4', 3, 1], ['Ab4', 4, 1]),
+          m(['G4', 1, 2], ['Bb4', 3, 2]),
+          m(['C5', 1, 3], ['Eb5', 4, 1]),
+          m(['C5', 1, 4]),
+          m(['B4', 1, 1], ['Bb4', 2, 1], ['Ab4', 3, 1], ['Gb4', 4, 1]),
+          m(['F4', 1, 2], ['Ab4', 3, 2]),
+          m(['G4', 1, 2], ['Bb4', 3, 2]),
+          m(['F4', 1, 2], ['D4', 3, 2])
+        ]
+      },
+      {
+        id: 'cs-a2',
+        label: 'Final A (Merry Christmas To You)',
+        bars: 8,
+        progression: '| Ebmaj7 | Fm7 Bb7 | Ebmaj7 Ab7 | Gm7 C7 | Fm7 Bb7 | Gm7 C7 | Ebmaj7 | % |',
+        melody: [
+          m(['Eb4', 1, 2], ['Bb4', 3, 2]),
+          m(['Ab4', 1, 2], ['G4', 3, 1], ['F4', 4, 1]),
+          m(['Eb4', 1, 4]),
+          m(['G4', 1, 2], ['Bb4', 3, 2]),
+          m(['C5', 1, 2], ['Eb5', 3, 2]),
+          m(['D5', 1, 2], ['C5', 3, 2]),
+          m(['Bb4', 1, 4]),
+          m(['G4', 1, 4]),
+          m(['Ab4', 1, 2], ['F4', 3, 2]),
+          m(['D4', 1, 2], ['F4', 3, 2]),
+          m(['G4', 1, 2], ['Bb4', 3, 2]),
+          m(['Eb5', 1, 4]),
+          m(['Eb4', 1, 4])
+        ]
+      }
+    ]
+  },
+  {
+    id: 'song-merry-little-christmas',
+    title: 'Have Yourself A Merry Little Christmas',
+    aliases: ['Judy Garland', 'Frank Sinatra', 'Christmas ballad', 'xmas', 'holiday'],
+    artist: 'Hugh Martin & Ralph Blane',
+    style: 'jazz_standard',
+    defaultKey: 'C',
+    defaultBpm: 66,
+    timeSignature: '4/4',
+    form: 'AABA (24 bars)',
+    tags: ['christmas', 'xmas', 'holiday', 'jazz', 'ballad', 'fingerstyle'],
+    sections: [
+      {
+        id: 'mlc-a1',
+        label: 'A1 Section',
+        bars: 8,
+        progression: '| Cmaj7 Am7 | Dm7 G7 | Cmaj7 Am7 | Dm7 G7 | Cmaj7 Am7 | Dm7 G7 | Cmaj7 | E7 |',
+        melody: [
+          m(['C4', 1, 2], ['E4', 3, 2]),
+          m(['G4', 1, 2], ['C5', 3, 2]),
+          m(['B4', 1, 1.5], ['A4', 2.5, 1.5], ['G4', 4, 1]),
+          m(['F4', 1, 2], ['D4', 3, 2]),
+          m(['C4', 1, 2], ['E4', 3, 2]),
+          m(['G4', 1, 2], ['C5', 3, 2]),
+          m(['B4', 1, 2], ['A4', 3, 2]),
+          m(['G4', 1, 4]),
+          m(['E4', 1, 2], ['G4', 3, 2]),
+          m(['C5', 1, 2], ['E5', 3, 2]),
+          m(['D5', 1, 2], ['C5', 3, 2]),
+          m(['B4', 1, 2], ['G4', 3, 2]),
+          m(['C5', 1, 4]),
+          m(['B4', 1, 2], ['G#4', 3, 2])
+        ]
+      },
+      {
+        id: 'mlc-b',
+        label: 'Bridge (Here We Are As In Olden Days)',
+        bars: 8,
+        progression: '| Fmaj7 | Em7 | Dm7 | G7 | Am7 | D7 | Dm7 | G7 |',
+        melody: [
+          m(['A4', 1, 2], ['F4', 3, 1], ['G4', 4, 1]),
+          m(['A4', 1, 2], ['G4', 3, 2]),
+          m(['F4', 1, 2], ['E4', 3, 1], ['D4', 4, 1]),
+          m(['G4', 1, 4]),
+          m(['C5', 1, 2], ['B4', 3, 1], ['A4', 4, 1]),
+          m(['F#4', 1, 2], ['A4', 3, 2]),
+          m(['G4', 1, 2], ['F4', 3, 2]),
+          m(['D4', 1, 2], ['B3', 3, 2])
+        ]
+      },
+      {
+        id: 'mlc-a2',
+        label: 'Final A (Someday Soon We All Will Be Together)',
+        bars: 8,
+        progression: '| Cmaj7 Am7 | Dm7 G7 | Cmaj7 Am7 | Dm7 G7 | Fmaj7 | Dm7 G7 | Cmaj7 | % |',
+        melody: [
+          m(['C4', 1, 2], ['E4', 3, 2]),
+          m(['G4', 1, 2], ['C5', 3, 2]),
+          m(['B4', 1, 2], ['A4', 3, 2]),
+          m(['G4', 1, 2], ['F4', 3, 2]),
+          m(['E4', 1, 2], ['G4', 3, 2]),
+          m(['C5', 1, 2], ['A4', 3, 2]),
+          m(['G4', 1, 2], ['F4', 3, 2]),
+          m(['D4', 1, 2], ['G4', 3, 2]),
+          m(['A4', 1, 2], ['C5', 3, 2]),
+          m(['F4', 1, 2], ['D4', 3, 2]),
+          m(['G4', 1, 2], ['B4', 3, 2]),
+          m(['C5', 1, 4]),
+          m(['C5', 1, 4])
+        ]
+      }
+    ]
+  },
+  {
+    id: 'song-white-christmas',
+    title: 'White Christmas',
+    aliases: ['Irving Berlin', 'Bing Crosby', 'xmas', 'holiday'],
+    artist: 'Irving Berlin',
+    style: 'jazz_standard',
+    defaultKey: 'C',
+    defaultBpm: 76,
+    timeSignature: '4/4',
+    form: 'ABAC (32 bars)',
+    tags: ['christmas', 'xmas', 'holiday', 'jazz', 'classic', 'fingerstyle'],
+    sections: [
+      {
+        id: 'wc-a',
+        label: 'A Section (Im Dreaming Of A White Christmas)',
+        bars: 8,
+        progression: '| Cmaj7 | Dm7 G7 | Fmaj7 | G7 | Cmaj7 | Dm7 G7 | Cmaj7 | G7 |',
+        melody: [
+          m(['E4', 1, 4]),
+          m(['F4', 1, 2], ['E4', 3, 2]),
+          m(['D#4', 1, 2], ['E4', 3, 2]),
+          m(['F4', 1, 4]),
+          m(['F#4', 1, 2], ['G4', 3, 2]),
+          m(['G4', 1, 1.5], ['A4', 2.5, 1.5], ['B4', 4, 1]),
+          m(['C5', 1, 1.5], ['D5', 2.5, 1.5], ['C5', 4, 1]),
+          m(['B4', 1, 2], ['A4', 3, 2]),
+          m(['G4', 1, 4]),
+          m(['D4', 1, 2], ['E4', 3, 2])
+        ]
+      },
+      {
+        id: 'wc-b',
+        label: 'B Section (Where The Treetops Glisten)',
+        bars: 8,
+        progression: '| Cmaj7 | C7 | Fmaj7 | Fm6 | Cmaj7 | A7 | Dm7 | G7 |',
+        melody: [
+          m(['E4', 1, 2], ['G4', 3, 2]),
+          m(['C5', 1, 3], ['Bb4', 4, 1]),
+          m(['A4', 1, 2], ['F4', 3, 2]),
+          m(['D5', 1, 2], ['C5', 3, 2]),
+          m(['G4', 1, 4]),
+          m(['A4', 1, 2], ['G4', 3, 2]),
+          m(['F4', 1, 2], ['D4', 3, 2]),
+          m(['G4', 1, 2], ['B4', 3, 2])
+        ]
+      },
+      {
+        id: 'wc-c',
+        label: 'C Section (May Your Days Be Merry & Bright)',
+        bars: 8,
+        progression: '| Cmaj7 | Dm7 G7 | Fmaj7 | G7 | Cmaj7 | Fmaj7 G7 | Cmaj7 | % |',
+        melody: [
+          m(['E4', 1, 4]),
+          m(['F4', 1, 2], ['E4', 3, 2]),
+          m(['D4', 1, 2], ['G4', 3, 2]),
+          m(['A4', 1, 2], ['G4', 3, 2]),
+          m(['G4', 1, 2], ['C5', 3, 2]),
+          m(['B4', 1, 2], ['A4', 3, 2]),
+          m(['A4', 1, 2], ['F4', 3, 2]),
+          m(['G4', 1, 2], ['D5', 3, 2]),
+          m(['C5', 1, 4]),
+          m(['C5', 1, 4])
+        ]
+      }
+    ]
+  },
+  {
+    id: 'song-silent-night',
+    title: 'Silent Night (Stille Nacht)',
+    aliases: ['Stille Nacht', 'Noche de Paz', 'Christmas Carol', '3/4 waltz', 'xmas', 'holiday'],
+    artist: 'Franz Xaver Gruber',
+    style: 'folk',
+    defaultKey: 'C',
+    defaultBpm: 74,
+    timeSignature: '3/4',
+    form: '12-Bar 3/4 Waltz',
+    tags: ['christmas', 'xmas', 'holiday', 'waltz', 'acoustic', 'fingerstyle'],
+    sections: [
+      {
+        id: 'sn-a',
+        label: '3/4 Carol Melody',
+        bars: 12,
+        progression: '| C | % | G7 | C | F | C | F | C | G7 | % | C | G7 C |',
+        melody: [
+          m(['G4', 1, 1.5], ['A4', 2.5, 0.5], ['G4', 3, 1]),
+          m(['E4', 1, 3]),
+          m(['D5', 1, 2], ['D5', 3, 1]),
+          m(['B4', 1, 3]),
+          m(['A4', 1, 2], ['A4', 3, 1]),
+          m(['C5', 1, 1.5], ['B4', 2.5, 0.5], ['A4', 3, 1]),
+          m(['A4', 1, 2], ['A4', 3, 1]),
+          m(['G4', 1, 1.5], ['A4', 2.5, 0.5], ['G4', 3, 1]),
+          m(['D5', 1, 2], ['D5', 3, 1]),
+          m(['F5', 1, 1.5], ['D5', 2.5, 0.5], ['B4', 3, 1]),
+          m(['C5', 1, 3]),
+          m(['G4', 1, 1.5], ['F4', 2.5, 0.5], ['D4', 3, 1]),
+          m(['C4', 1, 3])
+        ]
+      }
+    ]
+  },
+  {
+    id: 'song-winter-wonderland',
+    title: 'Winter Wonderland',
+    aliases: ['Walking in a Winter Wonderland', 'Sleigh bells ring', 'xmas', 'holiday'],
+    artist: 'Felix Bernard & Richard B. Smith',
+    style: 'jazz_standard',
+    defaultKey: 'Eb',
+    defaultBpm: 114,
+    timeSignature: '4/4',
+    form: 'AABA (32 bars)',
+    tags: ['christmas', 'xmas', 'holiday', 'winter', 'jazz', 'swing', 'fingerstyle'],
+    sections: [
+      {
+        id: 'ww-a1',
+        label: 'A1 Section (Sleigh Bells Ring)',
+        bars: 8,
+        progression: '| Ebmaj7 | % | Bb7 | % | Fm7 Bb7 | Fm7 Bb7 | Ebmaj7 | Bb7 |',
+        melody: [
+          m(['Bb4', 1, 2], ['Bb4', 3, 1], ['G4', 4, 1]),
+          m(['Bb4', 1, 4]),
+          m(['Ab4', 1, 2], ['Ab4', 3, 1], ['F4', 4, 1]),
+          m(['Ab4', 1, 4]),
+          m(['G4', 1, 2], ['G4', 3, 2]),
+          m(['F4', 1, 2], ['F4', 3, 2]),
+          m(['Eb4', 1, 2], ['G4', 3, 2]),
+          m(['Ab4', 1, 2], ['Bb4', 3, 2]),
+          m(['Eb4', 1, 4]),
+          m(['Bb4', 1, 2], ['G4', 3, 2])
+        ]
+      },
+      {
+        id: 'ww-b',
+        label: 'Bridge (In The Meadow We Can Build A Snowman)',
+        bars: 8,
+        progression: '| G | D7 | G | D7 | Bb | F7 | Bb | Bb7 |',
+        melody: [
+          m(['B4', 1, 1], ['G4', 2, 1], ['B4', 3, 1], ['D5', 4, 1]),
+          m(['C5', 1, 2], ['A4', 3, 2]),
+          m(['B4', 1, 2], ['G4', 3, 2]),
+          m(['D5', 1, 4]),
+          m(['D5', 1, 1], ['Bb4', 2, 1], ['D5', 3, 1], ['F5', 4, 1]),
+          m(['Eb5', 1, 2], ['C5', 3, 2]),
+          m(['D5', 1, 2], ['Bb4', 3, 2]),
+          m(['Bb4', 1, 2], ['Ab4', 3, 2])
+        ]
+      },
+      {
+        id: 'ww-a2',
+        label: 'Final A (Walking In A Winter Wonderland)',
+        bars: 8,
+        progression: '| Ebmaj7 | % | Bb7 | % | Fm7 Bb7 | Fm7 Bb7 | Ebmaj7 | % |',
+        melody: [
+          m(['Bb4', 1, 2], ['Bb4', 3, 1], ['G4', 4, 1]),
+          m(['Bb4', 1, 4]),
+          m(['Ab4', 1, 2], ['Ab4', 3, 1], ['F4', 4, 1]),
+          m(['Ab4', 1, 4]),
+          m(['G4', 1, 2], ['Eb4', 3, 2]),
+          m(['F4', 1, 2], ['D4', 3, 2]),
+          m(['G4', 1, 2], ['Eb4', 3, 2]),
+          m(['F4', 1, 2], ['D4', 3, 2]),
+          m(['Eb4', 1, 4]),
+          m(['Eb4', 1, 4])
+        ]
+      }
+    ]
+  },
+  {
+    id: 'song-jingle-bell-rock',
+    title: 'Jingle Bell Rock',
+    aliases: ['Bobby Helms', 'Christmas rock', 'xmas', 'holiday'],
+    artist: 'Bobby Helms',
+    style: 'pop_rock',
+    defaultKey: 'D',
+    defaultBpm: 122,
+    timeSignature: '4/4',
+    form: '16-Bar Swing/Rockabilly',
+    tags: ['christmas', 'xmas', 'holiday', 'swing', 'rockabilly', 'fingerstyle'],
+    sections: [
+      {
+        id: 'jbr-a',
+        label: 'Verse (Jingle Bell Swing)',
+        bars: 8,
+        progression: '| D | Dmaj7 | D6 | Dmaj7 | Em7 | A7 | Em7 | A7 |',
+        melody: [
+          m(['B4', 1, 1], ['B4', 2, 1], ['B4', 3, 2]),
+          m(['A4', 1, 1], ['A4', 2, 1], ['A4', 3, 2]),
+          m(['G4', 1, 1], ['A4', 2, 1], ['F#4', 3, 2]),
+          m(['A4', 1, 4]),
+          m(['G4', 1, 1], ['A4', 2, 1], ['B4', 3, 2]),
+          m(['G4', 1, 1], ['A4', 2, 1], ['E4', 3, 2]),
+          m(['F#4', 1, 2], ['G4', 3, 2]),
+          m(['A4', 1, 4])
+        ]
+      },
+      {
+        id: 'jbr-b',
+        label: 'Chorus (What A Bright Time)',
+        bars: 8,
+        progression: '| D | % | D7 | % | G | Gm | D A7 | D |',
+        melody: [
+          m(['B4', 1, 1], ['B4', 2, 1], ['B4', 3, 2]),
+          m(['A4', 1, 1], ['A4', 2, 1], ['A4', 3, 2]),
+          m(['F#4', 1, 2], ['G4', 3, 1], ['A4', 4, 1]),
+          m(['C5', 1, 4]),
+          m(['B4', 1, 2], ['G4', 3, 2]),
+          m(['Bb4', 1, 2], ['G4', 3, 2]),
+          m(['F#4', 1, 2], ['A4', 3, 2]),
+          m(['E4', 1, 2], ['G4', 3, 2]),
+          m(['D4', 1, 4])
+        ]
+      }
+    ]
+  },
+  {
+    id: 'song-feliz-navidad',
+    title: 'Feliz Navidad',
+    aliases: ['Jose Feliciano', 'Spanish Christmas', 'Prospero Ano', 'New Year', 'xmas', 'holiday'],
+    artist: 'José Feliciano',
+    style: 'bossa_nova',
+    defaultKey: 'D',
+    defaultBpm: 144,
+    timeSignature: '4/4',
+    form: '16-Bar Latin Holiday Standard',
+    tags: ['christmas', 'xmas', 'new-year', 'holiday', 'spanish', 'latin', 'fingerstyle'],
+    sections: [
+      {
+        id: 'fn-a',
+        label: 'Chorus (Feliz Navidad / Próspero Año)',
+        bars: 8,
+        progression: '| G | A7 | D | Bm | G | A7 | D | % |',
+        melody: [
+          m(['D4', 1, 1], ['G4', 2, 1], ['G4', 3, 1], ['F#4', 4, 1]),
+          m(['E4', 1, 2], ['G4', 3, 2]),
+          m(['F#4', 1, 4]),
+          m(['D4', 1, 2], ['B4', 3, 2]),
+          m(['G4', 1, 1], ['G4', 2, 1], ['F#4', 3, 1], ['G4', 4, 1]),
+          m(['E4', 1, 2], ['A4', 3, 2]),
+          m(['F#4', 1, 4]),
+          m(['D4', 1, 4])
+        ]
+      },
+      {
+        id: 'fn-b',
+        label: 'Verse (I Wanna Wish You A Merry Christmas)',
+        bars: 8,
+        progression: '| G | A7 | D | Bm | G | A7 | D | % |',
+        melody: [
+          m(['B4', 1, 1], ['B4', 2, 1], ['B4', 3, 1], ['A4', 4, 1]),
+          m(['G4', 1, 1], ['A4', 2, 1], ['E4', 3, 2]),
+          m(['F#4', 1, 2], ['A4', 3, 2]),
+          m(['B4', 1, 2], ['F#4', 3, 2]),
+          m(['G4', 1, 1], ['B4', 2, 1], ['D5', 3, 1], ['C#5', 4, 1]),
+          m(['B4', 1, 2], ['A4', 3, 2]),
+          m(['D5', 1, 4]),
+          m(['A4', 1, 2], ['F#4', 3, 2])
+        ]
+      }
+    ]
+  },
+  {
+    id: 'song-auld-lang-syne',
+    title: "Auld Lang Syne (New Year's Classic)",
+    aliases: ['New Year', 'New Years Eve', 'New Years', 'Should auld acquaintance', 'holiday'],
+    artist: 'Robert Burns / Traditional',
+    style: 'folk',
+    defaultKey: 'F',
+    defaultBpm: 84,
+    timeSignature: '4/4',
+    form: '16-Bar New Year Standard',
+    tags: ['new-year', 'new-years', 'holiday', 'folk', 'classic', 'fingerstyle'],
+    sections: [
+      {
+        id: 'als-a',
+        label: 'Verse (Should Auld Acquaintance)',
+        bars: 8,
+        progression: '| F | C7 | Dm | Bb | F | C7 | Bb C7 | F |',
+        melody: [
+          m(['F4', 1, 1.5], ['F4', 2.5, 0.5], ['F4', 3, 1], ['A4', 4, 1]),
+          m(['G4', 1, 1.5], ['F4', 2.5, 0.5], ['G4', 3, 1], ['A4', 4, 1]),
+          m(['F4', 1, 1.5], ['F4', 2.5, 0.5], ['A4', 3, 1], ['C5', 4, 1]),
+          m(['D5', 1, 3], ['D5', 4, 1]),
+          m(['C5', 1, 1.5], ['A4', 2.5, 0.5], ['A4', 3, 1], ['F4', 4, 1]),
+          m(['G4', 1, 1.5], ['F4', 2.5, 0.5], ['G4', 3, 1], ['A4', 4, 1]),
+          m(['F4', 1, 2], ['D4', 3, 2]),
+          m(['D4', 1, 2], ['C4', 3, 2]),
+          m(['F4', 1, 4])
+        ]
+      },
+      {
+        id: 'als-b',
+        label: 'Chorus (For Auld Lang Syne)',
+        bars: 8,
+        progression: '| F | C7 | Dm | Bb | F | C7 | Bb C7 | F |',
+        melody: [
+          m(['D5', 1, 2], ['C5', 3, 1], ['A4', 4, 1]),
+          m(['G4', 1, 1.5], ['F4', 2.5, 0.5], ['G4', 3, 1], ['A4', 4, 1]),
+          m(['D5', 1, 2], ['C5', 3, 1], ['A4', 4, 1]),
+          m(['D5', 1, 3], ['F5', 4, 1]),
+          m(['C5', 1, 1.5], ['A4', 2.5, 0.5], ['A4', 3, 1], ['F4', 4, 1]),
+          m(['G4', 1, 1.5], ['F4', 2.5, 0.5], ['G4', 3, 1], ['A4', 4, 1]),
+          m(['F4', 1, 2], ['D4', 3, 2]),
+          m(['D4', 1, 2], ['C4', 3, 2]),
+          m(['F4', 1, 4])
+        ]
+      }
+    ]
+  },
+  {
+    id: 'song-new-years-eve',
+    title: "What Are You Doing New Year's Eve?",
+    aliases: ['Frank Loesser', 'Ella Fitzgerald', 'Nancy Wilson', 'New Year', 'New Years Eve', 'holiday'],
+    artist: 'Frank Loesser',
+    style: 'jazz_standard',
+    defaultKey: 'F',
+    defaultBpm: 74,
+    timeSignature: '4/4',
+    form: 'AABA (32 bars)',
+    tags: ['new-year', 'new-years', 'holiday', 'jazz', 'ballad', 'fingerstyle'],
+    sections: [
+      {
+        id: 'nye-a1',
+        label: 'A1 Section (Maybe Its Much Too Early)',
+        bars: 8,
+        progression: '| Fmaj7 | F#dim7 | Gm7 | C7 | Fmaj7 D7 | Gm7 C7 | Fmaj7 Bb7 | Fmaj7 C7 |',
+        melody: [
+          m(['C4', 1, 1], ['F4', 2, 1], ['A4', 3, 2]),
+          m(['A4', 1, 2], ['C5', 3, 2]),
+          m(['Bb4', 1, 2], ['G4', 3, 2]),
+          m(['G4', 1, 2], ['Bb4', 3, 2]),
+          m(['A4', 1, 2], ['F4', 3, 2]),
+          m(['F#4', 1, 2], ['A4', 3, 2]),
+          m(['G4', 1, 2], ['F4', 3, 2]),
+          m(['E4', 1, 2], ['G4', 3, 2]),
+          m(['A4', 1, 2], ['F4', 3, 2]),
+          m(['Ab4', 1, 2], ['F4', 3, 2]),
+          m(['F4', 1, 2], ['A4', 3, 2]),
+          m(['G4', 1, 2], ['Bb4', 3, 2])
+        ]
+      },
+      {
+        id: 'nye-b',
+        label: 'Bridge (When The Bells Begin To Ring)',
+        bars: 8,
+        progression: '| Bbm7 | Eb7 | Abmaj7 | % | Gm7 | C7 | Gm7 | C7 |',
+        melody: [
+          m(['Db5', 1, 2], ['Bb4', 3, 2]),
+          m(['G4', 1, 2], ['Eb4', 3, 2]),
+          m(['Eb5', 1, 2], ['C5', 3, 2]),
+          m(['Ab4', 1, 4]),
+          m(['D5', 1, 2], ['Bb4', 3, 2]),
+          m(['G4', 1, 2], ['E4', 3, 2]),
+          m(['C5', 1, 2], ['Bb4', 3, 2]),
+          m(['G4', 1, 2], ['E4', 3, 2])
+        ]
+      },
+      {
+        id: 'nye-a2',
+        label: 'Final A (What Are You Doing New Years Eve?)',
+        bars: 8,
+        progression: '| Fmaj7 | F#dim7 | Gm7 | C7 | Fmaj7 D7 | Gm7 C7 | Fmaj7 | % |',
+        melody: [
+          m(['C4', 1, 1], ['F4', 2, 1], ['A4', 3, 2]),
+          m(['A4', 1, 2], ['C5', 3, 2]),
+          m(['Bb4', 1, 2], ['G4', 3, 2]),
+          m(['G4', 1, 2], ['Bb4', 3, 2]),
+          m(['A4', 1, 2], ['F4', 3, 2]),
+          m(['F#4', 1, 2], ['A4', 3, 2]),
+          m(['G4', 1, 2], ['D4', 3, 2]),
+          m(['E4', 1, 2], ['G4', 3, 2]),
+          m(['F4', 1, 4]),
+          m(['F4', 1, 4])
+        ]
+      }
+    ]
+  },
+  {
+    id: 'song-let-it-snow',
+    title: 'Let It Snow! Let It Snow! Let It Snow!',
+    aliases: ['Dean Martin', 'Frank Sinatra', 'Let It Snow', 'winter', 'xmas', 'holiday'],
+    artist: 'Jule Styne & Sammy Cahn',
+    style: 'jazz_standard',
+    defaultKey: 'F',
+    defaultBpm: 134,
+    timeSignature: '4/4',
+    form: 'AABA Swing Standard',
+    tags: ['christmas', 'xmas', 'holiday', 'winter', 'jazz', 'swing', 'fingerstyle'],
+    sections: [
+      {
+        id: 'lis-a',
+        label: 'A Section (Oh The Weather Outside Is Frightful)',
+        bars: 8,
+        progression: '| F | C7 | F | % | Gm7 | C7 | F | C7 |',
+        melody: [
+          m(['C4', 1, 1], ['C4', 2, 1], ['C5', 3, 1], ['C5', 4, 1]),
+          m(['Bb4', 1, 2], ['A4', 3, 1], ['G4', 4, 1]),
+          m(['F4', 1, 4]),
+          m(['C4', 1, 2], ['C4', 3, 2]),
+          m(['G4', 1, 2], ['F4', 3, 2]),
+          m(['G4', 1, 2], ['F4', 3, 2]),
+          m(['A4', 1, 2], ['F4', 3, 2]),
+          m(['G4', 1, 2], ['E4', 3, 2])
+        ]
+      },
+      {
+        id: 'lis-b',
+        label: 'Bridge (When We Finally Kiss Goodnight)',
+        bars: 8,
+        progression: '| Cmaj7 | Dm7 G7 | Cmaj7 | Dm7 G7 | Cmaj7 | D7 | Gm7 | C7 |',
+        melody: [
+          m(['E4', 1, 1], ['G4', 2, 1], ['C5', 3, 2]),
+          m(['B4', 1, 2], ['A4', 3, 2]),
+          m(['G4', 1, 4]),
+          m(['F4', 1, 2], ['D4', 3, 2]),
+          m(['E4', 1, 1], ['G4', 2, 1], ['C5', 3, 2]),
+          m(['A4', 1, 2], ['F#4', 3, 2]),
+          m(['G4', 1, 2], ['F4', 3, 2]),
+          m(['E4', 1, 2], ['C4', 3, 2]),
+          m(['F4', 1, 2], ['A4', 3, 2]),
+          m(['G4', 1, 2], ['Bb4', 3, 2])
+        ]
+      }
+    ]
   }
 ];

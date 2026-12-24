@@ -461,5 +461,31 @@ export const OFFLINE_PROGRESSION_CATALOG: ProgressionTemplate[] = [
     description: 'Classic 1950s ballad and soul progression.',
     progression: '| G | Em | C | D |',
     tags: ['pop', 'soul', 'beginner']
+  },
+  {
+    id: 'prog-holiday-jazz-ballad',
+    title: 'Holiday Jazz Ballad (IΔ7–vi7–ii7–V7–IΔ7–IV7)',
+    roman: 'IΔ7 → vi7 → ii7 → V7 → iii7 → VI7',
+    aliases: ['christmas', 'xmas', 'holiday', 'merry little christmas', 'chestnuts'],
+    category: 'Jazz',
+    defaultKey: 'C',
+    isMinor: false,
+    defaultBpm: 72,
+    description: 'Lush holiday jazz chord-melody progression with warm secondary dominants.',
+    progression: '| Cmaj7 Am7 | Dm7 G7 | Em7 A7 | Dm7 G7 |',
+    tags: ['christmas', 'holiday', 'jazz', 'ballad']
+  },
+  {
+    id: 'prog-new-years-anthem',
+    title: "New Year's Eve Turnaround (I–V7–vi–IV)",
+    roman: 'I → V7 → vi → IV → I → V7',
+    aliases: ['new year', 'new years', 'auld lang syne', 'holiday'],
+    category: 'Soul / Pop',
+    defaultKey: 'F',
+    isMinor: false,
+    defaultBpm: 84,
+    description: 'Warm seasonal cadence inspired by Auld Lang Syne and classic year-end singalongs.',
+    progression: '| F | C7 | Dm | Bb | F | C7 | Bb C7 | F |',
+    tags: ['new-year', 'holiday', 'folk', 'ballad']
   }
 ];
