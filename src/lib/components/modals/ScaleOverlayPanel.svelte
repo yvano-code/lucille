@@ -162,7 +162,7 @@
 
 <aside class="theory-inspector" aria-label="Scale overlay and Barry Harris harmony inspector">
   <header class="inspector-header">
-    <div>
+    <div class="inspector-head-main">
       <h2 class="inspector-title">Scale &amp; Harmony Workbench</h2>
       <p class="inspector-subtitle">
         {#if chartStore.selectedChord}
@@ -197,7 +197,7 @@
           class={['tab-pill', activeTab === 'groove' && 'is-active']}
           onclick={() => (activeTab = 'groove')}
         >
-          Subs, Bass &amp; Rhythm
+          Subs &amp; Rhythm
         </button>
       </div>
     </div>
@@ -265,7 +265,8 @@
           {/each}
         </div>
 
-        <div class="fretboard-scroll">
+        <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+        <div class="fretboard-scroll" role="region" aria-label="12-fret arpeggio fretboard" tabindex="0">
           <div class="fret-grid">
             <div class="fret-numbers-row">
               {#each FRETS as fret (fret)}
@@ -491,7 +492,8 @@
         {/each}
       </div>
 
-      <div class="fretboard-scroll">
+      <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+      <div class="fretboard-scroll" role="region" aria-label="12-fret scale fretboard" tabindex="0">
         <div class="fret-grid">
           <div class="fret-numbers-row">
             {#each FRETS as fret (fret)}
@@ -535,7 +537,8 @@
         </div>
       </div>
 
-      <div class="table-scroll">
+      <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+      <div class="table-scroll" role="region" aria-label="Barry Harris 8-note harmony table" tabindex="0">
         <table class="bh-table">
           <thead>
             <tr>
@@ -613,6 +616,11 @@
     gap: var(--space-3);
     padding: var(--space-4);
     border-block-end: 1px solid var(--border-subtle);
+  }
+
+  .inspector-head-main {
+    min-inline-size: 0;
+    flex: 1;
   }
 
   .inspector-title {
@@ -1145,15 +1153,61 @@
     font-weight: 700;
   }
 
-  @media (max-width: 640px) {
+  @media (max-width: 767px), ((max-width: 960px) and (max-height: 540px) and (pointer: coarse)) {
     .theory-inspector {
       border-inline-start: 0;
+      inline-size: 100%;
+    }
+
+    .inspector-header {
       padding: 12px;
+    }
+
+    .close-btn {
+      display: none;
+    }
+
+    .inspector-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      inline-size: 100%;
+      margin-block-start: 10px;
+      padding: 3px;
+      border-radius: 10px;
+    }
+
+    .tab-pill {
+      min-block-size: 36px;
+      padding: 4px 6px;
+      font-size: 0.75rem;
+      border-radius: 7px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .inspector-content {
+      padding: 12px 12px 20px;
+      gap: 16px;
+    }
+
+    .bh-tab,
+    .suggestion-chip,
+    .apply-sub-btn {
+      min-block-size: 34px;
+      padding-inline: 10px;
+      font-size: 0.75rem;
+    }
+
+    .play-scale-btn {
+      min-block-size: 38px;
+      padding-inline: 14px;
     }
 
     .panel-select,
     .euc-controls input {
       font-size: 16px;
+      min-block-size: 38px;
     }
   }
 </style>

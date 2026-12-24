@@ -329,4 +329,35 @@ describe('Project, Section & Chord Authoring Workflow', () => {
       expect(generated.sections[0]?.chords.length).toBeGreaterThan(0);
     }
   });
+
+  it('switches cleanly between mobile bottom tabs including Tuner, Harmony, Parser, and Projects', () => {
+    uiStore.openSearch();
+    uiStore.selectMobileTab('tuner');
+    expect(uiStore.tunerOpen).toBe(true);
+    expect(uiStore.searchOpen).toBe(false);
+    expect(uiStore.activeMobileTab).toBe('tuner');
+
+    uiStore.selectMobileTab('theory');
+    expect(uiStore.tunerOpen).toBe(false);
+    expect(uiStore.inspectorTab).toBe('theory');
+    expect(uiStore.workspaceSurface).toBe('editor');
+    expect(uiStore.activeMobileTab).toBe('theory');
+
+    uiStore.selectMobileTab('paste');
+    expect(uiStore.tunerOpen).toBe(false);
+    expect(uiStore.inspectorTab).toBe('parser');
+    expect(uiStore.activeMobileTab).toBe('paste');
+
+    uiStore.selectMobileTab('projects');
+    expect(uiStore.tunerOpen).toBe(false);
+    expect(uiStore.inspectorTab).toBe('none');
+    expect(uiStore.workspaceSurface).toBe('library');
+    expect(uiStore.activeMobileTab).toBe('projects');
+
+    uiStore.selectMobileTab('chart');
+    expect(uiStore.tunerOpen).toBe(false);
+    expect(uiStore.inspectorTab).toBe('none');
+    expect(uiStore.workspaceSurface).toBe('editor');
+    expect(uiStore.activeMobileTab).toBe('chart');
+  });
 });

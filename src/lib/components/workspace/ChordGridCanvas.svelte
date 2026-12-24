@@ -1566,18 +1566,30 @@
     }
   }
 
-  @media (max-width: 639px) {
+  @media (max-width: 767px), ((max-width: 960px) and (max-height: 540px) and (pointer: coarse)) {
     .canvas-root {
-      padding: var(--space-3);
-      gap: var(--space-4);
+      padding: 10px 12px 20px;
+      gap: 14px;
     }
 
     .chart-header {
-      gap: var(--space-2);
+      gap: 10px;
+      padding-block-end: 10px;
     }
 
     .chart-controls {
-      gap: var(--space-2);
+      inline-size: 100%;
+      gap: 6px;
+    }
+
+    .accent-pill-btn,
+    .subtle-toggle,
+    .vl-select {
+      min-block-size: 36px;
+    }
+
+    .vl-select {
+      font-size: 16px;
     }
 
     .cols-control {
@@ -1596,6 +1608,18 @@
 
     .composer-input {
       font-size: 16px;
+      min-block-size: 40px;
+    }
+
+    .diatonic-chip {
+      min-block-size: 34px;
+      padding-inline: 10px;
+    }
+  }
+
+  @media (min-width: 560px) and (max-width: 960px) and (max-height: 540px) and (pointer: coarse) {
+    .chord-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 

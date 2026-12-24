@@ -12,7 +12,18 @@ const UI_PREFS_STORAGE_KEY = 'lucille_ui_prefs_v1';
 
 export type WorkspaceSurface = 'editor' | 'library';
 export type ProjectModalMode = 'create' | 'edit';
-export type MobileNavTab = 'chart' | 'theory' | 'paste' | 'tuner';
+export type MobileNavTab = 'projects' | 'chart' | 'theory' | 'paste' | 'tuner';
+
+const MOBILE_MEDIA_QUERY =
+  '(max-width: 767px), ((max-width: 960px) and (max-height: 540px) and (pointer: coarse))';
+
+const THEME_SURFACE_COLORS: Record<ThemePreference, string> = {
+  lucille: '#100f13',
+  'warm-paper': '#ebe3cf',
+  'acoustic-daylight': '#f0f0ee',
+  'studio-dark': '#191c21',
+  'sunburst-vintage': '#211713'
+};
 
 export interface InlineComposerRequest {
   sectionId: string;
@@ -91,10 +102,14 @@ function getInitialPrefs(): PersistedUiPrefs {
 function applyThemeToDocument(theme: ThemePreference): void {
   if (typeof document === 'undefined') return;
   const meta = document.querySelector('meta[name="color-scheme"]');
+  const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+  const appleStatusMeta = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
   const root = document.documentElement;
   const baseScheme =
     theme === 'warm-paper' || theme === 'acoustic-daylight' ? 'light' : 'dark';
   meta?.setAttribute('content', baseScheme);
+  themeColorMeta?.setAttribute('content', THEME_SURFACE_COLORS[theme] ?? '#100f13');
+  appleStatusMeta?.setAttribute('content', baseScheme === 'light' ? 'default' : 'black');
   root.dataset.theme = theme;
   try {
     localStorage.setItem(SCHEME_STORAGE_KEY, baseScheme);
@@ -111,6 +126,20 @@ function createUiStore() {
   const initialGlass = getInitialGlass();
   applyThemeToDocument(initialTheme);
   applyGlassToDocument(initialGlass);
+
+  let isMobileViewport = $state(
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia(MOBILE_MEDIA_QUERY).matches
+      : false
+  );
+  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+    const mq = window.matchMedia(MOBILE_MEDIA_QUERY);
+    const updateMobile = () => {
+      isMobileViewport = mq.matches;
+    };
+    mq.addEventListener?.('change', updateMobile);
+    window.addEventListener('resize', updateMobile, { passive: true });
+  }
 
   let sidebarOpen = $state(isWideDesktop);
   let focusMode = $state(false);
@@ -218,6 +247,7 @@ function createUiStore() {
 
   function openTuner() {
     tunerOpen = true;
+    searchOpen = false;
   }
 
   function closeTuner() {
@@ -264,11 +294,18 @@ function createUiStore() {
   }
 
   function selectMobileTab(tab: MobileNavTab) {
+    searchOpen = false;
+    sidebarOpen = false;
     if (tab === 'tuner') {
       tunerOpen = true;
       return;
     }
     tunerOpen = false;
+    if (tab === 'projects') {
+      inspectorTab = 'none';
+      workspaceSurface = 'library';
+      return;
+    }
     workspaceSurface = 'editor';
     if (tab === 'chart') {
       inspectorTab = 'none';
@@ -280,6 +317,7 @@ function createUiStore() {
   }
 
   return {
+    get isMobileViewport() { return isMobileViewport; },
     get sidebarOpen() { return sidebarOpen; },
     get focusMode() { return focusMode; },
     get activeView() { return activeView; },
@@ -302,6 +340,7 @@ function createUiStore() {
       if (tunerOpen) return 'tuner';
       if (inspectorTab === 'theory') return 'theory';
       if (inspectorTab === 'parser') return 'paste';
+      if (workspaceSurface === 'library') return 'projects';
       return 'chart';
     },
     setTheme,

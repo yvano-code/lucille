@@ -4,8 +4,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#100f13" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" type="image/svg+xml" href="./icon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
@@ -14,7 +15,16 @@
         var storedTheme = localStorage.getItem('lucille_theme_v1');
         var activeTheme = (storedTheme && storedTheme !== 'system' && storedTheme !== 'midnight-stage') ? storedTheme : 'lucille';
         var isLight = activeTheme === 'warm-paper' || activeTheme === 'acoustic-daylight';
+        var themeColors = {
+          'lucille': '#100f13',
+          'warm-paper': '#ebe3cf',
+          'acoustic-daylight': '#f0f0ee',
+          'studio-dark': '#191c21',
+          'sunburst-vintage': '#211713'
+        };
         document.querySelector('meta[name="color-scheme"]').setAttribute('content', isLight ? 'light' : 'dark');
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', themeColors[activeTheme] || '#100f13');
+        document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]').setAttribute('content', isLight ? 'default' : 'black');
         document.documentElement.dataset.theme = activeTheme;
         var storedGlass = localStorage.getItem('lucille_glass_v1');
         document.documentElement.dataset.glass = storedGlass === 'false' ? 'false' : 'true';

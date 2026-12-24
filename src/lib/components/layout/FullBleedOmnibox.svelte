@@ -259,6 +259,7 @@
   });
 
   function ensureChordGridVisible() {
+    uiStore.closeTuner();
     uiStore.setWorkspaceSurface('editor');
     if (uiStore.activeView === 'chord_view') {
       uiStore.setActiveView('chords');
@@ -304,6 +305,7 @@
     if (!activeItem?.chordSymbol) return;
     theoryStore.setArpeggioType(activeItem.arpType ?? 'seventh');
     theoryStore.setBoxFilter(arpBoxStep as BoxPositionFilter);
+    uiStore.closeTuner();
     if (uiStore.inspectorTab !== 'theory') {
       uiStore.setInspectorTab('theory');
     }
@@ -359,6 +361,7 @@
   function handleOpenScale() {
     if (!activeItem?.scale) return;
     theoryStore.applySuggestion(activeItem.scaleRoot ?? 'Bb', activeItem.scale.id);
+    uiStore.closeTuner();
     if (uiStore.inspectorTab !== 'theory') {
       uiStore.setInspectorTab('theory');
     }
@@ -370,6 +373,7 @@
     if (!activeItem?.tag) return;
     libraryStore.clearTagFilters();
     libraryStore.toggleTag(activeItem.tag);
+    uiStore.closeTuner();
     uiStore.setWorkspaceSurface('library');
     closeOmnibox();
   }
@@ -977,31 +981,101 @@
     color: var(--text-muted);
   }
 
-  @media (max-width: 760px) {
-    .omnibox-split {
-      grid-template-columns: 1fr;
+  @media (max-width: 767px), ((max-width: 960px) and (max-height: 540px) and (pointer: coarse)) {
+    .full-bleed-omnibox {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      display: none;
+      block-size: 100dvh;
+      border-block-end: 0;
+      background-color: var(--surface-panel);
     }
 
-    .omnibox-results {
-      border-inline-end: 0;
-      border-block-end: 1px solid var(--border-subtle);
-      max-block-size: 180px;
+    .full-bleed-omnibox.is-open {
+      display: flex;
+      flex-direction: column;
     }
-  }
 
-  @media (max-width: 640px) {
+    .omnibox-collapse-inner {
+      display: flex;
+      flex-direction: column;
+      block-size: 100%;
+      min-block-size: 0;
+      padding-block-start: max(10px, env(safe-area-inset-top, 0px));
+      padding-block-end: max(10px, env(safe-area-inset-bottom, 0px));
+      transform: none;
+    }
+
+    .omnibox-top {
+      flex-shrink: 0;
+      padding: 8px 12px 10px;
+      gap: 10px;
+    }
+
+    .omnibox-input-wrap {
+      flex: 1 1 100%;
+      min-block-size: 42px;
+      padding: 4px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-pill);
+      background-color: var(--surface-card);
+    }
+
     .omnibox-input {
       font-size: 16px;
     }
 
     .omnibox-scopes {
+      flex: 1;
+      max-inline-size: 100%;
       overflow-x: auto;
       flex-wrap: nowrap;
-      padding-bottom: 4px;
+      padding: 3px;
     }
 
     .scope-chip {
       flex-shrink: 0;
+      min-block-size: 32px;
+      padding-inline: 12px;
+    }
+
+    .close-omnibox-btn {
+      min-block-size: 36px;
+      padding-inline: 14px;
+      border-radius: var(--radius-pill);
+    }
+
+    .omnibox-split {
+      flex: 1;
+      min-block-size: 0;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .omnibox-results {
+      flex: 1 0 auto;
+      max-block-size: 44dvh;
+      grid-template-columns: 1fr;
+      padding: 8px 12px;
+      border-inline-end: 0;
+      border-block-end: 1px solid var(--border-subtle);
+    }
+
+    .result-row {
+      min-block-size: 44px;
+    }
+
+    .omnibox-preview {
+      padding: 12px;
+      justify-content: flex-start;
+    }
+
+    .primary-action-btn,
+    .secondary-action-btn {
+      min-block-size: 40px;
     }
   }
 

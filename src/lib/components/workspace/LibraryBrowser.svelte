@@ -1,8 +1,29 @@
 <script lang="ts">
+  import { i18nStore } from '../../i18n/i18nStore.svelte';
   import { libraryStore } from '../../stores/libraryStore.svelte';
   import { uiStore } from '../../stores/uiStore.svelte';
+  import type { SmartViewId } from '../../types/schema';
   import ProjectGridView from './ProjectGridView.svelte';
   import ProjectListView from './ProjectListView.svelte';
+
+  const SMART_VIEWS: { id: SmartViewId; key: string }[] = [
+    { id: 'all', key: 'allCharts' },
+    { id: 'pinned', key: 'pinned' },
+    { id: 'recent', key: 'recent' },
+    { id: 'unfiled', key: 'unfiled' }
+  ];
+
+  let addingCollection = $state(false);
+  let newCollectionName = $state('');
+
+  function submitCollection(e: SubmitEvent) {
+    e.preventDefault();
+    if (newCollectionName.trim()) {
+      libraryStore.createFolder(newCollectionName);
+      newCollectionName = '';
+      addingCollection = false;
+    }
+  }
 
   function handleNewChart() {
     const af = libraryStore.activeFolderId;
@@ -64,6 +85,53 @@
       </button>
     </div>
   </header>
+
+  <section class="compact-scope-bar" aria-label="Smart views and collections">
+    <div class="scope-row">
+      {#each SMART_VIEWS as view (view.id)}
+        <button
+          type="button"
+          class={['scope-pill', libraryStore.activeFolderId === view.id && 'is-active']}
+          onclick={() => libraryStore.setActiveFolder(view.id)}
+        >
+          <span>{i18nStore.t(view.key)}</span>
+          <span class="scope-num tabular-nums">{libraryStore.smartCounts[view.id]}</span>
+        </button>
+      {/each}
+
+      {#each libraryStore.folders as folder (folder.id)}
+        <button
+          type="button"
+          class={['scope-pill', libraryStore.activeFolderId === folder.id && 'is-active']}
+          onclick={() => libraryStore.setActiveFolder(folder.id)}
+        >
+          <span>{folder.name}</span>
+          <span class="scope-num tabular-nums">{libraryStore.folderCounts[folder.id] ?? 0}</span>
+        </button>
+      {/each}
+
+      <button
+        type="button"
+        class="scope-pill scope-add-pill"
+        onclick={() => (addingCollection = !addingCollection)}
+      >
+        + Collection
+      </button>
+    </div>
+
+    {#if addingCollection}
+      <form class="inline-collection-form" onsubmit={submitCollection}>
+        <input
+          type="text"
+          class="filter-input"
+          aria-label="New collection name"
+          placeholder="New collection name…"
+          bind:value={newCollectionName}
+        />
+        <button type="submit" class="new-chart-btn">Add</button>
+      </form>
+    {/if}
+  </section>
 
   {#if libraryStore.selectedTags.length > 0 || libraryStore.searchQuery}
     <div class="active-filters">
@@ -236,9 +304,108 @@
     color: var(--text-muted);
   }
 
+  .compact-scope-bar {
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .scope-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .scope-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-block-size: 32px;
+    padding: 0 11px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-pill);
+    background-color: var(--surface-card);
+    color: var(--text-secondary);
+    font-size: var(--text-micro);
+    font-weight: 600;
+  }
+
+  .scope-pill.is-active {
+    border-color: var(--color-accent);
+    background-color: var(--surface-active);
+    color: var(--color-accent);
+  }
+
+  .scope-add-pill {
+    border-style: dashed;
+  }
+
+  .scope-num {
+    opacity: 0.72;
+  }
+
+  .inline-collection-form {
+    display: flex;
+    gap: 8px;
+  }
+
+  @media (max-width: 1199px) {
+    .compact-scope-bar {
+      display: flex;
+    }
+  }
+
   @media (max-width: 1023px) {
     .browser-root {
       padding: var(--space-4);
+    }
+  }
+
+  @media (max-width: 767px), ((max-width: 960px) and (max-height: 540px) and (pointer: coarse)) {
+    .browser-root {
+      padding: 12px 12px 20px;
+      gap: 12px;
+    }
+
+    .browser-header {
+      align-items: stretch;
+      gap: 10px;
+      padding-block-end: 10px;
+    }
+
+    .browser-actions {
+      inline-size: 100%;
+    }
+
+    .filter-input {
+      flex: 1 1 100%;
+      min-inline-size: 0;
+      min-block-size: 40px;
+      font-size: 16px;
+    }
+
+    .layout-btn,
+    .new-chart-btn {
+      min-block-size: 38px;
+    }
+
+    .new-chart-btn {
+      flex: 1;
+    }
+
+    .back-btn {
+      display: none;
+    }
+
+    .scope-row {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .scope-pill {
+      flex-shrink: 0;
+      min-block-size: 36px;
     }
   }
 </style>

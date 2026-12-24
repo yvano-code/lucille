@@ -27,8 +27,15 @@
     { id: 'combined_3in1', label: '3-in-1' }
   ];
 
-  const theoryOpen = $derived(!uiStore.focusMode && uiStore.inspectorTab === 'theory');
-  const parserOpen = $derived(!uiStore.focusMode && uiStore.inspectorTab === 'parser');
+  const tunerInlineOpen = $derived(
+    uiStore.isMobileViewport && !uiStore.focusMode && uiStore.tunerOpen
+  );
+  const theoryOpen = $derived(
+    !uiStore.focusMode && uiStore.inspectorTab === 'theory' && !tunerInlineOpen
+  );
+  const parserOpen = $derived(
+    !uiStore.focusMode && uiStore.inspectorTab === 'parser' && !tunerInlineOpen
+  );
 
   let chromeDimmed = $state(false);
   let idleTimer: number | null = null;
@@ -68,6 +75,7 @@
   data-focus={uiStore.focusMode ? 'true' : 'false'}
   data-sidebar-open={uiStore.sidebarOpen ? 'true' : 'false'}
   data-theory-open={theoryOpen ? 'true' : 'false'}
+  data-tuner-inline={tunerInlineOpen ? 'true' : 'false'}
 >
   <a href="#main-canvas" class="skip-link visually-hidden">Skip to chord chart</a>
 
@@ -138,6 +146,12 @@
         <ScaleOverlayPanel />
       </div>
     {/if}
+
+    {#if tunerInlineOpen}
+      <div class="shell-tuner">
+        <TunerModal open={true} inlineMode={true} onClose={() => uiStore.closeTuner()} />
+      </div>
+    {/if}
   </div>
 
   <footer class="shell-transport">
@@ -152,7 +166,9 @@
   <TuningModal />
   <ImportExportModal />
   <ProjectModal />
-  <TunerModal open={uiStore.tunerOpen} onClose={() => uiStore.closeTuner()} />
+  {#if !uiStore.isMobileViewport}
+    <TunerModal open={uiStore.tunerOpen} onClose={() => uiStore.closeTuner()} />
+  {/if}
   <OnboardingOverlay />
   <ContextMenu />
 </div>
@@ -183,16 +199,18 @@
     overflow: hidden;
   }
 
-  .app-shell[data-sidebar-open='true'][data-focus='false'] .shell-body {
-    grid-template-columns: var(--sidebar-width) 1fr;
-  }
+  @media (min-width: 1200px) {
+    .app-shell[data-sidebar-open='true'][data-focus='false'] .shell-body {
+      grid-template-columns: var(--sidebar-width) 1fr;
+    }
 
-  .app-shell[data-sidebar-open='false'][data-theory-open='true'][data-focus='false'] .shell-body {
-    grid-template-columns: 1fr minmax(340px, 420px);
-  }
+    .app-shell[data-sidebar-open='false'][data-theory-open='true'][data-focus='false'] .shell-body {
+      grid-template-columns: 1fr minmax(340px, 420px);
+    }
 
-  .app-shell[data-sidebar-open='true'][data-theory-open='true'][data-focus='false'] .shell-body {
-    grid-template-columns: var(--sidebar-width) 1fr minmax(340px, 400px);
+    .app-shell[data-sidebar-open='true'][data-theory-open='true'][data-focus='false'] .shell-body {
+      grid-template-columns: var(--sidebar-width) 1fr minmax(340px, 400px);
+    }
   }
 
   .shell-sidebar {
@@ -201,7 +219,8 @@
     border-inline-end: 1px solid var(--border-subtle);
   }
 
-  .shell-inspector {
+  .shell-inspector,
+  .shell-tuner {
     min-block-size: 0;
     overflow: hidden;
   }
@@ -282,7 +301,7 @@
     }
   }
 
-  @media (max-width: 640px) {
+  @media (max-width: 767px), ((max-width: 960px) and (max-height: 540px) and (pointer: coarse)) {
     .desktop-only-chrome {
       display: none;
     }
@@ -291,11 +310,15 @@
       display: block;
     }
 
+    .shell-main {
+      scroll-padding-bottom: calc(7rem + env(safe-area-inset-bottom, 0px));
+    }
+
     .mobile-view-strip {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 3px;
-      margin: 10px 12px 0;
+      gap: 4px;
+      margin: 8px 12px 0;
       padding: 3px;
       border: 1px solid var(--border-subtle);
       border-radius: 13px;
@@ -303,12 +326,12 @@
     }
 
     .mobile-view-btn {
-      min-block-size: 32px;
+      min-block-size: 36px;
       border: 0;
       border-radius: 10px;
       background: transparent;
       color: var(--text-secondary);
-      font-size: 0.72rem;
+      font-size: 0.75rem;
       font-weight: 600;
     }
 
@@ -321,15 +344,22 @@
       display: none;
     }
 
-    .app-shell[data-theory-open='true'][data-focus='false'] .shell-main {
+    .app-shell[data-theory-open='true'][data-focus='false'] .shell-main,
+    .app-shell[data-tuner-inline='true'][data-focus='false'] .shell-main {
       display: none;
     }
 
-    .app-shell[data-theory-open='true'][data-focus='false'] .shell-inspector {
+    .app-shell[data-tuner-inline='true'][data-focus='false'] .shell-inspector {
+      display: none;
+    }
+
+    .app-shell[data-theory-open='true'][data-focus='false'] .shell-inspector,
+    .app-shell[data-tuner-inline='true'][data-focus='false'] .shell-tuner {
       position: static;
       inset: auto;
       inline-size: 100%;
       block-size: 100%;
+      min-block-size: 0;
       z-index: auto;
       overflow-y: auto;
     }

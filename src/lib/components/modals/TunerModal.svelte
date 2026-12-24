@@ -1,5 +1,7 @@
 <script lang="ts">
+  import { onDestroy } from 'svelte';
   import { Note } from 'tonal';
+  import { guitarSynth } from '../../engine/audioSynth';
   import { isTauriRuntime, tauriInvoke } from '../../engine/storageAdapter';
   import {
     centsBetween,
@@ -22,10 +24,11 @@
 
   interface Props {
     open: boolean;
+    inlineMode?: boolean;
     onClose: () => void;
   }
 
-  let { open, onClose }: Props = $props();
+  let { open, inlineMode = false, onClose }: Props = $props();
 
   let dialogEl: HTMLDialogElement | undefined = $state();
   let dragHandleEl: HTMLButtonElement | undefined = $state();
@@ -142,6 +145,13 @@
   }
 
   $effect(() => {
+    if (inlineMode) {
+      if (!open) {
+        stopMic();
+        stopReferenceTone();
+      }
+      return;
+    }
     if (!dialogEl) return;
     const currentlyOpen = isDialogOpen(dialogEl);
     if (open && !currentlyOpen) {
@@ -161,6 +171,11 @@
         dialogEl.close();
       }
     }
+  });
+
+  onDestroy(() => {
+    stopMic();
+    stopReferenceTone();
   });
 
   $effect(() => {
@@ -207,12 +222,13 @@
       return;
     }
     stopReferenceTone();
+    guitarSynth.setAudioSession('playback');
     const AudioCtx =
       window.AudioContext ||
       (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtx) return;
-    if (!audioCtx) audioCtx = new AudioCtx();
-    if (audioCtx.state === 'suspended') void audioCtx.resume();
+    if (!audioCtx || (audioCtx.state as string) === 'closed') audioCtx = new AudioCtx();
+    if (audioCtx.state !== 'running') void audioCtx.resume();
 
     const osc = audioCtx.createOscillator();
     const g = audioCtx.createGain();
@@ -356,6 +372,7 @@
     }
 
     try {
+      guitarSynth.setAudioSession('play-and-record');
       mediaStream = await navigator.mediaDevices.getUserMedia({
         audio: {
           echoCancellation: false,
@@ -371,8 +388,8 @@
         micError = 'Web Audio API is unavailable in this browser.';
         return;
       }
-      if (!audioCtx) audioCtx = new AudioCtx();
-      if (audioCtx.state === 'suspended') await audioCtx.resume();
+      if (!audioCtx || (audioCtx.state as string) === 'closed') audioCtx = new AudioCtx();
+      if (audioCtx.state !== 'running') await audioCtx.resume();
 
       const source = audioCtx.createMediaStreamSource(mediaStream);
       gainNode = audioCtx.createGain();
@@ -452,6 +469,7 @@
       }
       mediaStream = null;
     }
+    guitarSynth.setAudioSession('playback');
     detectedFreq = null;
     detectedNote = '—';
     centsOffset = 0;
@@ -562,43 +580,41 @@
   }}
 />
 
-<dialog
-  bind:this={dialogEl}
-  popover="manual"
-  class="tuner-dialog"
-  aria-labelledby="tuner-dialog-title"
-  onclose={handleClose}
->
+{#snippet tunerPanel()}
   <div class="tuner-panel">
     <header class="tuner-header">
       <div class="tuner-title-wrap">
-        <button
-          bind:this={dragHandleEl}
-          type="button"
-          class={['drag-handle', isDragging && 'is-dragging']}
-          aria-label="Move tuner panel. Drag or use arrow keys."
-          title="Drag or use arrow keys to move"
-          onpointerdown={handleHeaderPointerDown}
-          onpointermove={handleHeaderPointerMove}
-          onlostpointercapture={handleHeaderLostCapture}
-          onkeydown={handleDragHandleKeydown}
-        >
-          <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="9" cy="6" r="1.2" /><circle cx="15" cy="6" r="1.2" />
-            <circle cx="9" cy="12" r="1.2" /><circle cx="15" cy="12" r="1.2" />
-            <circle cx="9" cy="18" r="1.2" /><circle cx="15" cy="18" r="1.2" />
-          </svg>
-        </button>
+        {#if !inlineMode}
+          <button
+            bind:this={dragHandleEl}
+            type="button"
+            class={['drag-handle', isDragging && 'is-dragging']}
+            aria-label="Move tuner panel. Drag or use arrow keys."
+            title="Drag or use arrow keys to move"
+            onpointerdown={handleHeaderPointerDown}
+            onpointermove={handleHeaderPointerMove}
+            onlostpointercapture={handleHeaderLostCapture}
+            onkeydown={handleDragHandleKeydown}
+          >
+            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="9" cy="6" r="1.2" /><circle cx="15" cy="6" r="1.2" />
+              <circle cx="9" cy="12" r="1.2" /><circle cx="15" cy="12" r="1.2" />
+              <circle cx="9" cy="18" r="1.2" /><circle cx="15" cy="18" r="1.2" />
+            </svg>
+          </button>
+        {/if}
         <div>
           <h2 id="tuner-dialog-title" class="tuner-title">Guitar &amp; Chromatic Tuner</h2>
           <p class="tuner-subtitle">
-            Moveable · Resizable · A4 = {a4Hz} Hz
+            {inlineMode ? `A4 = ${a4Hz} Hz · ${activeStrings.join(' ')}` : `Moveable · Resizable · A4 = ${a4Hz} Hz`}
           </p>
         </div>
       </div>
-      <button type="button" class="close-btn" aria-label="Close tuner" onclick={handleClose}>
-        ×
-      </button>
+      {#if !inlineMode}
+        <button type="button" class="close-btn" aria-label="Close tuner" onclick={handleClose}>
+          ×
+        </button>
+      {/if}
     </header>
     <div class="visually-hidden" aria-live="polite">{moveAnnouncement}</div>
 
@@ -863,9 +879,33 @@
       </section>
     {/if}
   </div>
-</dialog>
+{/snippet}
+
+{#if inlineMode}
+  {#if open}
+    <section class="tuner-inline" aria-labelledby="tuner-dialog-title">
+      {@render tunerPanel()}
+    </section>
+  {/if}
+{:else}
+  <dialog
+    bind:this={dialogEl}
+    popover="manual"
+    class="tuner-dialog"
+    aria-labelledby="tuner-dialog-title"
+    onclose={handleClose}
+  >
+    {@render tunerPanel()}
+  </dialog>
+{/if}
 
 <style>
+  .tuner-inline {
+    block-size: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    container-type: inline-size;
+  }
   .tuner-dialog {
     position: fixed;
     margin: 0;
@@ -1253,34 +1293,51 @@
     font-size: 0.65rem;
   }
 
-  @media (max-width: 640px) {
-    .tuner-dialog {
-      inset: 0 !important;
-      margin: 0 !important;
-      inline-size: 100% !important;
-      max-inline-size: 100% !important;
-      block-size: 100dvh !important;
-      max-block-size: 100dvh !important;
-      border-radius: 0 !important;
-      border: 0 !important;
-      resize: none;
-    }
-
+  @media (max-width: 767px), ((max-width: 960px) and (max-height: 540px) and (pointer: coarse)) {
     .tuner-panel {
-      padding: max(14px, env(safe-area-inset-top, 0px)) 14px max(20px, env(safe-area-inset-bottom, 0px));
+      padding: 12px 12px 20px;
+      gap: 12px;
+      max-inline-size: 640px;
+      margin-inline: auto;
     }
 
-    .drag-handle {
-      display: none;
+    .tuner-controls-bar {
+      gap: 8px;
     }
 
-    .close-btn {
-      min-inline-size: 36px;
+    .pill-btn,
+    .chord-id-opt-btn,
+    .ref-tone-btn {
       min-block-size: 36px;
+      padding-inline: 10px;
+      font-size: 0.78rem;
+    }
+
+    .mic-btn,
+    .calib-toggle-btn {
+      min-block-size: 44px;
+      flex: 1 1 140px;
+    }
+
+    .mic-actions {
+      inline-size: 100%;
+    }
+
+    .strings-row {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .string-btn {
+      min-block-size: 52px;
+      justify-content: center;
+      gap: 2px;
+      font-size: 0.8125rem;
     }
 
     .tuner-select {
       font-size: 16px;
+      min-block-size: 38px;
     }
   }
 </style>

@@ -666,6 +666,30 @@
     font-weight: 700;
   }
 
+  @media (max-width: 767px), ((max-width: 960px) and (max-height: 540px) and (pointer: coarse)) {
+    .project-dialog {
+      inline-size: calc(100dvw - 16px);
+      max-block-size: 88dvh;
+    }
+
+    .dialog-panel {
+      padding: 16px;
+    }
+
+    .text-input,
+    .tag-input {
+      font-size: 16px;
+      min-block-size: 40px;
+    }
+
+    .view-chip,
+    .mini-btn,
+    .secondary-action-btn,
+    .primary-btn {
+      min-block-size: 38px;
+    }
+  }
+
   @media (max-width: 560px) {
     .template-grid,
     .form-grid {

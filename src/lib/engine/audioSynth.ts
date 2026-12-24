@@ -73,9 +73,116 @@ class GuitarSynthEngine {
   private voice: GuitarVoiceId = 'lucille_archtop';
   private volume = 0.8;
   private muted = false;
+  private silentUnlocked = false;
+  private gestureListenersAttached = false;
+  private resumingPromise: Promise<AudioContext | null> | null = null;
+
+  constructor() {
+    this.attachGestureUnlock();
+  }
+
+  public setAudioSession(type: 'playback' | 'play-and-record'): void {
+    if (typeof navigator === 'undefined') return;
+    try {
+      const nav = navigator as Navigator & { audioSession?: { type: string } };
+      if (nav.audioSession && nav.audioSession.type !== type) {
+        nav.audioSession.type = type;
+      }
+    } catch {
+      // Ignore on browsers without navigator.audioSession
+    }
+  }
+
+  private attachGestureUnlock(): void {
+    if (typeof window === 'undefined' || this.gestureListenersAttached) return;
+    this.gestureListenersAttached = true;
+    const onGesture = () => {
+      if (!this.ctx || this.ctx.state !== 'running') {
+        this.unlockSync();
+      }
+    };
+    window.addEventListener('pointerdown', onGesture, { capture: true, passive: true });
+    window.addEventListener('touchstart', onGesture, { capture: true, passive: true });
+    window.addEventListener('keydown', onGesture, { capture: true, passive: true });
+  }
+
+  private buildAudioGraph(ctx: AudioContext): void {
+    this.masterGain = ctx.createGain();
+    this.masterGain.gain.value = this.muted ? 0 : this.volume;
+
+    const profile = GUITAR_VOICE_PROFILES[this.voice];
+    this.bodyResonance = ctx.createBiquadFilter();
+    this.bodyResonance.type = 'peaking';
+    this.bodyResonance.frequency.value = profile.lowMidFreqHz;
+    this.bodyResonance.Q.value = 1.1;
+    this.bodyResonance.gain.value = profile.lowMidBoostDb;
+
+    this.bodyFilter = ctx.createBiquadFilter();
+    this.bodyFilter.type = 'lowpass';
+    this.bodyFilter.frequency.value = profile.bodyCutoffHz;
+    this.bodyFilter.Q.value = 0.72;
+
+    this.limiter = ctx.createDynamicsCompressor();
+    this.limiter.threshold.value = -3;
+    this.limiter.knee.value = 4;
+    this.limiter.ratio.value = 12;
+    this.limiter.attack.value = 0.002;
+    this.limiter.release.value = 0.08;
+
+    this.bodyResonance.connect(this.bodyFilter);
+    this.bodyFilter.connect(this.masterGain);
+    this.masterGain.connect(this.limiter);
+    this.limiter.connect(ctx.destination);
+  }
+
+  private playSilentUnlockPulse(ctx: AudioContext): void {
+    try {
+      const buf = ctx.createBuffer(1, 1, 22050);
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.connect(ctx.destination);
+      src.onended = () => {
+        try {
+          src.disconnect();
+        } catch {
+          // Ignore disconnect errors
+        }
+      };
+      src.start(0);
+    } catch {
+      // Ignore if context is not yet writable
+    }
+  }
+
+  private resetContext(): AudioContext | null {
+    if (this.ctx) {
+      try {
+        void this.ctx.close();
+      } catch {
+        // Ignore close errors
+      }
+    }
+    this.ctx = null;
+    this.masterGain = null;
+    this.bodyResonance = null;
+    this.bodyFilter = null;
+    this.limiter = null;
+    this.silentUnlocked = false;
+    this.bufferCache.clear();
+    this.sampleZones.clear();
+    this.sampleLoadAttempted.clear();
+    return this.ensureContext();
+  }
 
   private ensureContext(): AudioContext | null {
     if (typeof window === 'undefined') return null;
+    this.setAudioSession('playback');
+
+    if (this.ctx && (this.ctx.state as string) === 'closed') {
+      this.ctx = null;
+      this.bufferCache.clear();
+    }
+
     if (!this.ctx) {
       const AudioCtx =
         window.AudioContext ||
@@ -83,38 +190,69 @@ class GuitarSynthEngine {
       if (!AudioCtx) return null;
 
       this.ctx = new AudioCtx();
-      this.masterGain = this.ctx.createGain();
-      this.masterGain.gain.value = this.muted ? 0 : this.volume;
+      this.silentUnlocked = false;
+      this.buildAudioGraph(this.ctx);
 
-      const profile = GUITAR_VOICE_PROFILES[this.voice];
-      this.bodyResonance = this.ctx.createBiquadFilter();
-      this.bodyResonance.type = 'peaking';
-      this.bodyResonance.frequency.value = profile.lowMidFreqHz;
-      this.bodyResonance.Q.value = 1.1;
-      this.bodyResonance.gain.value = profile.lowMidBoostDb;
-
-      this.bodyFilter = this.ctx.createBiquadFilter();
-      this.bodyFilter.type = 'lowpass';
-      this.bodyFilter.frequency.value = profile.bodyCutoffHz;
-      this.bodyFilter.Q.value = 0.72;
-
-      this.limiter = this.ctx.createDynamicsCompressor();
-      this.limiter.threshold.value = -3;
-      this.limiter.knee.value = 4;
-      this.limiter.ratio.value = 12;
-      this.limiter.attack.value = 0.002;
-      this.limiter.release.value = 0.08;
-
-      this.bodyResonance.connect(this.bodyFilter);
-      this.bodyFilter.connect(this.masterGain);
-      this.masterGain.connect(this.limiter);
-      this.limiter.connect(this.ctx.destination);
+      this.ctx.addEventListener?.('statechange', () => {
+        if (this.ctx && this.ctx.state !== 'running') {
+          this.silentUnlocked = false;
+        }
+      });
     }
 
-    if (this.ctx.state === 'suspended') {
-      void this.ctx.resume();
+    if (this.ctx.state !== 'running') {
+      void this.ctx.resume().catch(() => {});
     }
     return this.ctx;
+  }
+
+  public isRunning(): boolean {
+    return this.ctx?.state === 'running';
+  }
+
+  public unlockSync(): AudioContext | null {
+    const ctx = this.ensureContext();
+    if (!ctx) return null;
+    if (ctx.state !== 'running' || !this.silentUnlocked) {
+      void ctx.resume().catch(() => {});
+      this.playSilentUnlockPulse(ctx);
+      this.silentUnlocked = true;
+    }
+    return ctx;
+  }
+
+  public async ensureRunning(): Promise<AudioContext | null> {
+    const ctx = this.unlockSync();
+    if (!ctx) return null;
+    if (ctx.state === 'running') return ctx;
+
+    if (this.resumingPromise) return this.resumingPromise;
+
+    this.resumingPromise = (async () => {
+      try {
+        await Promise.race([
+          ctx.resume().catch(() => {}),
+          new Promise<void>((resolve) => setTimeout(resolve, 350))
+        ]);
+        if ((ctx.state as string) === 'running') {
+          this.playSilentUnlockPulse(ctx);
+          return ctx;
+        }
+        // Recover from stuck iOS 'interrupted' or dead AudioContext
+        const fresh = this.resetContext();
+        if (!fresh) return null;
+        this.playSilentUnlockPulse(fresh);
+        await Promise.race([
+          fresh.resume().catch(() => {}),
+          new Promise<void>((resolve) => setTimeout(resolve, 350))
+        ]);
+        return fresh;
+      } finally {
+        this.resumingPromise = null;
+      }
+    })();
+
+    return this.resumingPromise;
   }
 
   public getVoice(): GuitarVoiceId {
@@ -280,6 +418,14 @@ class GuitarSynthEngine {
 
     source.connect(env);
     env.connect(this.bodyResonance);
+    source.onended = () => {
+      try {
+        source.disconnect();
+        env.disconnect();
+      } catch {
+        // Ignore disconnect errors
+      }
+    };
     source.start(safeStart);
     source.stop(releaseStart + 0.16);
   }
@@ -301,6 +447,14 @@ class GuitarSynthEngine {
 
     osc.connect(gain);
     gain.connect(this.masterGain);
+    osc.onended = () => {
+      try {
+        osc.disconnect();
+        gain.disconnect();
+      } catch {
+        // Ignore disconnect errors
+      }
+    };
     osc.start(safeStart);
     osc.stop(safeStart + 0.055);
   }
@@ -316,22 +470,32 @@ class GuitarSynthEngine {
       velocity?: number;
     }
   ): void {
-    const ctx = this.ensureContext();
+    const ctx = this.unlockSync();
     if (!ctx) return;
 
     const midis = getVoicingMidiNotes(voicing, tuning);
     if (midis.length === 0) return;
 
-    const ordered = options?.direction === 'up' ? [...midis].reverse() : midis;
-    const baseTime = options?.startTime ?? ctx.currentTime + 0.01;
-    const delaySec = (options?.strumDelayMs ?? 28) / 1000;
-    const durationSec = options?.durationSec ?? 1.65;
-    const velocity = options?.velocity ?? 0.78;
+    const scheduleAll = (activeCtx: AudioContext) => {
+      const ordered = options?.direction === 'up' ? [...midis].reverse() : midis;
+      const baseTime = options?.startTime ?? activeCtx.currentTime + 0.01;
+      const delaySec = (options?.strumDelayMs ?? 28) / 1000;
+      const durationSec = options?.durationSec ?? 1.65;
+      const velocity = options?.velocity ?? 0.78;
 
-    ordered.forEach((midi, idx) => {
-      const humanJitter = (Math.random() - 0.5) * 0.004;
-      this.scheduleNote(midi, baseTime + idx * delaySec + Math.max(0, humanJitter), durationSec, velocity);
-    });
+      ordered.forEach((midi, idx) => {
+        const humanJitter = (Math.random() - 0.5) * 0.004;
+        this.scheduleNote(midi, baseTime + idx * delaySec + Math.max(0, humanJitter), durationSec, velocity);
+      });
+    };
+
+    if (ctx.state === 'running' || options?.startTime !== undefined) {
+      scheduleAll(ctx);
+    } else {
+      void this.ensureRunning().then((liveCtx) => {
+        if (liveCtx) scheduleAll(liveCtx);
+      });
+    }
   }
 
   public playNoteNames(
@@ -339,7 +503,7 @@ class GuitarSynthEngine {
     mode: 'block' | 'scale' = 'scale',
     stepSec = 0.24
   ): void {
-    const ctx = this.ensureContext();
+    const ctx = this.unlockSync();
     if (!ctx || noteNames.length === 0) return;
 
     let prevMidi = 48; // Start around C3
@@ -355,12 +519,22 @@ class GuitarSynthEngine {
       return m;
     });
 
-    const baseTime = ctx.currentTime + 0.015;
-    midis.forEach((midi, idx) => {
-      const offset = mode === 'block' ? idx * 0.024 : idx * stepSec;
-      const dur = mode === 'block' ? 1.5 : Math.max(0.45, stepSec * 1.4);
-      this.scheduleNote(midi, baseTime + offset, dur, 0.75);
-    });
+    const scheduleNotes = (activeCtx: AudioContext) => {
+      const baseTime = activeCtx.currentTime + 0.015;
+      midis.forEach((midi, idx) => {
+        const offset = mode === 'block' ? idx * 0.024 : idx * stepSec;
+        const dur = mode === 'block' ? 1.5 : Math.max(0.45, stepSec * 1.4);
+        this.scheduleNote(midi, baseTime + offset, dur, 0.75);
+      });
+    };
+
+    if (ctx.state === 'running') {
+      scheduleNotes(ctx);
+    } else {
+      void this.ensureRunning().then((liveCtx) => {
+        if (liveCtx) scheduleNotes(liveCtx);
+      });
+    }
   }
 }
 

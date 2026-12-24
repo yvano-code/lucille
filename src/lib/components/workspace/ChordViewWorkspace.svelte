@@ -985,41 +985,79 @@
     }
   }
 
-  @media (max-width: 640px) {
+  @media (max-width: 767px), ((max-width: 960px) and (max-height: 540px) and (pointer: coarse)) {
     .viewer-root {
-      padding: 10px 12px 16px;
       gap: 10px;
     }
 
     .cv-top-bar {
       flex-direction: column;
       align-items: stretch;
-      gap: 8px;
+      gap: 6px;
+      padding-block-end: 8px;
+    }
+
+    .cv-title-wrap {
+      display: none;
     }
 
     .cv-dock {
       max-inline-size: 100%;
-      overflow-x: auto;
-      flex-wrap: nowrap;
-      padding: 4px;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 8px;
+    }
+
+    .dock-sep {
+      display: none;
+    }
+
+    .cv-chip-tab,
+    .cv-under-tab {
+      min-block-size: 34px;
+      padding-inline: 10px;
+    }
+
+    .cv-size-control {
+      display: none;
+    }
+
+    .cv-search-panel {
+      padding: 10px;
+      gap: 8px;
+    }
+
+    .cv-search-input-wrap {
+      min-block-size: 42px;
     }
 
     .cv-search-input {
       font-size: 16px;
     }
 
+    .cv-go-btn {
+      min-block-size: 34px;
+    }
+
     .cv-suggestions-row {
       flex-wrap: nowrap;
       overflow-x: auto;
-      padding-bottom: 4px;
+      padding-bottom: 2px;
     }
 
     .cv-quick-chip {
       flex-shrink: 0;
+      min-block-size: 32px;
     }
 
     .cv-spotlight-card {
-      padding: 14px;
+      padding: 12px;
+    }
+
+    .cv-play-btn,
+    .cv-add-btn {
+      min-block-size: 38px;
     }
   }
 </style>

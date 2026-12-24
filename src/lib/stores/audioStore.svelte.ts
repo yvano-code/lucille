@@ -117,10 +117,28 @@ function createAudioStore() {
   let pausedStep = $state<number | null>(null);
   let pausedChordId = $state<string | null>(null);
   let uiQueue: ScheduledUiEvent[] = [];
+  let playGeneration = 0;
+  let visibilityListenerAttached = false;
 
   let activeGetChords: (() => ChordCardItem[]) | null = null;
   let activeGetBpm: (() => number) | null = null;
   let activeGetTuning: (() => string[]) | null = null;
+
+  function ensureVisibilityHandler() {
+    if (typeof document === 'undefined' || visibilityListenerAttached) return;
+    visibilityListenerAttached = true;
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && isPlaying) {
+        void guitarSynth.ensureRunning().then(() => {
+          if (!isPlaying) return;
+          const now = guitarSynth.getCurrentTime();
+          if (nextNoteTime < now - 0.1) {
+            nextNoteTime = now + 0.03;
+          }
+        });
+      }
+    });
+  }
 
   function clearTimers() {
     if (typeof window === 'undefined') return;
@@ -135,6 +153,7 @@ function createAudioStore() {
   }
 
   function stopTransport() {
+    playGeneration++;
     clearTimers();
     isPlaying = false;
     activeChordId = null;
@@ -365,13 +384,23 @@ function createAudioStore() {
     rafId = window.requestAnimationFrame(runUiSyncLoop);
   }
 
+  function startSchedulerLoops() {
+    nextNoteTime = guitarSynth.getCurrentTime() + 0.03;
+    runSchedulerTick();
+    schedulerTimerId = window.setInterval(runSchedulerTick, 25);
+    rafId = window.requestAnimationFrame(runUiSyncLoop);
+  }
+
   function togglePlay(
     getChords: () => ChordCardItem[],
     getBpm: () => number,
     getTuning: () => string[],
     startChordId?: string | null
   ) {
+    ensureVisibilityHandler();
+
     if (isPlaying) {
+      playGeneration++;
       clearTimers();
       isPlaying = false;
       pausedChordId = activeChordId;
@@ -409,12 +438,18 @@ function createAudioStore() {
     }
 
     uiQueue = [];
-    nextNoteTime = guitarSynth.getCurrentTime() + 0.03;
+    guitarSynth.unlockSync();
+    const myGen = ++playGeneration;
     isPlaying = true;
 
-    runSchedulerTick();
-    schedulerTimerId = window.setInterval(runSchedulerTick, 25);
-    rafId = window.requestAnimationFrame(runUiSyncLoop);
+    if (guitarSynth.isRunning()) {
+      startSchedulerLoops();
+    } else {
+      void guitarSynth.ensureRunning().then(() => {
+        if (!isPlaying || playGeneration !== myGen) return;
+        startSchedulerLoops();
+      });
+    }
   }
 
   function jumpToChord(chordId: string, getChords?: () => ChordCardItem[]) {
