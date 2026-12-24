@@ -278,7 +278,7 @@
   {/if}
 
   <div class="transport-bar" role="region" aria-label="Playback transport">
-    <!-- Zone 1: Transport & Metronome -->
+    <!-- Left Zone: Playhead, Loop & Bass -->
     <div class="zone zone-left">
       <div class="seg-capsule" role="group" aria-label="Playhead controls">
         <button
@@ -316,13 +316,13 @@
         onclick={handlePlayToggle}
       >
         {#if audioStore.isPlaying}
-          <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+          <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
             <rect x="6" y="4" width="4" height="16" rx="1" />
             <rect x="14" y="4" width="4" height="16" rx="1" />
           </svg>
           <span class="play-text">{i18nStore.t('pause')}</span>
         {:else}
-          <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+          <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
             <polygon points="6,4 20,12 6,20" />
           </svg>
           <span class="play-text">
@@ -337,7 +337,31 @@
         {/if}
       </button>
 
-      <!-- Smart fixed-width beat readout (never bloats on 12/8 meters) -->
+      <div class="seg-capsule" role="group" aria-label="Loop and bass toggles">
+        <button
+          type="button"
+          class={['seg-btn', audioStore.loopEnabled && 'is-active']}
+          aria-pressed={audioStore.loopEnabled}
+          title="Loop progression"
+          onclick={() => audioStore.toggleLoop()}
+        >
+          {i18nStore.t('loop')}
+        </button>
+        <span class="seg-div" aria-hidden="true"></span>
+        <button
+          type="button"
+          class={['seg-btn', audioStore.bassTrackEnabled && 'is-active']}
+          aria-pressed={audioStore.bassTrackEnabled}
+          title="Walking bass track"
+          onclick={() => audioStore.toggleBassTrack()}
+        >
+          {i18nStore.t('bass')}
+        </button>
+      </div>
+    </div>
+
+    <!-- Center Zone: Beat Readout, Metronome, Tempo & Meter -->
+    <div class="zone zone-center">
       <div class="beat-pill" aria-label={`Beat ${currentBeatNumber} of ${beatsPerBar}`}>
         {#if beatsPerBar <= 4}
           {#each Array.from({ length: beatsPerBar }, (_, i) => i + 1) as beat (beat)}
@@ -367,7 +391,6 @@
         {/if}
       </div>
 
-      <!-- Segmented Metronome Pill -->
       <div class="seg-capsule" role="group" aria-label="Metronome">
         <button
           type="button"
@@ -399,12 +422,7 @@
           ⚙
         </button>
       </div>
-    </div>
 
-    <span class="zone-divider" aria-hidden="true"></span>
-
-    <!-- Zone 2: Tempo & Meter -->
-    <div class="zone zone-timing">
       <div class="bpm-stepper" role="group" aria-label="Tempo in BPM">
         <button
           type="button"
@@ -449,32 +467,8 @@
       </select>
     </div>
 
-    <span class="zone-divider" aria-hidden="true"></span>
-
-    <!-- Zone 3: Guitar Tone, Groove & Live Mix -->
-    <div class="zone zone-tone">
-      <div class="seg-capsule" role="group" aria-label="Loop and bass toggles">
-        <button
-          type="button"
-          class={['seg-btn', audioStore.loopEnabled && 'is-active']}
-          aria-pressed={audioStore.loopEnabled}
-          title="Loop progression"
-          onclick={() => audioStore.toggleLoop()}
-        >
-          {i18nStore.t('loop')}
-        </button>
-        <span class="seg-div" aria-hidden="true"></span>
-        <button
-          type="button"
-          class={['seg-btn', audioStore.bassTrackEnabled && 'is-active']}
-          aria-pressed={audioStore.bassTrackEnabled}
-          title="Walking bass track"
-          onclick={() => audioStore.toggleBassTrack()}
-        >
-          {i18nStore.t('bass')}
-        </button>
-      </div>
-
+    <!-- Right Zone: Guitar Voice, Groove / Style & Live Mix -->
+    <div class="zone zone-right">
       <label for="voice-select" class="visually-hidden">Guitar Voice</label>
       <select
         id="voice-select"
@@ -583,13 +577,12 @@
   }
 
   .transport-bar {
-    display: flex;
-    flex-wrap: nowrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
-    justify-content: space-between;
-    gap: 10px;
+    column-gap: 14px;
     block-size: 52px;
-    padding-inline: 14px;
+    padding-inline: 16px;
     background-color: var(--surface-panel);
     border-block-start: 1px solid var(--border-subtle);
     overflow-x: auto;
@@ -605,28 +598,35 @@
     display: flex;
     flex-wrap: nowrap;
     align-items: center;
-    gap: 7px;
+    gap: 8px;
     min-inline-size: 0;
   }
 
   .zone-left {
-    flex: 0 0 auto;
+    justify-self: start;
   }
 
-  .zone-timing {
-    flex: 0 1 auto;
+  .zone-center {
+    justify-self: center;
   }
 
-  .zone-tone {
-    flex: 1 1 auto;
-    justify-content: flex-end;
+  .zone-right {
+    justify-self: end;
   }
 
-  .zone-divider {
-    flex: 0 0 1px;
-    inline-size: 1px;
-    block-size: 20px;
-    background-color: var(--border-subtle);
+  @media (max-width: 1280px) {
+    .transport-bar {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding-inline: 12px;
+    }
+
+    .zone-left,
+    .zone-center,
+    .zone-right {
+      flex: 0 0 auto;
+    }
   }
 
   /* Segmented button capsules */
@@ -904,7 +904,8 @@
   .studio-popover {
     position: absolute;
     inset-block-end: calc(100% + 8px);
-    inset-inline-start: 14px;
+    inset-inline-start: 50%;
+    transform: translateX(-50%);
     z-index: 48;
     inline-size: min(560px, calc(100dvw - 28px));
     padding: 14px 16px;
