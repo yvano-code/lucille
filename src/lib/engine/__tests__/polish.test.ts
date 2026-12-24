@@ -504,12 +504,15 @@ describe('Project, Section & Chord Authoring Workflow', () => {
   it('includes Christmas and New Years standards across multiple genres with aligned fingerstyle melodies', () => {
     const christmasSongs = searchSongs('christmas');
     const newYearSongs = searchSongs('new year');
-    expect(christmasSongs.length).toBeGreaterThanOrEqual(7);
+    expect(christmasSongs.length).toBeGreaterThanOrEqual(16);
     expect(newYearSongs.length).toBeGreaterThanOrEqual(3);
     expect(searchSongs('chestnuts').some((s) => s.id === 'song-christmas-song')).toBe(true);
     expect(searchSongs('auld lang syne').some((s) => s.id === 'song-auld-lang-syne')).toBe(true);
     expect(searchSongs('feliz navidad').some((s) => s.id === 'song-feliz-navidad')).toBe(true);
     expect(searchSongs('silent night').some((s) => s.id === 'song-silent-night')).toBe(true);
+    expect(searchSongs('o holy night').some((s) => s.id === 'song-o-holy-night')).toBe(true);
+    expect(searchSongs('sleigh ride').some((s) => s.id === 'song-sleigh-ride')).toBe(true);
+    expect(searchSongs('silver bells').some((s) => s.id === 'song-silver-bells')).toBe(true);
     expect(searchProgressions('christmas').results.length).toBeGreaterThanOrEqual(1);
     expect(searchProgressions('new year').results.length).toBeGreaterThanOrEqual(1);
 
@@ -524,7 +527,17 @@ describe('Project, Section & Chord Authoring Workflow', () => {
       'song-feliz-navidad',
       'song-auld-lang-syne',
       'song-new-years-eve',
-      'song-let-it-snow'
+      'song-let-it-snow',
+      'song-o-holy-night',
+      'song-all-i-want-christmas',
+      'song-its-beginning-to-look',
+      'song-silver-bells',
+      'song-santa-claus-comin',
+      'song-greensleeves-christmas',
+      'song-sleigh-ride',
+      'song-rockin-around-christmas',
+      'song-o-christmas-tree',
+      'song-los-peces-en-el-rio'
     ];
     for (const id of holidayIds) {
       const rec = OFFLINE_SONG_CATALOG.find((s) => s.id === id);
